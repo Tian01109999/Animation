@@ -320,7 +320,7 @@ def _assets_md(p):
     sb=_sb_or_none(p)
     if sb is None:
         return 'Chọn project có storyboard để xem bản gán assets.'
-    data=asset_library.catalog()
+    data=_catalog()
     chars={e['id']:e for e in data['characters']}
     locs={e['id']:e for e in data['locations']}
     rows=['| Loại | Nhân vật / địa điểm trong truyện | Asset đã gán |','|---|---|---|']
@@ -330,7 +330,7 @@ def _assets_md(p):
     for loc in sb.locations:
         rows.append(f"| Bối cảnh | {loc.name} | {locs.get(loc.asset_id,{}).get('label','Chưa gán')} |")
     try:
-        asset_library.validate(sb)
+        asset_library.validate(sb,data=data)
         rows.append('\n✅ Đủ tài sản trong kho, sẵn sàng dựng phim.')
     except asset_library.MissingAssets as exc:
         rows.append('\n⚠️ '+str(exc))
@@ -340,84 +340,202 @@ def _assets_md(p):
 def _trait_choices():
     from . import asset_library
     try:
-        found=sorted({t for e in asset_library.catalog()['characters'] for t in e.get('traits',[])})
+        found=sorted({t for e in _catalog()['characters'] for t in e.get('traits',[])})
     except Exception:
         found=[]
     return [(f"{asset_library.VI_TRAIT.get(t,t.replace('_',' '))} / {t}",t) for t in found]
 
 
+_CATALOG_CACHE: dict[str, Any] = {}
+
+
+def _catalog(fresh: bool = False) -> dict[str, list[dict[str, Any]]]:
+    """Kho assets cho giao diện: quét đĩa 1 lần rồi nhớ; quét lại khi bấm 'làm mới' hoặc thư mục kho đổi
+    (thêm/xoá asset làm đổi mtime của assets/characters|locations|inserts)."""
+    from . import asset_library
+    sig = []
+    for sub in ("characters", "locations", "inserts"):
+        try:
+            sig.append((paths.ASSETS / sub).stat().st_mtime_ns)
+        except OSError:
+            sig.append(0)
+    if fresh or _CATALOG_CACHE.get("sig") != sig:
+        _CATALOG_CACHE["data"] = asset_library.catalog()
+        _CATALOG_CACHE["sig"] = sig
+    return _CATALOG_CACHE["data"]
+
+
+def _thumb(src: str, width: int = 480) -> str:
+    """Ảnh thu nhỏ JPEG cho bảng chọn asset (cache/thumbs, tạo 1 lần theo mtime). Lỗi -> trả ảnh gốc."""
+    try:
+        import hashlib
+
+        from PIL import Image
+        p = Path(src)
+        st = p.stat()
+        key = hashlib.sha1(f"{p}|{st.st_mtime_ns}|{width}".encode("utf-8")).hexdigest()[:20]
+        out = paths.ROOT / "cache" / "thumbs" / f"{key}.jpg"
+        if not out.exists():
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with Image.open(p) as im:
+                im.thumbnail((width, width * 2), reducing_gap=2.0)      # thu nhỏ TRƯỚC rồi mới ghép nền
+                if im.mode in ("RGBA", "LA", "P"):
+                    im = im.convert("RGBA")
+                    bg = Image.new("RGB", im.size, (30, 30, 34))
+                    bg.paste(im, mask=im.split()[3])
+                    im = bg
+                tmp = out.with_suffix(".tmp")
+                im.convert("RGB").save(tmp, "JPEG", quality=85)
+                os.replace(tmp, out)
+        return str(out)
+    except Exception:  # noqa: BLE001
+        return src
+
+
+def _thumbs(srcs: list[str]) -> list[str]:
+    """Ảnh thu nhỏ cho cả danh sách, song song nhiều luồng (giải mã PNG nhả GIL)."""
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=min(8, (os.cpu_count() or 4))) as ex:
+        return list(ex.map(_thumb, srcs))
+
+
+def _warm_thumbs() -> None:
+    """Chạy nền lúc mở app: tạo sẵn ảnh thu nhỏ cho mọi asset để bảng 'Đổi asset' mở tức thì."""
+    def run():
+        try:
+            data = _catalog()
+            _thumbs([e['preview'] for k in ("characters", "locations") for e in data[k] if e.get('ready')])
+        except Exception:  # noqa: BLE001
+            log.debug("warm thumbs failed", exc_info=True)
+    threading.Thread(target=run, name="asset-thumbs", daemon=True).start()
+
+
+def _target_def(sb, selected):
+    if sb is None or not selected:
+        return None, None
+    category = 'characters' if selected.startswith('c:') else 'locations'
+    definition = sb.character(selected[2:]) if category == 'characters' else sb.location(selected[2:])
+    return category, definition
+
+
 def build_assets_tab(proj,app):
     from . import asset_library
     gr.Markdown('## Kho assets dùng lại cho nhiều câu chuyện')
-    gr.Markdown('Nhân vật được phân loại theo giới tính, tuổi, tóc, trang phục và động tác. Tên/vai trong truyện độc lập với asset. Chân dung chỉ dùng trung/cận cảnh. Chọn asset sẽ tự lưu vào storyboard.json của project và cập nhật bảng gán bên trên; file asset dùng chung trong kho không bị sửa.')
+    gr.Markdown('Chọn nhân vật / địa điểm trong truyện để xem asset đang gán. Muốn thay, bấm **Đổi asset** để mở '
+                'kho và chọn ảnh khác (chỉ hiện asset phù hợp giới tính, tuổi, động tác). Tên/vai trong truyện giữ '
+                'nguyên; file asset dùng chung trong kho không bị sửa.')
     info=gr.Markdown()
     with gr.Row():
         auto=gr.Button('🧠 AI phân tích và gán assets trong kho',variant='primary')
         refresh=gr.Button('🔄 Kiểm tra / làm mới kho')
-    logbox=gr.Textbox(label='Kết quả gán assets',lines=6,interactive=False)
-    with gr.Row():
-        kind=gr.Radio([('Nhân vật','characters'),('Bối cảnh','locations'),('Ảnh chèn','inserts')],value='characters',label='Loại asset')
-        search=gr.Textbox(label='Từ khoá (Việt/Anh, có hoặc không dấu: kính / glasses, tóc xoăn / curly, ma / ghost…)')
-    with gr.Row():
-        f_gender=gr.Radio([('Tất cả',''),('Nam','male'),('Nữ','female')],value='',label='Giới tính')
-        f_age=gr.Radio([('Tất cả',''),('Trẻ em','child'),('Trẻ','young'),('Người lớn','adult'),('Lớn tuổi','old')],value='',label='Độ tuổi')
-        f_tags=gr.Dropdown(label='Đặc điểm (trait)',choices=_trait_choices(),multiselect=True,value=[])
-        f_back=gr.Checkbox(False,label='Chỉ asset có góc sau lưng')
-    gallery=gr.Gallery(label='Assets hiện có',columns=5,height=520,allow_preview=True)
-    with gr.Row():
-        target=gr.Dropdown(label='Nhân vật / địa điểm cần gán',choices=[])
-        choice=gr.Dropdown(label='Chọn asset có sẵn',choices=[])
-        use=gr.Button('Lưu gán asset')
+    logbox=gr.Textbox(label='Kết quả gán assets',lines=4,interactive=False)
+    with gr.Row(equal_height=False):
+        with gr.Column(scale=2):
+            target=gr.Dropdown(label='Nhân vật / địa điểm cần gán',choices=[])
+            current_md=gr.Markdown()
+            change_btn=gr.Button('🔁 Đổi asset')
+        with gr.Column(scale=3):
+            current_img=gr.Image(label='Asset đang gán',type='filepath',interactive=False,height=380)
+    with gr.Column(visible=False) as picker:
+        gr.Markdown('### Chọn asset thay thế — bấm vào ảnh rồi **Lưu gán asset**')
+        with gr.Row():
+            search=gr.Textbox(label='Từ khoá (Việt/Anh, có hoặc không dấu: kính / glasses, tóc xoăn / curly, ma / ghost…)',
+                              scale=3)
+            f_gender=gr.Radio([('Tất cả',''),('Nam','male'),('Nữ','female')],value='',label='Giới tính',scale=2)
+        with gr.Row():
+            f_age=gr.Radio([('Tất cả',''),('Trẻ em','child'),('Trẻ','young'),('Người lớn','adult'),('Lớn tuổi','old')],
+                           value='',label='Độ tuổi')
+            f_tags=gr.Dropdown(label='Đặc điểm (trait)',choices=[],multiselect=True,value=[])
+            f_back=gr.Checkbox(False,label='Chỉ asset có góc sau lưng')
+        gallery=gr.Gallery(label='Asset phù hợp',columns=5,height=520,allow_preview=False)
+        ids=gr.State([])
+        with gr.Row():
+            choice=gr.Dropdown(label='Asset đã chọn',choices=[],scale=3)
+            use=gr.Button('💾 Lưu gán asset',variant='primary',scale=1)
+            close=gr.Button('Đóng',scale=1)
     detail=gr.Markdown()
-    def reload(p,k='characters',query='',gender='',age='',tags=None,back=False):
+
+    def targets(p,fresh=False):
+        if fresh:
+            _catalog(True)
         sb=_sb_or_none(p)
         options=[] if sb is None else [('Nhân vật · '+c.name,'c:'+c.id) for c in sb.characters]+[('Bối cảnh · '+loc.name,'l:'+loc.id) for loc in sb.locations]
-        entries=asset_library.catalog().get(k,[])
-        people=k=='characters'
+        return _assets_md(p),gr.update(choices=options,value=options[0][1] if options else None),gr.update(visible=False)
+
+    def show_current(p,selected):
+        sb=_sb_or_none(p)
+        category,definition=_target_def(sb,selected)
+        if definition is None:
+            return None,'Chọn project có storyboard và nhân vật / địa điểm cần gán.',gr.update(visible=False)
+        entry=next((e for e in _catalog()[category] if e['id']==definition.asset_id),None)
+        who=f"**{definition.name}**"
+        if category=='characters':
+            who+=f" · {definition.gender}/{definition.age}"
+        if entry is None or not entry.get('ready'):
+            return None,who+'\n\n⚠️ Chưa gán asset — bấm **Đổi asset** để chọn.',gr.update(visible=False)
+        label=asset_library.caption(entry) if category=='characters' else entry.get('label',entry['id'])
+        return entry['preview'],who+'\n\nĐang gán: '+label,gr.update(visible=False)
+
+    def candidates(p,selected,query='',gender='',age='',tags=None,back=False):
+        sb=_sb_or_none(p)
+        category,definition=_target_def(sb,selected)
+        if definition is None:
+            return [],[],gr.update(choices=[],value=None)
+        entries=_catalog()[category]
+        style='stick' if 'stick' in sb.style.lower() else 'cutout'
+        people=category=='characters'
+        if people:
+            actions={c.action for shot in sb.shots for c in shot.characters if c.id==definition.id}
+            entries=[e for e in entries if asset_library._compatible(definition,e,actions) and e.get('style')==style]
+            entries=sorted(entries,key=lambda e:-asset_library.score_character(definition,e))
+        else:
+            entries=[e for e in entries if e.get('ready') and e.get('style')==style]
         entries=asset_library.filter_entries(entries,query=query or '',gender=(gender or None) if people else None,
                                              age=(age or None) if people else None,tags=(tags or ()) if people else (),
                                              back_view=bool(back) and people)
-        return _assets_md(p),[(e['preview'],asset_library.caption(e)) for e in entries],gr.update(choices=options,value=options[0][1] if options else None)
-    def candidates(p,selected):
-        sb=_sb_or_none(p)
-        if not selected or sb is None:
-            return gr.update(choices=[],value=None),''
-        category='characters' if selected.startswith('c:') else 'locations'
-        definition=sb.character(selected[2:]) if category=='characters' else sb.location(selected[2:])
-        entries=asset_library.catalog()[category]
-        if category=='characters':
-            actions={c.action for shot in sb.shots for c in shot.characters if c.id==definition.id}
-            style='stick' if 'stick' in sb.style.lower() else 'cutout'
-            entries=[e for e in entries if asset_library._compatible(definition,e,actions)
-                     and e.get('style')==style]
-            entries=sorted(entries,key=lambda e:-asset_library.score_character(definition,e))
-        else:
-            style='stick' if 'stick' in sb.style.lower() else 'cutout'
-            entries=[e for e in entries if e.get('ready') and e.get('style')==style]
-        choices=[(asset_library.caption(e) if category=='characters' else e['label'],e['id']) for e in entries if e['ready']]
+        caps=[asset_library.caption(e) if people else e.get('label',e['id']) for e in entries]
+        choices=list(zip(caps,[e['id'] for e in entries]))
         value=definition.asset_id if any(i==definition.asset_id for _,i in choices) else None
-        return gr.update(choices=choices,value=value),'Tên nhân vật trong câu chuyện vẫn được giữ nguyên.'
+        return list(zip(_thumbs([e['preview'] for e in entries]),caps)),[e['id'] for e in entries],gr.update(choices=choices,value=value)
+
+    def open_picker(p,selected,query,gender,age,tags,back):
+        items,id_list,ch=candidates(p,selected,query,gender,age,tags,back)
+        sb=_sb_or_none(p)
+        category,_=_target_def(sb,selected)
+        people=category=='characters'
+        trait_choices=_trait_choices() if people else []
+        return (gr.update(visible=True),items,id_list,ch,
+                gr.update(choices=trait_choices,value=[],visible=people),gr.update(visible=people),
+                gr.update(visible=people),gr.update(visible=people))
+
+    def pick(id_list,evt: gr.SelectData):
+        i=evt.index if isinstance(evt.index,int) else (evt.index[0] if evt.index else None)
+        if i is None or i>=len(id_list):
+            return gr.update()
+        return gr.update(value=id_list[i])
+
     def apply(p,selected,asset):
         if not (p and selected and asset):
-            return 'Chọn nhân vật/bối cảnh và asset trước.',gr.update(),'Chưa lưu thay đổi.'
+            return 'Chọn nhân vật/bối cảnh và asset trước.',gr.update(),'Chưa lưu thay đổi.',gr.update(),gr.update(),gr.update()
         pr=pipeline.project(p)
         sb=pipeline.load_storyboard(pr)
-        category='characters' if selected.startswith('c:') else 'locations'
-        definition=sb.character(selected[2:]) if category=='characters' else sb.location(selected[2:])
+        category,definition=_target_def(sb,selected)
         if definition is None:
-            return 'Không tìm thấy nhân vật/địa điểm trong storyboard.',_assets_md(p),'Không lưu thay đổi.'
-        entry=next((e for e in asset_library.catalog()[category] if e['id']==asset and e.get('ready')),None)
+            return 'Không tìm thấy nhân vật/địa điểm trong storyboard.',_assets_md(p),'Không lưu thay đổi.',gr.update(),gr.update(),gr.update()
+        entry=next((e for e in _catalog()[category] if e['id']==asset and e.get('ready')),None)
         style='stick' if 'stick' in sb.style.lower() else 'cutout'
         if entry is None or entry.get('style')!=style:
-            return 'Asset không còn trong kho hoặc khác phong cách; chưa lưu.',_assets_md(p),'Hãy tải lại danh sách asset.'
+            return 'Asset không còn trong kho hoặc khác phong cách; chưa lưu.',_assets_md(p),'Hãy làm mới kho.',gr.update(),gr.update(),gr.update()
         if category=='characters':
             actions={c.action for shot in sb.shots for c in shot.characters if c.id==definition.id}
             if not asset_library._compatible(definition,entry,actions):
-                return 'Asset không phù hợp giới tính, độ tuổi hoặc động tác của nhân vật; chưa lưu.',_assets_md(p),'Chọn asset tương thích.'
+                return 'Asset không phù hợp giới tính, độ tuổi hoặc động tác của nhân vật; chưa lưu.',_assets_md(p),'Chọn asset tương thích.',gr.update(),gr.update(),gr.update()
         definition.asset_id=asset
         pipeline.save_storyboard(pr,sb)
         message=f'Đã gán “{entry["label"]}” cho “{definition.name}” và lưu storyboard.json. Asset dùng chung trong kho không bị sửa.'
-        return message,_assets_md(p),message
+        img,cur,_=show_current(p,selected)
+        return message,_assets_md(p),message,img,cur,gr.update(visible=False)
+
     def assign(p):
         if not p:
             yield 'Chọn project trước.',gr.update()
@@ -426,12 +544,20 @@ def build_assets_tab(proj,app):
             return pipeline.run(p,['assets'],force=['assets'],progress=_progress_to(say))
         for text,result in _stream(work):
             yield text,_assets_md(p) if result is not None else gr.update()
-    gr.on([proj.change,app.load,refresh.click,kind.change,search.submit,f_gender.change,f_age.change,f_tags.change,f_back.change],
-          reload,inputs=[proj,kind,search,f_gender,f_age,f_tags,f_back],outputs=[info,gallery,target])
-    target.change(candidates,inputs=[proj,target],outputs=[choice,detail])
-    auto.click(assign,inputs=proj,outputs=[logbox,info])
-    choice.input(apply,inputs=[proj,target,choice],outputs=[logbox,info,detail],concurrency_id='asset-manual-assign',concurrency_limit=1)
-    use.click(apply,inputs=[proj,target,choice],outputs=[logbox,info,detail],concurrency_id='asset-manual-assign',concurrency_limit=1)
+
+    gr.on([proj.change,app.load],targets,inputs=[proj],outputs=[info,target,picker])
+    refresh.click(lambda p:targets(p,True),inputs=[proj],outputs=[info,target,picker])
+    target.change(show_current,inputs=[proj,target],outputs=[current_img,current_md,picker])
+    change_btn.click(open_picker,inputs=[proj,target,search,f_gender,f_age,f_tags,f_back],
+                     outputs=[picker,gallery,ids,choice,f_tags,f_gender,f_age,f_back])
+    gr.on([search.submit,f_gender.change,f_age.change,f_tags.change,f_back.change],candidates,
+          inputs=[proj,target,search,f_gender,f_age,f_tags,f_back],outputs=[gallery,ids,choice])
+    gallery.select(pick,inputs=[ids],outputs=[choice])
+    close.click(lambda:gr.update(visible=False),outputs=[picker])
+    auto.click(assign,inputs=proj,outputs=[logbox,info]).then(show_current,inputs=[proj,target],
+                                                              outputs=[current_img,current_md,picker])
+    use.click(apply,inputs=[proj,target,choice],outputs=[logbox,info,detail,current_img,current_md,picker],
+              concurrency_id='asset-manual-assign',concurrency_limit=1)
 
 
 # ======================================================================= tab: xuất phim
@@ -533,6 +659,7 @@ def build_app() -> gr.Blocks:
                 build_export_tab(proj, app)
     app.css=picker_css
     app.js=picker_js
+    _warm_thumbs()
     return app
 
 

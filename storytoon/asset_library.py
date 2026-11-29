@@ -393,8 +393,8 @@ def assign(sb, *, root: Path | None = None) -> list[str]:
     return notes
 
 
-def validate(sb, *, root: Path | None = None):
-    data = catalog(root)
+def validate(sb, *, root: Path | None = None, data: dict | None = None):
+    data = data or catalog(root)
     style = 'stick' if 'stick' in sb.style.lower() else 'cutout'
     characters = {e['id']: e for e in data['characters']}
     locations = {e['id']: e for e in data['locations']}
