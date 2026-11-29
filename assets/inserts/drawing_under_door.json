@@ -1,0 +1,27 @@
+{
+ "id": "drawing_under_door",
+ "label": "Tranh vẽ bị luồn ra dưới khe cửa",
+ "label_en": "Drawing slid under a door",
+ "tags": [
+  "drawing",
+  "slid under door",
+  "message",
+  "ghost child",
+  "floor"
+ ],
+ "props": [
+  "drawing_under_door"
+ ],
+ "style": "cutout",
+ "image": "drawing_under_door.png",
+ "kind": "drawing_under_door",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

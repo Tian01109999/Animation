@@ -1,0 +1,98 @@
+{
+ "id": "bep_nha_tu_lanh__night",
+ "name": "Bếp nhà có tủ lạnh",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Bếp nhà có tủ lạnh / Home kitchen with fridge (ban đêm / night)",
+  "description": "Bếp nhà có tủ lạnh, ban đêm. Side-view home kitchen: wooden upper and lower cabinets, small window, hanging pans, white tile backsplash, dish rack, sink, rice cooker, a NOV wall calendar and a fridge with a pinned note and magnets. (night). bếp, tủ lạnh, giấy dán tủ lạnh, lịch, chảo treo, bồn rửa, tủ bếp, nhà, kitchen, fridge, note on fridge, calendar, hanging pans, sink, ban đêm, night",
+  "kind": "kitchen",
+  "tags": [
+   "bếp",
+   "tủ lạnh",
+   "giấy dán tủ lạnh",
+   "lịch",
+   "chảo treo",
+   "bồn rửa",
+   "tủ bếp",
+   "nhà",
+   "kitchen",
+   "fridge",
+   "note on fridge",
+   "calendar",
+   "hanging pans",
+   "sink",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "bep_nha_tu_lanh",
+   "bep_nha_tu_lanh__night"
+  ],
+  "catalog_id": "bep_nha_tu_lanh",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Tủ bếp trái-giữa, lịch NOV, tủ lạnh phải có giấy ghim.",
+  "label_en": "Home kitchen with fridge (night)",
+  "description_en": "Side-view home kitchen: wooden upper and lower cabinets, small window, hanging pans, white tile backsplash, dish rack, sink, rice cooker, a NOV wall calendar and a fridge with a pinned note and magnets.",
+  "baked_text": [
+   "NOV"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Flat side view home kitchen, wooden cabinets, hanging pans, sink, fridge with a note, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "bep_nha_tu_lanh"
+ },
+ "floor_y": 1880,
+ "slots": {
+  "center": {
+   "x": 1700,
+   "y": 1880,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 800,
+   "y": 1880,
+   "scale": 1.0
+  },
+  "fridge": {
+   "x": 3300,
+   "y": 1880,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 3300,
+   "y": 1880,
+   "scale": 1.0
+  },
+  "kneel": {
+   "x": 2000,
+   "y": 1880,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "NOV",
+   "box": [
+    3133,
+    403,
+    3267,
+    487
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "day": "Flat side view home kitchen, wooden cabinets, hanging pans, sink, fridge with a note, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Flat side view home kitchen, wooden cabinets, hanging pans, sink, fridge with a note, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

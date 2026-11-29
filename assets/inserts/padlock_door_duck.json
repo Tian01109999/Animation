@@ -1,0 +1,28 @@
+{
+ "id": "padlock_door_duck",
+ "label": "Cửa phòng 3 khoá + hình con vịt",
+ "label_en": "Padlocked door with duck sticker",
+ "tags": [
+  "padlock",
+  "locked door",
+  "room 3",
+  "duck sticker",
+  "forbidden room"
+ ],
+ "props": [
+  "padlock",
+  "locked_room"
+ ],
+ "style": "cutout",
+ "image": "padlock_door_duck.png",
+ "kind": "padlock_door_duck",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

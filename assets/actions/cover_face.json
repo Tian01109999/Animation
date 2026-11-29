@@ -1,0 +1,70 @@
+{
+ "name": "cover_face",
+ "loop": false,
+ "duration": 1.0,
+ "default_expression": "crying",
+ "slots": {
+  "hand_l": "open",
+  "hand_r": "open"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "eyes",
+   "dx": 0.2,
+   "dy": 0.05,
+   "bend": "down",
+   "hand_abs": -100,
+   "reach": 0.5,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "arm_l": {
+   "to": "eyes",
+   "dx": 0.2,
+   "dy": 0.05,
+   "bend": "down",
+   "hand_abs": -100,
+   "reach": 0.5,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "head": [
+   [
+    0,
+    0
+   ],
+   [
+    0.35,
+    6
+   ]
+  ],
+  "torso": [
+   [
+    0,
+    0
+   ],
+   [
+    0.35,
+    3
+   ]
+  ]
+ }
+}

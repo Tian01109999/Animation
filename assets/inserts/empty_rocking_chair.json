@@ -1,0 +1,27 @@
+{
+ "id": "empty_rocking_chair",
+ "label": "Ghế bập bênh trống",
+ "label_en": "Empty rocking chair",
+ "tags": [
+  "chair",
+  "rocking chair",
+  "empty",
+  "creepy",
+  "grandma"
+ ],
+ "props": [
+  "rocking_chair"
+ ],
+ "style": "cutout",
+ "image": "empty_rocking_chair.png",
+ "kind": "empty_rocking_chair",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

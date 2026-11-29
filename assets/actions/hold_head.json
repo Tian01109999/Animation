@@ -1,0 +1,60 @@
+{
+ "name": "hold_head",
+ "loop": false,
+ "duration": 1.0,
+ "default_expression": "scared",
+ "slots": {
+  "hand_l": "open",
+  "hand_r": "open"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "head_top",
+   "dx": 0.25,
+   "dy": 0.25,
+   "bend": "out",
+   "hand_abs": -60,
+   "reach": 0.4,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "arm_l": {
+   "to": "head_top",
+   "dx": 0.25,
+   "dy": 0.25,
+   "bend": "out",
+   "hand_abs": -60,
+   "reach": 0.4,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "head": [
+   [
+    0,
+    0
+   ],
+   [
+    0.35,
+    3
+   ]
+  ]
+ }
+}

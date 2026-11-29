@@ -1,0 +1,106 @@
+{
+ "id": "duong_lang_xe_trai_cay",
+ "name": "Đường làng có xe trái cây",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Đường làng có xe trái cây / Village road with fruit cart (ban ngày / day)",
+  "description": "Đường làng có xe trái cây, ban ngày. Village road by a wall: power poles and wires, spirit house on a post, fruit cart with umbrella and FRESH FRUIT label, red plastic stool, cooler box, LOTUS VILLAGE sign, sleeping cat, houses and trees behind. (day). đường làng, đầu ngõ, xe trái cây, miếu thờ, cột điện, ghế nhựa đỏ, biển làng, village road, fruit cart, spirit house, power poles, plastic stool, village sign, ban ngày, day",
+  "kind": "village_road",
+  "tags": [
+   "đường làng",
+   "đầu ngõ",
+   "xe trái cây",
+   "miếu thờ",
+   "cột điện",
+   "ghế nhựa đỏ",
+   "biển làng",
+   "village road",
+   "fruit cart",
+   "spirit house",
+   "power poles",
+   "plastic stool",
+   "village sign",
+   "ban ngày",
+   "day"
+  ],
+  "time_variants": [
+   "duong_lang_xe_trai_cay"
+  ],
+  "catalog_id": "duong_lang_xe_trai_cay",
+  "variant": "day",
+  "style": "cutout",
+  "layout": "Miếu thờ trái, xe trái cây giữa, ghế đỏ (slot stool = ngồi), biển làng phải.",
+  "label_en": "Village road with fruit cart (day)",
+  "description_en": "Village road by a wall: power poles and wires, spirit house on a post, fruit cart with umbrella and FRESH FRUIT label, red plastic stool, cooler box, LOTUS VILLAGE sign, sleeping cat, houses and trees behind.",
+  "baked_text": [
+   "LOTUS VILLAGE",
+   "FRESH FRUIT"
+  ],
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Thai village road, fruit cart with umbrella, spirit house, power lines, red stool, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "duong_lang_xe_trai_cay"
+ },
+ "floor_y": 1880,
+ "slots": {
+  "center": {
+   "x": 1000,
+   "y": 1880,
+   "scale": 0.85
+  },
+  "left": {
+   "x": 500,
+   "y": 1880,
+   "scale": 0.85
+  },
+  "vendor": {
+   "x": 2050,
+   "y": 1880,
+   "scale": 0.85
+  },
+  "stool": {
+   "x": 2200,
+   "y": 1880,
+   "scale": 0.85,
+   "pose": "sit"
+  },
+  "right": {
+   "x": 3500,
+   "y": 1880,
+   "scale": 0.85
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "LOTUS VILLAGE",
+   "box": [
+    2644,
+    1052,
+    3176,
+    1128
+   ]
+  },
+  {
+   "text": "FRESH FRUIT",
+   "box": [
+    1425,
+    1354,
+    1735,
+    1406
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "day": "Thai village road, fruit cart with umbrella, spirit house, power lines, red stool, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

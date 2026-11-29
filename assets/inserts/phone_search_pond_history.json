@@ -1,0 +1,27 @@
+{
+ "id": "phone_search_pond_history",
+ "label": "Điện thoại tìm kiếm lịch sử ngôi nhà",
+ "label_en": "Phone search results",
+ "tags": [
+  "phone",
+  "search results",
+  "news",
+  "drowning",
+  "village history"
+ ],
+ "props": [
+  "phone_search_pond_history"
+ ],
+ "style": "cutout",
+ "image": "phone_search_pond_history.png",
+ "kind": "phone_search_pond_history",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

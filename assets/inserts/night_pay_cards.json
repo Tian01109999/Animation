@@ -1,0 +1,27 @@
+{
+ "id": "night_pay_cards",
+ "label": "Thẻ tiền công từng đêm",
+ "label_en": "Pay-per-night cards",
+ "tags": [
+  "pay",
+  "per night",
+  "money",
+  "nights count",
+  "5000"
+ ],
+ "props": [
+  "night_pay_cards"
+ ],
+ "style": "cutout",
+ "image": "night_pay_cards.png",
+ "kind": "night_pay_cards",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

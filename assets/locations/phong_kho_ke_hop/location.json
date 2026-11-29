@@ -1,0 +1,98 @@
+{
+ "id": "phong_kho_ke_hop",
+ "name": "Phòng kho kệ hộp",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng kho kệ hộp / Storage room with shelves (ban ngày / day)",
+  "description": "Phòng kho kệ hộp, ban ngày. Storage room under a sloping wooden ceiling: metal-free wooden shelf of cardboard boxes, chest of drawers with one drawer ajar, JASMINE RICE sack, rolled mats, bare bulb, louvre vent, dust in the light. (day). phòng kho, kệ, thùng các tông, tủ ngăn kéo, bao gạo, bóng đèn, storage room, shelves, boxes, chest of drawers, rice sack, ban ngày, day",
+  "kind": "storage",
+  "tags": [
+   "phòng kho",
+   "kệ",
+   "thùng các tông",
+   "tủ ngăn kéo",
+   "bao gạo",
+   "bóng đèn",
+   "storage room",
+   "shelves",
+   "boxes",
+   "chest of drawers",
+   "rice sack",
+   "ban ngày",
+   "day"
+  ],
+  "time_variants": [
+   "phong_kho_ke_hop"
+  ],
+  "catalog_id": "phong_kho_ke_hop",
+  "variant": "day",
+  "style": "cutout",
+  "layout": "Bao gạo trái, kệ hộp giữa, tủ ngăn kéo phải.",
+  "label_en": "Storage room with shelves (day)",
+  "description_en": "Storage room under a sloping wooden ceiling: metal-free wooden shelf of cardboard boxes, chest of drawers with one drawer ajar, JASMINE RICE sack, rolled mats, bare bulb, louvre vent, dust in the light.",
+  "baked_text": [
+   "JASMINE",
+   "RICE"
+  ],
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Dusty storage room, wooden shelf with boxes, chest of drawers, rice sack, bulb, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_kho_ke_hop"
+ },
+ "floor_y": 1960,
+ "slots": {
+  "center": {
+   "x": 1700,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 900,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "drawers": {
+   "x": 2350,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 3400,
+   "y": 1960,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "JASMINE",
+   "box": [
+    528,
+    1670,
+    752,
+    1730
+   ]
+  },
+  {
+   "text": "RICE",
+   "box": [
+    576,
+    1730,
+    704,
+    1790
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "day": "Dusty storage room, wooden shelf with boxes, chest of drawers, rice sack, bulb, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

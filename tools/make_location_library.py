@@ -102,6 +102,9 @@ BATCH5 = ["phong_benh_chung_dem", "toa_benh_vien_mua_dem", "hanh_lang_tang4_benh
 BATCH7 = ["xuong_thuyen_nha_san", "san_xuong_thuyen_hoang_hon", "tuong_thanh_gach_khoi", "cong_truong_dao_chan_tuong",
           "ham_gach_vom", "duong_ham_dot_mong", "phe_tich_cay_bo_de", "cho_ven_kenh_co", "chua_thap_prang",
           "san_lang_nha_san"]
+BATCH8 = ["phong_khach_sofa_ke_sach", "bep_nha_tu_lanh", "hien_nha_long_chim", "hanh_lang_tang_tren_ba_cua",
+          "phong_kho_ke_hop", "gac_mai_xa_go", "duong_lang_xe_trai_cay", "nha_hai_tang_ao_sen", "cong_nha_99",
+          "quay_ca_phe_dem", "phong_chay_than"]
 
 
 def batch_sheet(ids: list[str], root: Path = LOCATIONS, out: Path = REVIEW / "batch2_locations.png") -> Path:
@@ -134,8 +137,15 @@ def main() -> None:
     ap.add_argument("--batch4", action="store_true", help="chỉ vẽ 12 địa điểm lô 4 + logs/asset_review/batch4_locations.png")
     ap.add_argument("--batch5", action="store_true", help="chỉ vẽ 9 địa điểm lô 5 + logs/asset_review/batch5_locations.png")
     ap.add_argument("--batch7", action="store_true", help="chỉ vẽ 10 địa điểm lô 7 + logs/asset_review/batch7_locations.png")
+    ap.add_argument("--batch8", action="store_true", help="chỉ vẽ 11 địa điểm lô 8 + logs/asset_review/batch8_locations.png")
     a = ap.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(message)s")
+    if a.batch8:
+        t = time.time()
+        paths = locgen.make_catalog_locations(LOCATIONS, a.only or BATCH8)
+        print(f"lô 8: {len(paths)} thư mục ({time.time() - t:.1f}s)")
+        print("sheet:", batch_sheet(BATCH8, out=REVIEW / "batch8_locations.png"))
+        return
     if a.batch7:
         t = time.time()
         paths = locgen.make_catalog_locations(LOCATIONS, a.only or BATCH7)

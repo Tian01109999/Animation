@@ -31,6 +31,7 @@ class Slot:
     y: float
     scale: float = 1.0
     clip_bottom: float | None = None   # cắt phần nhân vật dưới y này (đứng sau quầy)
+    pose: str | None = None            # "sit" = bối cảnh đã vẽ sẵn chỗ ngồi ở slot này (không tự thêm ghế)
 
 
 @dataclass
@@ -186,7 +187,8 @@ def _load_location_cached(lid: str, root: str, _stamp: int = 0) -> LocationAsset
     for name, sd in (meta.get("slots") or {}).items():
         try:
             slots[name] = Slot(float(sd["x"]), float(sd["y"]), float(sd.get("scale", 1.0)),
-                               float(sd["clip_bottom"]) if sd.get("clip_bottom") is not None else None)
+                               float(sd["clip_bottom"]) if sd.get("clip_bottom") is not None else None,
+                               sd.get("pose"))
         except (KeyError, TypeError, ValueError):
             log.warning("Slot '%s' của '%s' sai định dạng — bỏ qua", name, lid)
     return LocationAsset(id=lid, size=size, layers=layers, near=near, slots=slots, floor_y=floor_y,

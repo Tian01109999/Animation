@@ -1,0 +1,52 @@
+{
+ "name": "facepalm",
+ "loop": false,
+ "duration": 1.0,
+ "default_expression": "tired",
+ "slots": {
+  "hand_r": "open"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "forehead",
+   "dx": 0.05,
+   "bend": "down",
+   "hand_abs": 200,
+   "reach": 0.45,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "arm_l_up": [
+   [
+    0,
+    4
+   ]
+  ],
+  "arm_l_low": [
+   [
+    0,
+    -8
+   ]
+  ],
+  "head": [
+   [
+    0,
+    0
+   ],
+   [
+    0.35,
+    6
+   ]
+  ]
+ }
+}

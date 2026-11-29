@@ -1,0 +1,84 @@
+{
+ "id": "gac_mai_xa_go",
+ "name": "Gác mái xà gỗ",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Gác mái xà gỗ / Attic under wooden rafters (ban đêm / night)",
+  "description": "Gác mái xà gỗ, ban đêm. Dark attic under a grid of wooden rafters, light beams through roof gaps, floating dust, a framed child photo and a red suitcase with a luggage tag. (night). gác mái, xà gỗ, tia sáng, bụi, va li, khung ảnh, attic, rafters, light beams, dust, suitcase, photo frame, ban đêm, night",
+  "kind": "attic",
+  "tags": [
+   "gác mái",
+   "xà gỗ",
+   "tia sáng",
+   "bụi",
+   "va li",
+   "khung ảnh",
+   "attic",
+   "rafters",
+   "light beams",
+   "dust",
+   "suitcase",
+   "photo frame",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "gac_mai_xa_go"
+  ],
+  "catalog_id": "gac_mai_xa_go",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Khung ảnh trái, va li phải, sàn gỗ.",
+  "label_en": "Attic under wooden rafters (night)",
+  "description_en": "Dark attic under a grid of wooden rafters, light beams through roof gaps, floating dust, a framed child photo and a red suitcase with a luggage tag.",
+  "baked_text": [
+   "TAG"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Dark attic, wooden rafters, light beams, dust, framed photo, red suitcase, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "gac_mai_xa_go"
+ },
+ "floor_y": 1880,
+ "slots": {
+  "center": {
+   "x": 1900,
+   "y": 1880,
+   "scale": 0.95
+  },
+  "left": {
+   "x": 1100,
+   "y": 1880,
+   "scale": 0.95
+  },
+  "right": {
+   "x": 2700,
+   "y": 1880,
+   "scale": 0.95
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "TAG",
+   "box": [
+    3303,
+    1189,
+    3387,
+    1241
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "night": "Dark attic, wooden rafters, light beams, dust, framed photo, red suitcase, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

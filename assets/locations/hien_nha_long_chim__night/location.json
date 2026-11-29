@@ -1,0 +1,92 @@
+{
+ "id": "hien_nha_long_chim__night",
+ "name": "Hiên trước nhà có lồng chim",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Hiên trước nhà có lồng chim / Front porch with birdcage (ban đêm / night)",
+  "description": "Hiên trước nhà có lồng chim, ban đêm. Front porch wall with a hanging birdcage and a black myna, panel door, house number 99/7, wall lantern, shoe bench, potted shrub, garden tree seen at the left. (night). hiên nhà, cửa trước, lồng chim, chim sáo, số nhà, đèn tường, chậu cây, front porch, front door, birdcage, myna, house number, wall lamp, ban đêm, night",
+  "kind": "porch",
+  "tags": [
+   "hiên nhà",
+   "cửa trước",
+   "lồng chim",
+   "chim sáo",
+   "số nhà",
+   "đèn tường",
+   "chậu cây",
+   "front porch",
+   "front door",
+   "birdcage",
+   "myna",
+   "house number",
+   "wall lamp",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "hien_nha_long_chim",
+   "hien_nha_long_chim__night"
+  ],
+  "catalog_id": "hien_nha_long_chim",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Lồng chim trái, ghế để giày, cửa chính phải, số nhà 99/7, đèn tường.",
+  "label_en": "Front porch with birdcage (night)",
+  "description_en": "Front porch wall with a hanging birdcage and a black myna, panel door, house number 99/7, wall lantern, shoe bench, potted shrub, garden tree seen at the left.",
+  "baked_text": [
+   "99/7"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Front porch, hanging birdcage with myna, wooden door, wall lantern, potted plant, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "hien_nha_long_chim"
+ },
+ "floor_y": 1880,
+ "slots": {
+  "center": {
+   "x": 1300,
+   "y": 1880,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 900,
+   "y": 1880,
+   "scale": 1.0
+  },
+  "door": {
+   "x": 2880,
+   "y": 1880,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2880,
+   "y": 1880,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "99/7",
+   "box": [
+    3330,
+    1048,
+    3510,
+    1132
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "day": "Front porch, hanging birdcage with myna, wooden door, wall lantern, potted plant, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Front porch, hanging birdcage with myna, wooden door, wall lantern, potted plant, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

@@ -1,0 +1,59 @@
+{
+ "name": "cross_arms",
+ "loop": false,
+ "duration": 1.0,
+ "slots": {
+  "hand_l": "fist",
+  "hand_r": "fist"
+ },
+ "ik": {
+  "arm_l": {
+   "to": "chest",
+   "dx": -0.42,
+   "dy": 0.35,
+   "bend": "out",
+   "hand_abs": 185,
+   "reach": 0.4,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "arm_r": {
+   "to": "chest",
+   "dx": -0.42,
+   "dy": 0.12,
+   "bend": "out",
+   "hand_abs": 175,
+   "reach": 0.4,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "head": [
+   [
+    0,
+    0
+   ],
+   [
+    0.35,
+    -2
+   ]
+  ]
+ }
+}

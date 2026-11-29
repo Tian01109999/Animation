@@ -1,0 +1,27 @@
+{
+ "id": "wallet_phone_newspaper",
+ "label": "Ví + điện thoại vỡ trên tờ báo",
+ "label_en": "Wallet and cracked phone on a newspaper",
+ "tags": [
+  "wallet",
+  "cracked phone",
+  "newspaper",
+  "belongings",
+  "missing person"
+ ],
+ "props": [
+  "wallet_phone_newspaper"
+ ],
+ "style": "cutout",
+ "image": "wallet_phone_newspaper.png",
+ "kind": "wallet_phone_newspaper",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

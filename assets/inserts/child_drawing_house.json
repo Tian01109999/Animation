@@ -1,0 +1,29 @@
+{
+ "id": "child_drawing_house",
+ "label": "Tranh sáp màu của bé gái",
+ "label_en": "Child's crayon drawing",
+ "tags": [
+  "child drawing",
+  "crayon",
+  "house",
+  "grandma",
+  "girl in yellow",
+  "moon"
+ ],
+ "props": [
+  "child_drawing",
+  "crayon_drawing"
+ ],
+ "style": "cutout",
+ "image": "child_drawing_house.png",
+ "kind": "child_drawing_house",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

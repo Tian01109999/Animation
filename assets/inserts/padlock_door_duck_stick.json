@@ -1,0 +1,26 @@
+{
+ "id": "padlock_door_duck_stick",
+ "label": "Que chỉ vào ổ khoá phòng 3",
+ "label_en": "Stick pointing at the padlock",
+ "tags": [
+  "padlock",
+  "pointing stick",
+  "do not enter",
+  "room 3"
+ ],
+ "props": [
+  "padlock_door_duck_stick"
+ ],
+ "style": "cutout",
+ "image": "padlock_door_duck_stick.png",
+ "kind": "padlock_door_duck_stick",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

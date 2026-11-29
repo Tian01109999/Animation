@@ -1,0 +1,27 @@
+{
+ "id": "footprints_stepping_stones",
+ "label": "Dấu chân ướt trên lối đá ra ao",
+ "label_en": "Wet footprints to the pond",
+ "tags": [
+  "footprints",
+  "wet footprints",
+  "stepping stones",
+  "pond",
+  "ghost trail"
+ ],
+ "props": [
+  "footprints_stepping_stones"
+ ],
+ "style": "cutout",
+ "image": "footprints_stepping_stones.png",
+ "kind": "footprints_stepping_stones",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

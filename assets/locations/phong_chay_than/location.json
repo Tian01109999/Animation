@@ -1,0 +1,112 @@
+{
+ "id": "phong_chay_than",
+ "name": "Phòng chạy thận",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng chạy thận / Dialysis room (ban ngày / day)",
+  "description": "Phòng chạy thận, ban ngày. Hospital room: bed with blue blanket, window blinds, wall gas panel, clock, IV pole, dialysis machine showing QB 250, bedside cabinet with lamp and cups, curtains at both sides; day or night. (day). phòng bệnh, chạy thận, máy lọc máu, giường bệnh, cột truyền dịch, đèn ngủ, dialysis room, dialysis machine, hospital bed, iv pole, bedside lamp, ban ngày, day",
+  "kind": "hospital_room",
+  "tags": [
+   "phòng bệnh",
+   "chạy thận",
+   "máy lọc máu",
+   "giường bệnh",
+   "cột truyền dịch",
+   "đèn ngủ",
+   "dialysis room",
+   "dialysis machine",
+   "hospital bed",
+   "iv pole",
+   "bedside lamp",
+   "ban ngày",
+   "day"
+  ],
+  "time_variants": [
+   "phong_chay_than",
+   "phong_chay_than__night"
+  ],
+  "catalog_id": "phong_chay_than",
+  "variant": "day",
+  "style": "cutout",
+  "layout": "Giường giữa (slot bed cắt dưới chăn), máy lọc phải, tủ đầu giường trái.",
+  "label_en": "Dialysis room (day)",
+  "description_en": "Hospital room: bed with blue blanket, window blinds, wall gas panel, clock, IV pole, dialysis machine showing QB 250, bedside cabinet with lamp and cups, curtains at both sides; day or night.",
+  "baked_text": [
+   "QB 250",
+   "UF 1.8 L",
+   "-142"
+  ],
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Hospital dialysis room, patient bed, dialysis machine, IV pole, bedside lamp, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_chay_than"
+ },
+ "floor_y": 2160,
+ "slots": {
+  "bed": {
+   "x": 1960,
+   "y": 1700,
+   "scale": 1.0,
+   "clip_bottom": 1540
+  },
+  "center": {
+   "x": 1960,
+   "y": 1700,
+   "scale": 1.0,
+   "clip_bottom": 1540
+  },
+  "visitor": {
+   "x": 1000,
+   "y": 2160,
+   "scale": 1.1
+  },
+  "left": {
+   "x": 1000,
+   "y": 2160,
+   "scale": 1.1
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "QB 250",
+   "box": [
+    3252,
+    692,
+    3428,
+    748
+   ]
+  },
+  {
+   "text": "UF 1.8 L",
+   "box": [
+    3263,
+    772,
+    3417,
+    808
+   ]
+  },
+  {
+   "text": "-142",
+   "box": [
+    3484,
+    834,
+    3596,
+    886
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "day": "Hospital dialysis room, patient bed, dialysis machine, IV pole, bedside lamp, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Hospital dialysis room, patient bed, dialysis machine, IV pole, bedside lamp, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

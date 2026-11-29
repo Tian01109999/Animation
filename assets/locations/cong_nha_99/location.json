@@ -1,0 +1,89 @@
+{
+ "id": "cong_nha_99",
+ "name": "Cổng nhà 99/7",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "dusk",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Cổng nhà 99/7 / Gate of house 99/7 (hoàng hôn / dusk)",
+  "description": "Cổng nhà 99/7, hoàng hôn. Brick gate pillars with black wrought-iron gates, house number 99/7 and red mailbox, wall along the road, the old house and big tree behind the pond. (dusk). cổng nhà, cổng sắt, trụ gạch, số nhà 99/7, hộp thư, gate, iron gate, brick pillars, house number, mailbox, hoàng hôn, dusk",
+  "kind": "gate",
+  "tags": [
+   "cổng nhà",
+   "cổng sắt",
+   "trụ gạch",
+   "số nhà 99/7",
+   "hộp thư",
+   "gate",
+   "iron gate",
+   "brick pillars",
+   "house number",
+   "mailbox",
+   "hoàng hôn",
+   "dusk"
+  ],
+  "time_variants": [
+   "cong_nha_99",
+   "cong_nha_99__day"
+  ],
+  "catalog_id": "cong_nha_99",
+  "variant": "dusk",
+  "style": "cutout",
+  "layout": "Cổng sắt giữa, trụ gạch, số nhà phải.",
+  "label_en": "Gate of house 99/7 (dusk)",
+  "description_en": "Brick gate pillars with black wrought-iron gates, house number 99/7 and red mailbox, wall along the road, the old house and big tree behind the pond.",
+  "baked_text": [
+   "99/7"
+  ],
+  "time_of_day": "dusk"
+ },
+ "flow_prompt": "Brick pillars and iron gate of an old house, house number plate, dusk, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "cong_nha_99"
+ },
+ "floor_y": 1980,
+ "slots": {
+  "center": {
+   "x": 1700,
+   "y": 1980,
+   "scale": 0.85
+  },
+  "left": {
+   "x": 800,
+   "y": 1980,
+   "scale": 0.85
+  },
+  "gate": {
+   "x": 2150,
+   "y": 1960,
+   "scale": 0.85
+  },
+  "right": {
+   "x": 3000,
+   "y": 1980,
+   "scale": 0.85
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "99/7",
+   "box": [
+    2499,
+    1276,
+    2601,
+    1324
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "dusk": "Brick pillars and iron gate of an old house, house number plate, dusk, dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Brick pillars and iron gate of an old house, house number plate, dusk, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

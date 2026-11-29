@@ -1,0 +1,29 @@
+{
+ "id": "fridge_rules_note",
+ "label": "Nội quy trông nhà dán tủ lạnh",
+ "label_en": "House rules note on the fridge",
+ "tags": [
+  "rules",
+  "house rules",
+  "note on fridge",
+  "house sitter",
+  "porch light",
+  "room 3"
+ ],
+ "props": [
+  "house_rules",
+  "rules_on_fridge"
+ ],
+ "style": "cutout",
+ "image": "fridge_rules_note.png",
+ "kind": "fridge_rules_note",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

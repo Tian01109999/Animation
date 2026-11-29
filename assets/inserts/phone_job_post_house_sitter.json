@@ -1,0 +1,27 @@
+{
+ "id": "phone_job_post_house_sitter",
+ "label": "Bài đăng tuyển người trông nhà",
+ "label_en": "Job post: house sitter wanted",
+ "tags": [
+  "phone",
+  "job post",
+  "house sitter",
+  "5000 a night",
+  "social media"
+ ],
+ "props": [
+  "phone_job_post_house_sitter"
+ ],
+ "style": "cutout",
+ "image": "phone_job_post_house_sitter.png",
+ "kind": "phone_job_post_house_sitter",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

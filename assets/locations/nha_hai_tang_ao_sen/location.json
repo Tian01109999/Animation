@@ -1,0 +1,82 @@
+{
+ "id": "nha_hai_tang_ao_sen",
+ "name": "Nhà hai tầng bên ao sen",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "dusk",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Nhà hai tầng bên ao sen / Two-storey house by a lotus pond (hoàng hôn / dusk)",
+  "description": "Nhà hai tầng bên ao sen, hoàng hôn. Old two-storey house with shuttered windows and a pink-curtained window, balcony, porch light, big tree and spirit house on the left, lotus pond with pink lotus in front; day, dusk or night. (dusk). nhà hai tầng, nhà cũ, ao sen, hoa sen, cây lớn, miếu thờ, hoàng hôn, đêm, two-storey house, old house, lotus pond, big tree, dusk, night, mặt tiền, toàn cảnh, bãi đỗ",
+  "kind": "house_exterior",
+  "tags": [
+   "nhà hai tầng",
+   "nhà cũ",
+   "ao sen",
+   "hoa sen",
+   "cây lớn",
+   "miếu thờ",
+   "hoàng hôn",
+   "đêm",
+   "two-storey house",
+   "old house",
+   "lotus pond",
+   "big tree",
+   "dusk",
+   "night",
+   "mặt tiền",
+   "toàn cảnh",
+   "bãi đỗ"
+  ],
+  "time_variants": [
+   "nha_hai_tang_ao_sen",
+   "nha_hai_tang_ao_sen__night",
+   "nha_hai_tang_ao_sen__day"
+  ],
+  "catalog_id": "nha_hai_tang_ao_sen",
+  "variant": "dusk",
+  "style": "cutout",
+  "layout": "Nhà giữa, cây lớn trái, ao sen tiền cảnh.",
+  "label_en": "Two-storey house by a lotus pond (dusk)",
+  "description_en": "Old two-storey house with shuttered windows and a pink-curtained window, balcony, porch light, big tree and spirit house on the left, lotus pond with pink lotus in front; day, dusk or night.",
+  "time_of_day": "dusk"
+ },
+ "flow_prompt": "Old two-storey house behind a lotus pond, big tree, spirit house, dusk, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "nha_hai_tang_ao_sen"
+ },
+ "floor_y": 1500,
+ "slots": {
+  "center": {
+   "x": 1700,
+   "y": 1500,
+   "scale": 0.42
+  },
+  "left": {
+   "x": 1350,
+   "y": 1500,
+   "scale": 0.42
+  },
+  "door": {
+   "x": 1960,
+   "y": 1500,
+   "scale": 0.42
+  },
+  "right": {
+   "x": 2400,
+   "y": 1500,
+   "scale": 0.42
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "dusk": "Old two-storey house behind a lotus pond, big tree, spirit house, dusk, dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Old two-storey house behind a lotus pond, big tree, spirit house, dusk, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Old two-storey house behind a lotus pond, big tree, spirit house, dusk, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

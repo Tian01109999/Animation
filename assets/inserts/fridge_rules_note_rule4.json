@@ -1,0 +1,27 @@
+{
+ "id": "fridge_rules_note_rule4",
+ "label": "Nội quy – dòng 4 màu đỏ dở dang",
+ "label_en": "House rules with red unfinished rule 4",
+ "tags": [
+  "rules",
+  "rule 4",
+  "red crayon",
+  "unfinished rule",
+  "warning"
+ ],
+ "props": [
+  "fridge_rules_note_rule4"
+ ],
+ "style": "cutout",
+ "image": "fridge_rules_note_rule4.png",
+ "kind": "fridge_rules_note_rule4",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

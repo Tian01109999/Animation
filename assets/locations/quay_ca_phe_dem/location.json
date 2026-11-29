@@ -1,0 +1,100 @@
+{
+ "id": "quay_ca_phe_dem",
+ "name": "Quầy cà phê ban đêm",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Quầy cà phê ban đêm / Cafe counter at night (ban đêm / night)",
+  "description": "Quầy cà phê ban đêm, ban đêm. Cafe counter at night: espresso machine labelled BEAN HOUSE, grinder, chalk MENU board, jar shelves, plant, tip jar, tablet, cake dome, window with mirrored shop name and city bokeh. (night). quán cà phê, quầy pha chế, máy pha cà phê, bảng menu, hũ tiền tip, ban đêm, cafe, coffee counter, espresso machine, menu board, barista, tip jar, night",
+  "kind": "cafe",
+  "tags": [
+   "quán cà phê",
+   "quầy pha chế",
+   "máy pha cà phê",
+   "bảng menu",
+   "hũ tiền tip",
+   "ban đêm",
+   "cafe",
+   "coffee counter",
+   "espresso machine",
+   "menu board",
+   "barista",
+   "tip jar",
+   "night"
+  ],
+  "time_variants": [
+   "quay_ca_phe_dem"
+  ],
+  "catalog_id": "quay_ca_phe_dem",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Nhân viên đứng sau quầy (slot counter, cắt dưới quầy).",
+  "label_en": "Cafe counter at night (night)",
+  "description_en": "Cafe counter at night: espresso machine labelled BEAN HOUSE, grinder, chalk MENU board, jar shelves, plant, tip jar, tablet, cake dome, window with mirrored shop name and city bokeh.",
+  "baked_text": [
+   "MENU",
+   "BEAN HOUSE",
+   "TIP"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Night cafe counter, espresso machine, chalk menu, tip jar, barista behind counter, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "quay_ca_phe_dem"
+ },
+ "floor_y": 1760,
+ "slots": {
+  "counter": {
+   "x": 1920,
+   "y": 1760,
+   "scale": 1.05,
+   "clip_bottom": 1560
+  },
+  "center": {
+   "x": 1920,
+   "y": 1760,
+   "scale": 1.05,
+   "clip_bottom": 1560
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "MENU",
+   "box": [
+    1063,
+    284,
+    1257,
+    376
+   ]
+  },
+  {
+   "text": "BEAN HOUSE",
+   "box": [
+    438,
+    899,
+    822,
+    971
+   ]
+  },
+  {
+   "text": "TIP",
+   "box": [
+    2438,
+    1364,
+    2522,
+    1416
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "night": "Night cafe counter, espresso machine, chalk menu, tip jar, barista behind counter, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

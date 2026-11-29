@@ -1,0 +1,27 @@
+{
+ "id": "wet_hand_doorknob",
+ "label": "Bàn tay ướt nắm tay nắm cửa",
+ "label_en": "Wet pale hand on a door knob",
+ "tags": [
+  "wet hand",
+  "door knob",
+  "ghost",
+  "drowned",
+  "knocking"
+ ],
+ "props": [
+  "wet_hand_doorknob"
+ ],
+ "style": "cutout",
+ "image": "wet_hand_doorknob.png",
+ "kind": "wet_hand_doorknob",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

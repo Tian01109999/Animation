@@ -1,0 +1,49 @@
+{
+ "name": "phone_call",
+ "loop": false,
+ "duration": 1.0,
+ "hold": "phone",
+ "slots": {
+  "hand_r": "fist"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "ear",
+   "dx": 0.02,
+   "dy": 0.05,
+   "bend": "down",
+   "hand_abs": -95,
+   "reach": 0.35,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "arm_l_up": [
+   [
+    0,
+    4
+   ]
+  ],
+  "arm_l_low": [
+   [
+    0,
+    -8
+   ]
+  ],
+  "head": [
+   [
+    0,
+    4
+   ]
+  ]
+ }
+}

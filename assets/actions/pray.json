@@ -1,0 +1,59 @@
+{
+ "name": "pray",
+ "loop": false,
+ "duration": 1.0,
+ "slots": {
+  "hand_l": "open",
+  "hand_r": "open"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "chin",
+   "dx": 0.07,
+   "dy": 0.6,
+   "bend": "down",
+   "hand_abs": -90,
+   "reach": 0.5,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "arm_l": {
+   "to": "chin",
+   "dx": 0.07,
+   "dy": 0.6,
+   "bend": "down",
+   "hand_abs": -90,
+   "reach": 0.5,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "head": [
+   [
+    0,
+    0
+   ],
+   [
+    0.35,
+    4
+   ]
+  ]
+ }
+}

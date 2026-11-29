@@ -1,0 +1,27 @@
+{
+ "id": "id_card_generic",
+ "label": "Thẻ căn cước (tên viết tắt)",
+ "label_en": "Generic ID card",
+ "tags": [
+  "id card",
+  "identity card",
+  "missing man",
+  "evidence"
+ ],
+ "props": [
+  "identity_card",
+  "id_card_closeup"
+ ],
+ "style": "cutout",
+ "image": "id_card_generic.png",
+ "kind": "id_card_generic",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

@@ -114,6 +114,10 @@ def _enum_override(model: str, field: str) -> dict[str, Any] | None:
                 "description": "hiệu ứng shot: " + ", ".join(vocab.EFFECTS) + " ([] nếu không)"}
     if model == "Overlay" and field == "data":
         return copy.deepcopy(OVERLAY_DATA_SCHEMA)
+    if model == "CharacterInShot" and field == "seat":
+        from ..render.seats import SEATS
+        return {"anyOf": [{"type": "string", "enum": [*SEATS, "none"]}, {"type": "null"}],
+                "description": "ghế dưới người đang ngồi (chỉ khi action=sit), 'none' nếu bối cảnh có sẵn chỗ ngồi"}
     if model == "CharacterDef" and field == "voice":
         return {"anyOf": [{"type": "string", "enum": list(vocab.KNOWN_VOICES)}, {"type": "null"}]}
     return None

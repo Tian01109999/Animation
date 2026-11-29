@@ -16,7 +16,9 @@ DEFAULT_SLOT: Final = "center"
 SLOT_FILL_ORDER: Final[tuple[str, ...]] = ("left", "right", "center", "far_left", "far_right")
 
 # Động tác (assets/actions/<name>.json)
-ACTIONS: Final[tuple[str, ...]] = ("idle", "talk", "walk", "sit", "point", "nod", "shake_head", "scared")
+ACTIONS: Final[tuple[str, ...]] = ("idle", "talk", "walk", "sit", "point", "nod", "shake_head", "scared",
+                                   "run", "kneel", "squat", "lie", "phone_call", "cover_mouth", "cover_face",
+                                   "pray", "cross_arms", "hand_on_chest", "think", "facepalm", "hold_head")
 DEFAULT_ACTION: Final = "idle"
 
 EXPRESSIONS: Final[tuple[str, ...]] = (

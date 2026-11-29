@@ -2462,6 +2462,256 @@
       "hands": false,
       "library": true,
       "params": {}
+    },
+    {
+      "id": "fridge_rules_note",
+      "name_vi": "Nội quy trông nhà dán tủ lạnh",
+      "name_en": "House rules note on the fridge",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "fridge_rules_note_rule4",
+      "name_vi": "Nội quy – dòng 4 màu đỏ dở dang",
+      "name_en": "House rules with red unfinished rule 4",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "fridge_rules_note_stick",
+      "name_vi": "Nội quy – que đang viết thêm",
+      "name_en": "House rules being written with a stick",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "child_drawing_house",
+      "name_vi": "Tranh sáp màu của bé gái",
+      "name_en": "Child's crayon drawing",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "drawing_under_door",
+      "name_vi": "Tranh vẽ bị luồn ra dưới khe cửa",
+      "name_en": "Drawing slid under a door",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "framed_photo_grandma_girl",
+      "name_vi": "Khung ảnh bà và cháu gái",
+      "name_en": "Framed photo of grandma and girl",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "padlock_door_duck",
+      "name_vi": "Cửa phòng 3 khoá + hình con vịt",
+      "name_en": "Padlocked door with duck sticker",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "padlock_door_duck_stick",
+      "name_vi": "Que chỉ vào ổ khoá phòng 3",
+      "name_en": "Stick pointing at the padlock",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "house_keys_palm",
+      "name_vi": "Chìa khoá nhà đặt vào lòng bàn tay",
+      "name_en": "House keys dropped in a palm",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "wallet_phone_newspaper",
+      "name_vi": "Ví + điện thoại vỡ trên tờ báo",
+      "name_en": "Wallet and cracked phone on a newspaper",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "id_card_generic",
+      "name_vi": "Thẻ căn cước (tên viết tắt)",
+      "name_en": "Generic ID card",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "phone_video_gallery_cracked",
+      "name_vi": "Điện thoại vỡ – video đêm 7",
+      "name_en": "Cracked phone, video gallery",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "phone_search_pond_history",
+      "name_vi": "Điện thoại tìm kiếm lịch sử ngôi nhà",
+      "name_en": "Phone search results",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "phone_bank_777",
+      "name_vi": "App ngân hàng số dư 777.00",
+      "name_en": "Bank app balance 777.00",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "phone_job_post_house_sitter",
+      "name_vi": "Bài đăng tuyển người trông nhà",
+      "name_en": "Job post: house sitter wanted",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "news_breaking_pond",
+      "name_vi": "Bản tin: bé gái chết đuối ao sen",
+      "name_en": "Breaking news: drowning in lotus pond",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "night_pay_cards",
+      "name_vi": "Thẻ tiền công từng đêm",
+      "name_en": "Pay-per-night cards",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "attic_floor_camera",
+      "name_vi": "Sàn gác mái: máy ảnh lấy liền, ảnh, thuốc",
+      "name_en": "Attic floor with instant camera",
+      "bg": "none",
+      "camera_default": "pan_right",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "wet_hand_doorknob",
+      "name_vi": "Bàn tay ướt nắm tay nắm cửa",
+      "name_en": "Wet pale hand on a door knob",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "footprints_stepping_stones",
+      "name_vi": "Dấu chân ướt trên lối đá ra ao",
+      "name_en": "Wet footprints to the pond",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "myna_cage_closeup",
+      "name_vi": "Chim sáo trong lồng cận cảnh",
+      "name_en": "Myna in its cage",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "empty_chair_dark",
+      "name_vi": "Ghế gỗ trống trong phòng tối",
+      "name_en": "Empty chair in the dark",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "empty_rocking_chair",
+      "name_vi": "Ghế bập bênh trống",
+      "name_en": "Empty rocking chair",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "empty_wheelchair",
+      "name_vi": "Xe lăn trống",
+      "name_en": "Empty wheelchair",
+      "bg": "none",
+      "camera_default": "push_in_slow",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "street_stool_red",
+      "name_vi": "Ghế đẩu nhựa đỏ vỉa hè",
+      "name_en": "Red plastic street stool",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
     }
   ]
 }

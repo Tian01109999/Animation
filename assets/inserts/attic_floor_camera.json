@@ -1,0 +1,28 @@
+{
+ "id": "attic_floor_camera",
+ "label": "Sàn gác mái: máy ảnh lấy liền, ảnh, thuốc",
+ "label_en": "Attic floor with instant camera",
+ "tags": [
+  "attic",
+  "instant camera",
+  "photos",
+  "bedding",
+  "pills",
+  "evidence"
+ ],
+ "props": [
+  "attic_floor_camera"
+ ],
+ "style": "cutout",
+ "image": "attic_floor_camera.png",
+ "kind": "attic_floor_camera",
+ "camera_default": "pan_right",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

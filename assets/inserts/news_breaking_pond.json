@@ -1,0 +1,27 @@
+{
+ "id": "news_breaking_pond",
+ "label": "Bản tin: bé gái chết đuối ao sen",
+ "label_en": "Breaking news: drowning in lotus pond",
+ "tags": [
+  "breaking news",
+  "tv news",
+  "police tape",
+  "lotus pond",
+  "drowning"
+ ],
+ "props": [
+  "news_breaking_pond"
+ ],
+ "style": "cutout",
+ "image": "news_breaking_pond.png",
+ "kind": "news_breaking_pond",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

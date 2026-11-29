@@ -1,0 +1,58 @@
+{
+ "name": "think",
+ "loop": false,
+ "duration": 1.0,
+ "slots": {
+  "hand_r": "fist"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "chin",
+   "dx": 0.08,
+   "dy": 0.12,
+   "bend": "down",
+   "hand_abs": -80,
+   "reach": 0.35,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  },
+  "arm_l": {
+   "to": "belly",
+   "dx": -0.3,
+   "dy": -0.1,
+   "bend": "out",
+   "hand_abs": 10,
+   "reach": 0.4,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "head": [
+   [
+    0,
+    0
+   ],
+   [
+    0.35,
+    -4
+   ]
+  ]
+ }
+}

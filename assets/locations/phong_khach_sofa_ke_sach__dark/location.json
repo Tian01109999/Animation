@@ -1,0 +1,81 @@
+{
+ "id": "phong_khach_sofa_ke_sach__dark",
+ "name": "Phòng khách sofa gỗ, kệ sách",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng khách sofa gỗ, kệ sách / Living room with sofa and bookshelf (ban đêm, tắt đèn / night, lights off)",
+  "description": "Phòng khách sofa gỗ, kệ sách, ban đêm, tắt đèn. Side-view living room: panel door with peephole, window with blinds and curtain, wooden-frame sofa with green cushions and a red throw, side table with a small speaker, floor lamp, bookshelf with a framed family photo, wall clock and a small shelf. (night, lights off). phòng khách, sofa, kệ sách, đèn cây, tivi cũ, đồng hồ, cửa sổ, nhà, living room, bookshelf, floor lamp, old tv, wall clock, ban đêm, tắt đèn, dark",
+  "kind": "living_room",
+  "tags": [
+   "phòng khách",
+   "sofa",
+   "kệ sách",
+   "đèn cây",
+   "tivi cũ",
+   "đồng hồ",
+   "cửa sổ",
+   "nhà",
+   "living room",
+   "bookshelf",
+   "floor lamp",
+   "old tv",
+   "wall clock",
+   "ban đêm, tắt đèn",
+   "dark"
+  ],
+  "time_variants": [
+   "phong_khach_sofa_ke_sach",
+   "phong_khach_sofa_ke_sach__night",
+   "phong_khach_sofa_ke_sach__dark"
+  ],
+  "catalog_id": "phong_khach_sofa_ke_sach",
+  "variant": "dark",
+  "style": "cutout",
+  "layout": "Cửa trái, cửa sổ, sofa giữa-phải (slot sofa = ngồi), đèn cây, kệ sách phải.",
+  "label_en": "Living room with sofa and bookshelf (night, lights off)",
+  "description_en": "Side-view living room: panel door with peephole, window with blinds and curtain, wooden-frame sofa with green cushions and a red throw, side table with a small speaker, floor lamp, bookshelf with a framed family photo, wall clock and a small shelf.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Flat side view living room, wooden sofa with green cushions, floor lamp, bookshelf, wall clock, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_khach_sofa_ke_sach"
+ },
+ "floor_y": 1960,
+ "slots": {
+  "sofa": {
+   "x": 2380,
+   "y": 1960,
+   "scale": 1.0,
+   "pose": "sit"
+  },
+  "left": {
+   "x": 1100,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1700,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 3200,
+   "y": 1960,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Flat side view living room, wooden sofa with green cushions, floor lamp, bookshelf, wall clock, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Flat side view living room, wooden sofa with green cushions, floor lamp, bookshelf, wall clock, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Flat side view living room, wooden sofa with green cushions, floor lamp, bookshelf, wall clock, night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

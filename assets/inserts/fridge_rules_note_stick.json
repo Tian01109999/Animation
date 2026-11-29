@@ -1,0 +1,27 @@
+{
+ "id": "fridge_rules_note_stick",
+ "label": "Nội quy – que đang viết thêm",
+ "label_en": "House rules being written with a stick",
+ "tags": [
+  "rules",
+  "writing",
+  "stick",
+  "red wax",
+  "note on fridge"
+ ],
+ "props": [
+  "fridge_rules_note_stick"
+ ],
+ "style": "cutout",
+ "image": "fridge_rules_note_stick.png",
+ "kind": "fridge_rules_note_stick",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

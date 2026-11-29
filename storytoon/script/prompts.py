@@ -15,6 +15,11 @@ _MOOD_USE_DEFAULT = {
 }
 
 
+def _seat_list() -> str:
+    from ..render.seats import SEATS
+    return " | ".join(SEATS) + " | none"
+
+
 def _sound_section() -> str:
     """Mục âm thanh của prompt, lấy từ thư viện nhạc/hiệu ứng (catalog) để AI chọn đúng ngữ cảnh."""
     from ..audio import library
@@ -106,7 +111,11 @@ người kể không bắt buộc người kể phải xuất hiện.
   - Hai nhân vật trong cùng shot không được trùng slot.
 - action (chỉ các giá trị): {", ".join(vocab.ACTIONS)}. Người đang nói → "talk"; đi vào/đi ra → "walk"; \
 ngồi → "sit"; chỉ tay → "point"; đồng ý → "nod"; từ chối → "shake_head"; sợ hãi/run rẩy → "scared"; \
-còn lại "idle".
+chạy/bỏ chạy → "run"; quỳ → "kneel"; ngồi xổm / cúi lục tìm → "squat"; nằm / bất tỉnh / ngủ dưới sàn → "lie"; \
+nghe/gọi điện thoại → "phone_call"; bịt miệng (sốc, nín thở) → "cover_mouth"; che mặt khóc → "cover_face"; \
+chắp tay chào / van xin / cầu nguyện → "pray"; khoanh tay → "cross_arms"; đặt tay lên ngực (xúc động, thề) → \
+"hand_on_chest"; tay chống cằm suy nghĩ → "think"; tay ôm trán (mệt, bất lực) → "facepalm"; ôm đầu hoảng loạn → \
+"hold_head"; còn lại "idle". Đừng để cả phim chỉ idle/talk: chọn động tác đúng câu chuyện.
 - expression: {", ".join(vocab.EXPRESSIONS)}. "evil" cho nụ cười/ánh mắt nham hiểm của kẻ phản diện; \
 "nervous" lo lắng toát mồ hôi; "shocked" sốc mắt trợn; "crying" khóc; "tired" mệt/thâm quầng (ca đêm); \
 "smirk" cười nhếch mép. Đổi biểu cảm theo cảm xúc từng câu, không để neutral cả phim.
@@ -114,6 +123,10 @@ còn lại "idle".
 asset có back_view=true. Mặc định "front".
 - facing: hai người nói chuyện thì quay mặt vào nhau (người bên trái facing "right", người bên phải facing "left").
 - prop: luôn null. Chỉ dùng hình từ kho assets; chi tiết đồ vật dùng shot insert có sẵn nếu phù hợp.
+- seat (chỉ khi action="sit"): ghế vẽ dưới người đang ngồi — {_seat_list()}. Chọn theo bối cảnh \
+(quán vỉa hè → plastic_stool; nhà → wooden_chair/sofa/armchair; văn phòng → office_chair; bệnh viện → visitor_chair \
+hoặc wheelchair; thời xưa/chùa → carved_chair; ngoài trời làng quê → bench/log_stump). "none" nếu bối cảnh đã \
+có chỗ ngồi (sofa, ghế băng vẽ sẵn) hoặc ngồi bệt. Không ngồi thì để null.
 
 ## 4. Lớp chữ (overlays) — đặc trưng của phong cách
 - nametag: LẦN ĐẦU mỗi nhân vật xuất hiện trong khung hình (nếu lần đầu là shot wide xa thì đặt ở shot \

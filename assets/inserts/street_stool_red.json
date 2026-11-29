@@ -1,0 +1,28 @@
+{
+ "id": "street_stool_red",
+ "label": "Ghế đẩu nhựa đỏ vỉa hè",
+ "label_en": "Red plastic street stool",
+ "tags": [
+  "chair",
+  "plastic stool",
+  "red stool",
+  "street stall",
+  "sidewalk"
+ ],
+ "props": [
+  "red_stool",
+  "plastic_stool"
+ ],
+ "style": "cutout",
+ "image": "street_stool_red.png",
+ "kind": "street_stool_red",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

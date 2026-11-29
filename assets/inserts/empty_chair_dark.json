@@ -1,0 +1,28 @@
+{
+ "id": "empty_chair_dark",
+ "label": "Ghế gỗ trống trong phòng tối",
+ "label_en": "Empty chair in the dark",
+ "tags": [
+  "chair",
+  "empty chair",
+  "wooden chair",
+  "dark room",
+  "spotlight"
+ ],
+ "props": [
+  "empty_chair",
+  "chair"
+ ],
+ "style": "cutout",
+ "image": "empty_chair_dark.png",
+ "kind": "empty_chair_dark",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

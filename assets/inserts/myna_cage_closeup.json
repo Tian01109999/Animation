@@ -1,0 +1,28 @@
+{
+ "id": "myna_cage_closeup",
+ "label": "Chim sáo trong lồng cận cảnh",
+ "label_en": "Myna in its cage",
+ "tags": [
+  "myna",
+  "bird",
+  "birdcage",
+  "talking bird",
+  "porch"
+ ],
+ "props": [
+  "myna",
+  "bird_cage_closeup"
+ ],
+ "style": "cutout",
+ "image": "myna_cage_closeup.png",
+ "kind": "myna_cage_closeup",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

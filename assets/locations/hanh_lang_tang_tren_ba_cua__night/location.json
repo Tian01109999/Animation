@@ -1,0 +1,110 @@
+{
+ "id": "hanh_lang_tang_tren_ba_cua__night",
+ "name": "Hành lang tầng trên ba cửa phòng",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Hành lang tầng trên ba cửa phòng / Upstairs hallway with three doors (ban đêm / night)",
+  "description": "Hành lang tầng trên ba cửa phòng, ban đêm. Upstairs hallway: three wooden doors numbered 1, 2, 3; door 3 has a duck sticker and a hasp padlock; framed picture, pendant lamp, window, stair railing in front. (night). hành lang, tầng trên, ba cửa phòng, phòng số 3, ổ khoá, hình con vịt, upstairs hallway, three doors, locked door, padlock, room 3, ban đêm, night",
+  "kind": "hallway",
+  "tags": [
+   "hành lang",
+   "tầng trên",
+   "ba cửa phòng",
+   "phòng số 3",
+   "ổ khoá",
+   "hình con vịt",
+   "upstairs hallway",
+   "three doors",
+   "locked door",
+   "padlock",
+   "room 3",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "hanh_lang_tang_tren_ba_cua",
+   "hanh_lang_tang_tren_ba_cua__night"
+  ],
+  "catalog_id": "hanh_lang_tang_tren_ba_cua",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Cửa 1-2-3 ngang khung, cửa 3 khoá, lan can tiền cảnh trái.",
+  "label_en": "Upstairs hallway with three doors (night)",
+  "description_en": "Upstairs hallway: three wooden doors numbered 1, 2, 3; door 3 has a duck sticker and a hasp padlock; framed picture, pendant lamp, window, stair railing in front.",
+  "baked_text": [
+   "1",
+   "2",
+   "3"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Upstairs hallway, three numbered doors, padlocked door 3 with duck sticker, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "hanh_lang_tang_tren_ba_cua"
+ },
+ "floor_y": 1960,
+ "slots": {
+  "center": {
+   "x": 1300,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 600,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2500,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "door3": {
+   "x": 3050,
+   "y": 1960,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "1",
+   "box": [
+    483,
+    745,
+    517,
+    807
+   ]
+  },
+  {
+   "text": "2",
+   "box": [
+    1723,
+    745,
+    1757,
+    807
+   ]
+  },
+  {
+   "text": "3",
+   "box": [
+    3033,
+    745,
+    3067,
+    807
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "day": "Upstairs hallway, three numbered doors, padlocked door 3 with duck sticker, overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Upstairs hallway, three numbered doors, padlocked door 3 with duck sticker, night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

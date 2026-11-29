@@ -155,6 +155,7 @@ def _character_entry(file: Path, meta: dict[str, Any]) -> dict[str, Any]:
     profile.setdefault('style', 'cutout')
     profile.setdefault('coverage', 'full_body')
     profile.setdefault('actions', list(DEFAULT_ACTIONS))
+    profile['actions'] = expand_actions(profile['actions'])
     profile.setdefault('lipsync', True)
     profile['name'] = profile.get('name_vi') or profile.get('label') or file.parent.name
     profile.setdefault('label', character_label(profile))
@@ -261,6 +262,17 @@ def ai_assign(sb):
         location.asset_id = loc_map.get(location.id, location.asset_id)
 
 
+def expand_actions(actions) -> list[str]:
+    """Puppet đủ bộ xương chuẩn (có 8 động tác cơ bản) dùng được mọi động tác chung trong assets/actions
+    (chạy, quỳ, ngồi xổm, nằm, gọi điện, bịt miệng, che mặt, chắp tay, khoanh tay, tay lên ngực, chống cằm,
+    ôm trán, ôm đầu) — các động tác này chỉ xoay xương / IK theo tỉ lệ từng puppet."""
+    acts = list(actions or [])
+    if set(DEFAULT_ACTIONS) <= set(acts):
+        from .script.vocab import ACTIONS
+        acts += [a for a in ACTIONS if a not in acts]
+    return acts
+
+
 def _compatible(character, entry, actions):
     if not entry.get('ready') or entry.get('gender') != character.gender:
         return False
@@ -268,7 +280,7 @@ def _compatible(character, entry, actions):
     # child and old are strict; young/adult may stand in for each other
     if actual != requested and not ({actual, requested} <= {'young', 'adult'}):
         return False
-    return set(actions) <= set(entry.get('actions', ['idle', 'talk']))
+    return set(actions) <= set(expand_actions(entry.get('actions', ['idle', 'talk'])))
 
 
 def wanted_traits(character) -> set[str]:

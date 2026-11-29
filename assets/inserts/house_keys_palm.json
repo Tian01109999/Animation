@@ -1,0 +1,28 @@
+{
+ "id": "house_keys_palm",
+ "label": "Chìa khoá nhà đặt vào lòng bàn tay",
+ "label_en": "House keys dropped in a palm",
+ "tags": [
+  "house keys",
+  "key ring",
+  "handing keys",
+  "home tag",
+  "palm"
+ ],
+ "props": [
+  "house_keys",
+  "keys_in_palm"
+ ],
+ "style": "cutout",
+ "image": "house_keys_palm.png",
+ "kind": "house_keys_palm",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

@@ -2270,6 +2270,17 @@ SCREENS.update(_batch7.SCREENS)
 _TAGS.update(_batch7.TAGS)
 _PROPS.update(_batch7.PROPS)
 
+# lô 8 (người trông nhà): nội quy dán tủ lạnh, tranh trẻ con, ảnh bà và cháu, cửa phòng 3 khoá, chìa khoá, ví + điện
+# thoại vỡ, thẻ căn cước, màn hình (video / tìm kiếm / ngân hàng 777 / bài tuyển), bản tin, thẻ trả theo đêm, gác mái,
+# tay ướt nắm cửa, dấu chân ra ao, chim sáo, GHẾ (ghế trống trong tối, ghế bập bênh, xe lăn, ghế đẩu đỏ)
+from . import insertgen_batch8 as _batch8  # noqa: E402
+
+_dup8 = (set(_batch8.INSERTS) & set(INSERTS)) | (set(_batch8.SCREENS) & set(SCREENS))
+INSERTS.update(_batch8.INSERTS)
+SCREENS.update(_batch8.SCREENS)
+_TAGS.update(_batch8.TAGS)
+_PROPS.update(_batch8.PROPS)
+
 
 if __name__ == "__main__":  # python -m storytoon.render.insertgen [id ...]
     import sys

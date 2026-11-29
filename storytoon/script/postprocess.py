@@ -164,6 +164,16 @@ def _clamp_slots(chars: list[CharacterInShot]) -> None:
         used.add(slot)
 
 
+def _clean_seat(seat: str | None, action: str) -> str | None:
+    """Ghế chỉ có nghĩa khi ngồi; 'none' giữ nguyên (tắt ghế tự động); tên lạ -> null (renderer tự chọn)."""
+    if action != "sit" or not seat:
+        return None
+    if str(seat).strip().lower() in ("none", "no", "floor"):
+        return "none"
+    from ..render.seats import resolve
+    return resolve(seat)
+
+
 def _clean_sfx(names: list[str]) -> list[str]:
     """Đổi về tên chuẩn của thư viện âm thanh, bỏ tên không có, bỏ trùng (tối đa 3 âm / shot)."""
     from ..audio import library
@@ -264,6 +274,7 @@ def finalize(
                 ch.action = vocab.DEFAULT_ACTION
             if ch.prop:
                 ch.prop = slugify(ch.prop, "prop")
+            ch.seat = _clean_seat(ch.seat, ch.action)
         _clamp_slots(shot.characters)
 
         # người nói

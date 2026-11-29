@@ -1,0 +1,27 @@
+{
+ "id": "empty_wheelchair",
+ "label": "Xe lăn trống",
+ "label_en": "Empty wheelchair",
+ "tags": [
+  "chair",
+  "wheelchair",
+  "empty",
+  "hospital",
+  "patient"
+ ],
+ "props": [
+  "wheelchair"
+ ],
+ "style": "cutout",
+ "image": "empty_wheelchair.png",
+ "kind": "empty_wheelchair",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

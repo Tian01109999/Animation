@@ -1,0 +1,42 @@
+{
+ "name": "hand_on_chest",
+ "loop": false,
+ "duration": 1.0,
+ "slots": {
+  "hand_r": "open"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "chest",
+   "dx": -0.1,
+   "dy": 0.15,
+   "bend": "down",
+   "hand_abs": 160,
+   "reach": 0.45,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.35,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "arm_l_up": [
+   [
+    0,
+    4
+   ]
+  ],
+  "arm_l_low": [
+   [
+    0,
+    -8
+   ]
+  ]
+ }
+}

@@ -33,6 +33,7 @@ from .encode import FrameWriter
 from .location import LocationAsset, Slot, load_location
 from .overlays import OverlaySet, build_overlays
 from .post import PostFX, graded_paint, grade_filter
+from . import seats
 from .rig import Rig
 from .skutil import SAMPLING, SAMPLING_FAST, color, save_png
 from .timing import TimedLine, shot_duration, timed_lines
@@ -58,6 +59,7 @@ class Actor:
     subject: Subject
     over_shoulder: bool = False
     hair: str | None = None    # màu tóc (gáy khi view=back không có ảnh sau lưng); None = trọc/không rõ
+    seat: str | None = None    # ghế vẽ dưới nhân vật đang ngồi (render/seats.py)
 
     def base_matrix(self, dx_units: float) -> skia.Matrix:
         rx, ry = self.rig.root_pivot
@@ -177,7 +179,7 @@ class ShotRenderer:
             used[cis.slot] = n + 1
             if n:  # hai nhân vật cùng slot -> xếp lệch nhau
                 slot = Slot(slot.x + (1 if n % 2 else -1) * 260 * ((n + 1) // 2) * slot.scale, slot.y, slot.scale,
-                            slot.clip_bottom)
+                            slot.clip_bottom, slot.pose)
             k = slot.scale * self.loc.char_px_per_unit
             flip = 1.0 if cis.facing == "right" else -1.0
             rx, ry = rig.root_pivot
@@ -188,7 +190,7 @@ class ShotRenderer:
             anim = Animator(rig, cis, self.shot.id, self.tls, self.duration)
             hair = _hair_color(definition.asset_id if definition and definition.asset_id else cis.id) \
                 if cis.view == "back" else None
-            out.append(Actor(cis, rig, anim, slot, k, flip, subj, hair=hair))
+            out.append(Actor(cis, rig, anim, slot, k, flip, subj, hair=hair, seat=_seat_for(cis, anim, slot)))
         out.sort(key=lambda a: a.slot.y)  # xa (y nhỏ) vẽ trước
         return out
 
@@ -481,12 +483,23 @@ class ShotRenderer:
             self.shadow_paint.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 10 * a.k))
             c.drawOval(skia.Rect.MakeLTRB(fx - w, a.slot.y - 16 * a.k, fx + w, a.slot.y + 14 * a.k), self.shadow_paint)
         c.restore()
+        if a.seat and a.anim.action.sit and a.cis.view != "back":
+            rig = a.rig
+            hb = rig.bones.get("hip") or rig.bones.get("leg_l_up")
+            rx, ry = rig.root_pivot
+            hip_y = (hb.pivot[1] if hb else ry - rig.height * 0.44) + a.anim.sit_drop
+            c.save()
+            c.concat(base)
+            seats.draw_seat(c, a.seat, rx, ry, hip_y + rig.height * 0.035, rig.height)
+            c.restore()
         c.save()
         if a.slot.clip_bottom is not None:
             c.concat(cam)
             c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, a.slot.clip_bottom), skia.ClipOp.kIntersect, True)
             c.resetMatrix()
         self._draw_rig(c, a, base, st, self.char_paint)
+        if a.anim.action.hold and a.cis.view != "back":
+            _draw_hold(c, a.rig, base, st.pose, a.anim.action.hold)
         if self.badges:
             self._draw_badges(c, a, base, st)
         c.restore()
@@ -607,6 +620,37 @@ class ShotRenderer:
 def _darken(k: float) -> list[float]:
     """Ma trận làm tối (nhân k) + ám lạnh nhẹ — thân người nhìn từ sau, ngược sáng."""
     return [k * 0.95, 0, 0, 0, 0.0, 0, k * 0.98, 0, 0, 0.0, 0, 0, k * 1.06, 0, 0.0, 0, 0, 0, 1, 0]
+
+
+def _draw_hold(c: skia.Canvas, rig: Rig, base: skia.Matrix, pose, kind: str) -> None:
+    """Vật cầm ở tay phải (theo xương hand_r): 'phone' = điện thoại thẳng đứng nhô khỏi nắm tay."""
+    if "hand_r" not in rig.bones or kind != "phone":
+        return
+    bm, _ = rig.solve(pose)
+    wx, wy = rig.bones["hand_r"].pivot
+    anchor = (rig.hand_prop_anchor or {}).get("point")
+    hl = (anchor[1] - wy) * 2 if anchor else rig.height * 0.06
+    w, h = rig.height * 0.05, rig.height * 0.105
+    cy = wy + hl * 0.95
+    c.save()
+    c.concat(skia.Matrix.Concat(base, bm["hand_r"]))
+    r = skia.Rect.MakeLTRB(wx - w / 2, cy - h * 0.15, wx + w / 2, cy + h * 0.85)
+    c.drawRRect(skia.RRect.MakeRectXY(r, w * 0.22, w * 0.22), skia.Paint(AntiAlias=True, Color=color("#1e2230")))
+    inner = skia.Rect.MakeLTRB(r.left() + w * 0.1, r.top() + w * 0.12, r.right() - w * 0.1, r.bottom() - w * 0.12)
+    c.drawRRect(skia.RRect.MakeRectXY(inner, w * 0.15, w * 0.15), skia.Paint(AntiAlias=True, Color=color("#3a6aa8")))
+    c.restore()
+
+
+def _seat_for(cis: CharacterInShot, anim: Animator, slot: Slot) -> str | None:
+    """Ghế cho nhân vật đang ngồi: seat chỉ định > tự động (trừ slot bối cảnh đã có chỗ ngồi) > không."""
+    if not anim.action.sit:
+        return None
+    raw = getattr(cis, "seat", None)
+    if raw:
+        return seats.resolve(raw)
+    if slot.pose == "sit" or not seats.wants_auto_seat(cis.slot, slot.clip_bottom):
+        return None
+    return seats.DEFAULT_SEAT
 
 
 @lru_cache(maxsize=64)

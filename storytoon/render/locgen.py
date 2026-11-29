@@ -7897,3 +7897,14 @@ TOD_VI.update(_batch7.TOD_VI)
 TOD_EN.update(_batch7.TOD_EN)
 TOD_SCHEMA.update(_batch7.TOD_SCHEMA)
 TOD_FLOW.update(_batch7.TOD_FLOW)
+
+# lô 8 (người trông nhà): phòng khách sofa, bếp tủ lạnh, hiên lồng chim, hành lang 3 cửa, phòng kho, gác mái,
+# đường làng xe trái cây, nhà hai tầng + ao sen, cổng 99/7, quầy cà phê đêm, phòng chạy thận
+from . import locgen_batch8 as _batch8  # noqa: E402
+
+LIBRARY_SCENES.update(_batch8.LIBRARY_SCENES)
+LIBRARY_TAGS.update(_batch8.LIBRARY_TAGS)
+TOD_VI.update(_batch8.TOD_VI)
+TOD_EN.update(_batch8.TOD_EN)
+TOD_SCHEMA.update(_batch8.TOD_SCHEMA)
+TOD_FLOW.update(_batch8.TOD_FLOW)
