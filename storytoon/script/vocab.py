@@ -19,7 +19,8 @@ SLOT_FILL_ORDER: Final[tuple[str, ...]] = ("left", "right", "center", "far_left"
 ACTIONS: Final[tuple[str, ...]] = ("idle", "talk", "walk", "sit", "point", "nod", "shake_head", "scared",
                                    "run", "kneel", "squat", "lie", "sleep", "dead", "phone_call", "cover_mouth",
                                    "cover_face",
-                                   "pray", "cross_arms", "hand_on_chest", "think", "facepalm", "hold_head")
+                                   "pray", "cross_arms", "hand_on_chest", "think", "facepalm", "hold_head",
+                                   "hold_flashlight", "hold_lamp")
 DEFAULT_ACTION: Final = "idle"
 
 EXPRESSIONS: Final[tuple[str, ...]] = (

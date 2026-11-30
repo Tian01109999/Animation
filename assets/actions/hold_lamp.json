@@ -1,0 +1,49 @@
+{
+ "name": "hold_lamp",
+ "loop": false,
+ "duration": 1.0,
+ "hold": "oil_lamp",
+ "slots": {
+  "hand_r": "fist"
+ },
+ "ik": {
+  "arm_r": {
+   "to": "chest",
+   "dx": 0.75,
+   "dy": -0.1,
+   "bend": "down",
+   "hand_abs": -80,
+   "reach": 0.3,
+   "w": [
+    [
+     0,
+     0
+    ],
+    [
+     0.3,
+     1
+    ]
+   ]
+  }
+ },
+ "tracks": {
+  "arm_l_up": [
+   [
+    0,
+    4
+   ]
+  ],
+  "arm_l_low": [
+   [
+    0,
+    -6
+   ]
+  ],
+  "head": [
+   [
+    0,
+    3
+   ]
+  ]
+ }
+}

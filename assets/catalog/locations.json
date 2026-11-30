@@ -1661,6 +1661,110 @@
       "signs": [],
       "flow_prompt": "Nursery with crib. Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking).",
       "procedural": false
+    },
+    {
+      "id": "song_nuoc_que",
+      "name_vi": "Sông nước đồng quê",
+      "name_en": "Countryside river",
+      "description_en": "Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog.",
+      "kind": "riverbank",
+      "time_variants": [
+        "dusk",
+        "day",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Bờ đất tiền cảnh, sông rộng phía sau; 5 slot đứng trên bờ.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Countryside river. Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog.",
+      "procedural": false
+    },
+    {
+      "id": "nghia_dia_lang",
+      "name_vi": "Nghĩa địa làng",
+      "name_en": "Village cemetery",
+      "description_en": "Village cemetery: rows of tiled tombs with arched headstones and incense bowls, old earth mounds, a worn path in the middle, bamboo grove and an old banyan behind; night with moon and lit incense, fog, day or dusk.",
+      "kind": "cemetery",
+      "time_variants": [
+        "night",
+        "dusk",
+        "day",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Lối mòn giữa để trống cho nhân vật; slot far_center xa giữa các hàng mộ (bóng ma đứng xa).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Village cemetery. Village cemetery: rows of tiled tombs with arched headstones and incense bowls, old earth mounds, a worn path in the middle, bamboo grove and an old banyan behind; night with moon and lit incense, fog, day or dusk.",
+      "procedural": false
+    },
+    {
+      "id": "ben_song_lang",
+      "name_vi": "Bến sông làng",
+      "name_en": "Village river landing",
+      "description_en": "Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog.",
+      "kind": "river_landing",
+      "time_variants": [
+        "dusk",
+        "night",
+        "day",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Bờ trái (left/center/steps), cầu tàu bên phải (pier/right).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Village river landing. Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog.",
+      "procedural": false
+    },
+    {
+      "id": "thuyen_tren_song",
+      "name_vi": "Thuyền giữa sông",
+      "name_en": "Sampan on the river",
+      "description_en": "A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat.",
+      "kind": "boat",
+      "time_variants": [
+        "night",
+        "dusk",
+        "day",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Người đứng/ngồi trong thuyền: mạn thuyền che chân (clip_bottom). Slot boat_sit / boat_sit_right để ngồi.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Sampan on the river. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat.",
+      "procedural": false
     }
   ]
 }

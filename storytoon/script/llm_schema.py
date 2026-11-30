@@ -58,6 +58,7 @@ _DESCRIPTIONS: dict[tuple[str, str], str] = {
     ("Shot", "transition"): "chuyển cảnh VÀO shot: cut (mặc định) | fade | blur | white",
     ("CharacterInShot", "view"): "front | back (quay lưng / qua vai, tiền cảnh) | side",
     ("CharacterInShot", "pose"): "tư thế tĩnh tuỳ chọn hoặc null",
+    ("CharacterInShot", "prop"): "đồ cầm tay: flashlight | oil_lamp | null",
     ("CharacterDef", "tags"): "trait tiếng Anh khớp kho: glasses, cap, curly, bald, uniform, ghost, long_hair...",
     ("CharacterDef", "asset_id"): "id nhân vật trong kho assets hoặc null",
     ("LocationDef", "asset_id"): "id bối cảnh trong kho assets hoặc null",
@@ -124,8 +125,8 @@ def _enum_override(model: str, field: str) -> dict[str, Any] | None:
         return {"type": "string", "enum": [*TABLES, *ITEMS],
                 "description": "bàn (vẽ trước người ngồi) hoặc 1 chai/cốc đứng riêng"}
     if model == "ShotProp" and field == "items":
-        from ..render.furniture import ITEMS
-        return {"type": "array", "items": {"type": "string", "enum": list(ITEMS)},
+        from ..render.furniture import TABLE_ITEMS
+        return {"type": "array", "items": {"type": "string", "enum": list(TABLE_ITEMS)},
                 "description": "chai/cốc đặt trên mặt bàn, tối đa 6 ([] nếu không)"}
     if model == "ShotProp" and field == "slot":
         return {"anyOf": [{"type": "string", "enum": list(vocab.SLOTS)}, {"type": "null"}],

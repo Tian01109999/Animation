@@ -201,7 +201,9 @@ def _clean_props(shot: Shot) -> list:
 
     if shot.location.startswith("insert:"):
         return []
-    out, has_table = [], False
+    from ..schema import ShotProp
+
+    out, has_table, moved = [], False, []
     for p in shot.props:
         kind = furniture.resolve(p.kind)
         if kind is None:
@@ -212,12 +214,14 @@ def _clean_props(shot: Shot) -> list:
                 continue
             has_table = True
             items = [i for i in (furniture.resolve(x) for x in p.items) if i and not furniture.is_table(i)]
-            p.items = items[:furniture.MAX_ITEMS]
+            moved += [i for i in items if i in furniture.FLOOR_ITEMS]      # quạt cây, xô... đặt sàn cạnh bàn
+            p.items = [i for i in items if i not in furniture.FLOOR_ITEMS][:furniture.MAX_ITEMS]
         else:
             p.items = []
         p.kind = kind
         p.slot = p.slot if p.slot in vocab.SLOTS else None
         out.append(p)
+    out += [ShotProp(kind=k) for k in moved]
     tables = [p for p in out if furniture.is_table(p.kind)]
     return tables + [p for p in out if not furniture.is_table(p.kind)][:3]
 
@@ -300,7 +304,9 @@ def finalize(
             if ch.action not in vocab.ACTIONS:
                 ch.action = vocab.DEFAULT_ACTION
             if ch.prop:
-                ch.prop = slugify(ch.prop, "prop")
+                from ..render.handheld import resolve as held
+                h = held(ch.prop)
+                ch.prop = h if h in ("flashlight", "oil_lamp") else slugify(ch.prop, "prop")
             ch.seat = _clean_seat(ch.seat, ch.action)
         _clamp_slots(shot.characters)
 

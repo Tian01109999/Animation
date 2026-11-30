@@ -1,0 +1,91 @@
+{
+ "id": "song_nuoc_que__night",
+ "name": "Sông nước đồng quê",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Sông nước đồng quê / Countryside river (ban đêm / night)",
+  "description": "Sông nước đồng quê, ban đêm. Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog. (night). sông nước, miền tây, đồng quê, dòng sông, cây dừa, bụi tre, lục bình, nhà sàn, bờ sông, river, countryside river, mekong, coconut palms, bamboo, water hyacinth, riverbank, rural, ban đêm, night",
+  "kind": "riverbank",
+  "tags": [
+   "sông nước",
+   "miền tây",
+   "đồng quê",
+   "dòng sông",
+   "cây dừa",
+   "bụi tre",
+   "lục bình",
+   "nhà sàn",
+   "bờ sông",
+   "river",
+   "countryside river",
+   "mekong",
+   "coconut palms",
+   "bamboo",
+   "water hyacinth",
+   "riverbank",
+   "rural",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "song_nuoc_que",
+   "song_nuoc_que__day",
+   "song_nuoc_que__night",
+   "song_nuoc_que__fog"
+  ],
+  "catalog_id": "song_nuoc_que",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Bờ đất tiền cảnh, sông rộng phía sau; 5 slot đứng trên bờ.",
+  "label_en": "Countryside river (night)",
+  "description_en": "Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Countryside river. Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "song_nuoc_que"
+ },
+ "floor_y": 1995,
+ "slots": {
+  "far_left": {
+   "x": 600,
+   "y": 1985,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 1150,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1920,
+   "y": 1995,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2700,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3250,
+   "y": 1985,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "dusk": "Countryside river. Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Countryside river. Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Countryside river. Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Countryside river. Wide rural river seen from a grassy earth bank: far bank with coconut palms, bamboo clumps and stilt huts, floating water hyacinth, a small far sampan, reeds at the edges; day, dusk, moonlit night or thick fog., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

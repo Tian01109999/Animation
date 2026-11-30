@@ -33,7 +33,7 @@ from .encode import FrameWriter
 from .location import LocationAsset, Slot, load_location
 from .overlays import OverlaySet, build_overlays
 from .post import PostFX, graded_paint, grade_filter, lifeless_paint
-from . import furniture, lie_spots, seats
+from . import furniture, handheld, lie_spots, seats
 from .rig import Rig
 from .skutil import SAMPLING, SAMPLING_FAST, color, save_png
 from .timing import TimedLine, shot_duration, timed_lines
@@ -216,12 +216,14 @@ class ShotRenderer:
     def _make_props(self) -> list[tuple[str, float, float, float, list[str], float | None]]:
         """Đạo cụ (bàn / chai / cốc) -> [(kind, x, floor_y, u, items, width)] trong toạ độ bối cảnh.
 
-        Vị trí: slot chỉ định; không thì bàn đặt giữa hai người xa nhau nhất (thường ngồi đối diện),
-        có 1 người thì trước mặt người đó, không có ai thì giữa khung. Tỉ lệ theo chiều cao nhân vật."""
+        Vị trí: slot chỉ định; không thì bàn đặt giữa hai người ngồi đối diện (đủ gần), hoặc trước mặt người
+        ngồi; vật đứng riêng đặt cạnh nhóm người (phải, trái, phải xa...); không có ai thì giữa khung.
+        Tỉ lệ theo chiều cao nhân vật."""
         out = []
         people = [a for a in self.scene_actors if a.anim.lie_root is None]
         ref_h = (sum(a.rig.height * a.k for a in people) / len(people)) if people else None
-        for i, p in enumerate(self.shot.props):
+        solo = 0                                  # số vật đứng riêng đã đặt (xen kẽ phải / trái nhóm người)
+        for p in self.shot.props:
             kind = furniture.resolve(p.kind)
             if kind is None:
                 log.warning("Shot %s: không có đạo cụ '%s' — bỏ qua", self.shot.id, p.kind)
@@ -244,6 +246,16 @@ class ShotRenderer:
                 s = self.loc.slot(p.slot)
                 x, y = s.x, s.y
                 h = ref_h if ref_h else s.scale * self.loc.char_px_per_unit * 1000
+            elif not furniture.is_table(kind) and people:
+                # vật đứng riêng (quạt, xô, ba lô, chai...): cạnh nhóm người, lần lượt phải / trái, không đè người
+                ps = sorted(people, key=lambda q: q.slot.x)
+                h = ref_h
+                k = solo
+                solo += 1
+                edge = ps[-1] if k % 2 == 0 else ps[0]
+                side = 1 if k % 2 == 0 else -1
+                x = edge.slot.x + side * (0.42 + 0.3 * (k // 2)) * h
+                y = edge.slot.y
             elif pair:
                 a, b, h = pair
                 x, y = (a.slot.x + b.slot.x) / 2, (a.slot.y + b.slot.y) / 2
@@ -259,8 +271,6 @@ class ShotRenderer:
                 s = self.loc.slot("center")
                 x, y = s.x, s.y
                 h = s.scale * self.loc.char_px_per_unit * 1000
-            if i and not p.slot and not furniture.is_table(kind):
-                x += 0.18 * h * i       # vật đứng riêng thứ 2, 3… không chồng lên nhau
             out.append((kind, x, y, h / 1000.0, items, width))
         return out
 
@@ -608,8 +618,9 @@ class ShotRenderer:
             c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, a.slot.clip_bottom), skia.ClipOp.kIntersect, True)
             c.resetMatrix()
         self._draw_rig(c, a, base, st, self._actor_paint(a))
-        if a.anim.action.hold and a.cis.view != "back":
-            _draw_hold(c, a.rig, base, st.pose, a.anim.action.hold)
+        held = a.anim.action.hold or handheld.resolve(a.cis.prop)
+        if held and a.cis.view != "back":
+            _draw_hold(c, a.rig, base, st.pose, held)
         if self.badges:
             self._draw_badges(c, a, base, st)
         c.restore()
@@ -734,22 +745,8 @@ def _darken(k: float) -> list[float]:
 
 
 def _draw_hold(c: skia.Canvas, rig: Rig, base: skia.Matrix, pose, kind: str) -> None:
-    """Vật cầm ở tay phải (theo xương hand_r): 'phone' = điện thoại thẳng đứng nhô khỏi nắm tay."""
-    if "hand_r" not in rig.bones or kind != "phone":
-        return
-    bm, _ = rig.solve(pose)
-    wx, wy = rig.bones["hand_r"].pivot
-    anchor = (rig.hand_prop_anchor or {}).get("point")
-    hl = (anchor[1] - wy) * 2 if anchor else rig.height * 0.06
-    w, h = rig.height * 0.05, rig.height * 0.105
-    cy = wy + hl * 0.95
-    c.save()
-    c.concat(skia.Matrix.Concat(base, bm["hand_r"]))
-    r = skia.Rect.MakeLTRB(wx - w / 2, cy - h * 0.15, wx + w / 2, cy + h * 0.85)
-    c.drawRRect(skia.RRect.MakeRectXY(r, w * 0.22, w * 0.22), skia.Paint(AntiAlias=True, Color=color("#1e2230")))
-    inner = skia.Rect.MakeLTRB(r.left() + w * 0.1, r.top() + w * 0.12, r.right() - w * 0.1, r.bottom() - w * 0.12)
-    c.drawRRect(skia.RRect.MakeRectXY(inner, w * 0.15, w * 0.15), skia.Paint(AntiAlias=True, Color=color("#3a6aa8")))
-    c.restore()
+    """Vật cầm ở tay phải: phone / flashlight (có luồng sáng) / oil_lamp (có quầng sáng) — render/handheld.py."""
+    handheld.draw_held(c, rig, base, pose, kind)
 
 
 def _seat_for(cis: CharacterInShot, anim: Animator, slot: Slot) -> str | None:

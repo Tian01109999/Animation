@@ -453,6 +453,8 @@ def outfit_spec(p: CharParams) -> Spec:
     # quần đùi cho áo khoác / hoodie / sơ mi (batch 2: chỉ khi archetype khai báo màu "shorts")
     if "shorts" in c and s.lower == "pants" and o in ("hoodie", "utility_jacket", "zip_jacket", "shirt_button"):
         s.lower, s.lower_col = "shorts", c["shorts"]
+    if "feet" in c and s.shoe != "bare":        # chân trần (hồn ma trẻ em...): khai báo màu "feet" trong outfit
+        s.shoe, s.shoe_col, s.sock = "bare", c["feet"], None
     if p.sleeves in ("short", "long", "none"):
         s.sleeve = p.sleeves
     if s.sleeve_col is None:

@@ -1,0 +1,93 @@
+{
+ "id": "ben_song_lang__fog",
+ "name": "Bến sông làng",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Bến sông làng / Village river landing (sáng sớm sương mù / foggy morning)",
+  "description": "Bến sông làng, sáng sớm sương mù. Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog. (foggy morning). bến sông, bến đò, cầu tàu gỗ, bậc đá, cây đa, xuồng, đèn bão, river landing, ferry landing, wooden jetty, stone steps, banyan tree, sampan, lantern, sáng sớm sương mù, fog",
+  "kind": "river_landing",
+  "tags": [
+   "bến sông",
+   "bến đò",
+   "cầu tàu gỗ",
+   "bậc đá",
+   "cây đa",
+   "xuồng",
+   "đèn bão",
+   "river landing",
+   "ferry landing",
+   "wooden jetty",
+   "stone steps",
+   "banyan tree",
+   "sampan",
+   "lantern",
+   "sáng sớm sương mù",
+   "fog"
+  ],
+  "time_variants": [
+   "ben_song_lang",
+   "ben_song_lang__night",
+   "ben_song_lang__day",
+   "ben_song_lang__fog"
+  ],
+  "catalog_id": "ben_song_lang",
+  "variant": "fog",
+  "style": "cutout",
+  "layout": "Bờ trái (left/center/steps), cầu tàu bên phải (pier/right).",
+  "label_en": "Village river landing (foggy morning)",
+  "description_en": "Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog.",
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Village river landing. Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "ben_song_lang"
+ },
+ "floor_y": 1890,
+ "slots": {
+  "left": {
+   "x": 820,
+   "y": 1880,
+   "scale": 0.95
+  },
+  "center": {
+   "x": 1300,
+   "y": 1890,
+   "scale": 0.95
+  },
+  "steps": {
+   "x": 1720,
+   "y": 1880,
+   "scale": 0.95
+  },
+  "pier": {
+   "x": 2650,
+   "y": 1750,
+   "scale": 0.95
+  },
+  "right": {
+   "x": 3250,
+   "y": 1750,
+   "scale": 0.95
+  },
+  "far_left": {
+   "x": 380,
+   "y": 1870,
+   "scale": 0.95
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "dusk": "Village river landing. Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Village river landing. Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Village river landing. Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Village river landing. Village river landing: earth bank with an old banyan, stone steps down to the water, a long wooden jetty on posts with a hanging storm lantern, two sampans tied alongside; dusk, night, day or fog., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

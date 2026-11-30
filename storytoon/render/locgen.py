@@ -7895,3 +7895,8 @@ TOD_VI.update(_batch9.TOD_VI)
 TOD_EN.update(_batch9.TOD_EN)
 TOD_SCHEMA.update(_batch9.TOD_SCHEMA)
 TOD_FLOW.update(_batch9.TOD_FLOW)
+# lô 10 (sông nước miền quê, truyện ma): sông nước đồng quê, nghĩa địa làng, bến sông làng, thuyền giữa sông
+from . import locgen_batch10 as _batch10  # noqa: E402
+
+LIBRARY_SCENES.update(_batch10.LIBRARY_SCENES)
+LIBRARY_TAGS.update(_batch10.LIBRARY_TAGS)

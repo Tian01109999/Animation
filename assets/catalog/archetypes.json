@@ -903,6 +903,46 @@
       "skin": "#e3b38e",
       "default_voice": {"voice": "vi-VN-HoaiMyNeural", "pitch": "+2Hz", "rate": "+6%"},
       "roles": ["shipper giao đồ ăn", "nhân chứng", "người qua đường", "người đưa tin"]
+    },
+    {
+      "id": "be_trai_ma_chet_duoi",
+      "library": true, "batch": 3,
+      "name_vi": "Hồn ma bé trai chết đuối, ướt sũng, chân trần",
+      "label": "Nam · trẻ em · hồn ma chết đuối · da tái xanh · tóc ướt bết · áo thun bạc màu · chân trần",
+      "label_en": "Boy · drowned child ghost · pale bluish skin · wet plastered hair · faded tee · barefoot",
+      "gender": "male", "age": "child",
+      "tags": ["ghost", "wet", "ma", "trẻ em", "chết đuối", "kinh dị"],
+      "tags_en": ["ghost", "child ghost", "drowned boy", "river ghost", "wet", "water drips", "pale bluish skin", "dark eye rings", "faded white tee", "navy shorts", "barefoot", "horror"],
+      "description_en": "drowned little boy ghost around 8, black hair plastered wet over the forehead, pale bluish skin with dark eye rings, faded off-white tee and dark navy shorts dripping water, barefoot; stands silently by rivers, landings and boats",
+      "hair": {"style": "bowl_cut", "color": "#101216"},
+      "outfit": {"type": "tee", "desc": "áo thun trắng ngà bạc màu ướt sũng, quần đùi xanh than sẫm, chân trần trắng xanh, nhỏ nước",
+                 "colors": {"tee": "#cfd3d6", "shorts": "#26324a", "feet": "#c4cad6"}},
+      "accessories": ["water_drips_fx"],
+      "skin": "#c4cad6",
+      "blush": 0.0,
+      "eye_bags": true,
+      "default_voice": {"voice": "vi-VN-NamMinhNeural", "pitch": "+28Hz", "rate": "-10%"},
+      "roles": ["hồn ma đứa trẻ chết đuối", "đứa bé đứng ở bến sông lúc nửa đêm", "bạn chơi bí ẩn ven sông"]
+    },
+    {
+      "id": "be_gai_ma_ao_trang",
+      "library": true, "batch": 3,
+      "name_vi": "Hồn ma bé gái váy trắng, tóc dài, chân trần",
+      "label": "Nữ · trẻ em · hồn ma bé gái · da trắng bệch · tóc đen dài thẳng · váy ngủ trắng · chân trần",
+      "label_en": "Girl · child ghost · deathly pale skin · long straight black hair · white nightgown · barefoot",
+      "gender": "female", "age": "child",
+      "tags": ["ghost", "ma", "trẻ em", "tóc dài", "kinh dị"],
+      "tags_en": ["ghost", "child ghost", "ghost girl", "cemetery ghost", "pale skin", "dark eye rings", "long straight black hair", "white nightgown", "barefoot", "horror"],
+      "description_en": "little ghost girl around 7, long straight black hair, deathly pale skin with dark eye rings, plain white knee-length nightgown, barefoot; stands still among graves or at the end of a dark path; expression wide_grin = unnaturally wide stitched grin",
+      "hair": {"style": "long_straight", "color": "#0e0d11"},
+      "outfit": {"type": "dress", "desc": "váy ngủ trắng ngà dài qua gối, cổ tròn, tay ngắn, chân trần trắng bệch",
+                 "colors": {"dress": "#ecebe6", "feet": "#e6e4e2"}},
+      "accessories": [],
+      "skin": "#e6e4e2",
+      "blush": 0.0,
+      "eye_bags": true,
+      "default_voice": {"voice": "vi-VN-HoaiMyNeural", "pitch": "+26Hz", "rate": "-8%"},
+      "roles": ["hồn ma bé gái ở nghĩa địa", "đứa trẻ đứng cuối lối mòn", "bạn chơi tưởng tượng", "hồn ma trong nhà cũ"]
     }
   ]
 }

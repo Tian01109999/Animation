@@ -273,6 +273,13 @@ def expand_actions(actions) -> list[str]:
     return acts
 
 
+def _held(prop) -> bool:
+    """Đồ cầm tay app tự vẽ trên tay nhân vật (render/handheld.py): đèn pin, đèn dầu. Điện thoại giữ cách cũ
+    (đổi sang ảnh chèn màn hình điện thoại nếu kho có)."""
+    from .render.handheld import resolve
+    return resolve(prop) in ("flashlight", "oil_lamp")
+
+
 def _compatible(character, entry, actions):
     if not entry.get('ready') or entry.get('gender') != character.gender:
         return False
@@ -372,7 +379,7 @@ def assign(sb, *, root: Path | None = None) -> list[str]:
     by_id = {c.id: c for c in sb.characters}
     entries = {e['id']: e for e in data['characters']}
     for shot in sb.shots:
-        props = {c.prop for c in shot.characters if c.prop}
+        props = {c.prop for c in shot.characters if c.prop and not _held(c.prop)}   # đèn pin / đèn dầu vẽ trên tay
         cutaway = next((e for e in data['inserts'] if props and props <= set(e.get('props', []))
                         and e.get('style') == style), None)
         if cutaway:
@@ -416,7 +423,7 @@ def validate(sb, *, root: Path | None = None, data: dict | None = None):
                 problems.append(f'{shot.id}: chưa có nhân vật phù hợp cho {c.id} ({c.action})')
             elif shot.framing == 'wide' and entry.get('coverage') == 'portrait':
                 problems.append(f'{shot.id}: {c.id} chỉ có chân dung, cần chọn trung/cận cảnh')
-            if c.prop:
+            if c.prop and not _held(c.prop):
                 problems.append(f'{shot.id}: đạo cụ cầm tay {c.prop} chưa có trong kho')
     if problems:
         raise MissingAssets('Kho assets chưa đáp ứng: ' + '; '.join(dict.fromkeys(problems)) +

@@ -489,19 +489,6 @@
       "name_en": "Small roadside shrine"
     },
     {
-      "id": "black_frame_text",
-      "name_vi": "Khung đen chỉ có chữ",
-      "bg": "dark_gradient",
-      "camera_default": "static",
-      "hands": false,
-      "procedural": true,
-      "params": {
-        "text": null
-      },
-      "notes": "Dùng cho nhịp giữ câu; chữ = phụ đề.",
-      "name_en": "Black frame with text only"
-    },
-    {
       "id": "newspaper",
       "name_vi": "Trang báo cũ",
       "name_en": "Old newspaper page",

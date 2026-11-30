@@ -30,6 +30,22 @@ class FurnitureTest(unittest.TestCase):
         self.assertEqual(props[0].items, ["beer_bottle", "water_glass"])
         self.assertIsNone(props[0].slot)
 
+    def test_daily_items_and_floor_split(self):
+        for k in ("rice_bowl", "thermos", "old_tv", "laptop", "candle", "standing_fan", "broom", "sandals"):
+            self.assertIn(k, furniture.ITEMS)
+        self.assertIn("standing_fan", furniture.FLOOR_ITEMS)
+        self.assertNotIn("standing_fan", furniture.TABLE_ITEMS)
+        self.assertEqual(furniture.resolve("Bowl"), "rice_bowl")
+        self.assertEqual(furniture.resolve("fan"), "standing_fan")
+        # quạt cây nằm trong items của bàn -> chuyển thành đạo cụ đứng riêng
+        shot = Shot(id="s1", location="phong", lines=[Line(text="Bữa cơm.")],
+                    characters=[CharacterInShot(id="a", action="sit")],
+                    props=[ShotProp(kind="dining_table", items=["rice_bowl", "fan", "plate"])])
+        sb = finalize(Storyboard(title="t", characters=[], locations=[], shots=[shot]))
+        props = sb.shots[0].props
+        self.assertEqual(props[0].items, ["rice_bowl", "plate_food"])
+        self.assertEqual([p.kind for p in props[1:]], ["standing_fan"])
+
     def test_llm_schema_lists_props(self):
         shot = storyboard_response_schema()["properties"]["shots"]["items"]["properties"]
         prop = shot["props"]["items"]["properties"]

@@ -26,8 +26,13 @@ def _table_list() -> str:
 
 
 def _item_list() -> str:
-    from ..render.furniture import ITEMS, NAMES_VI
-    return ", ".join(f"{k} ({NAMES_VI.get(k, k)})" for k in ITEMS)
+    from ..render.furniture import NAMES_VI, TABLE_ITEMS
+    return ", ".join(f"{k} ({NAMES_VI.get(k, k)})" for k in TABLE_ITEMS)
+
+
+def _floor_list() -> str:
+    from ..render.furniture import FLOOR_ITEMS, ITEMS, NAMES_VI
+    return ", ".join(f"{k} ({NAMES_VI.get(k, k).replace(' (đặt sàn)', '')})" for k in ITEMS if k in FLOOR_ITEMS)
 
 
 def _sound_section() -> str:
@@ -144,7 +149,11 @@ không nói (không có lời thoại của họ trong shot đó).
 - view: {" | ".join(vocab.VIEWS)}. "back" = quay lưng / qua vai (over-shoulder, nhân vật tiền cảnh); chỉ dùng khi \
 asset có back_view=true. Mặc định "front".
 - facing: hai người nói chuyện thì quay mặt vào nhau (người bên trái facing "right", người bên phải facing "left").
-- prop: luôn null. Chỉ dùng hình từ kho assets; chi tiết đồ vật dùng shot insert có sẵn nếu phù hợp.
+- prop (đồ cầm tay phải): "flashlight" (đèn pin, có luồng sáng soi về phía nhân vật nhìn) hoặc "oil_lamp" \
+(đèn dầu, có quầng sáng) — dùng khi nhân vật cầm đèn đi trong bóng tối (đêm, nghĩa địa, bến sông, nhà mất điện), \
+kết hợp được với walk/idle/scared/talk. Đứng soi đèn pin → action "hold_flashlight"; nâng đèn dầu soi trước mặt → \
+action "hold_lamp" (hai action này tự vẽ đèn, prop để null). Các trường hợp khác prop = null; chi tiết đồ vật \
+khác dùng shot insert có sẵn nếu phù hợp.
 - seat (chỉ khi action="sit"): ghế vẽ dưới người đang ngồi — {_seat_list()}. Chọn theo bối cảnh \
 (quán vỉa hè → plastic_stool; nhà → wooden_chair/sofa/armchair; văn phòng → office_chair; bệnh viện → visitor_chair \
 hoặc wheelchair; thời xưa/chùa → carved_chair; ngoài trời làng quê → bench/log_stump). "none" nếu bối cảnh đã \
@@ -156,6 +165,10 @@ cảnh (quán nhậu → plastic_table + beer_bottle/beer_glass; cà phê → ro
 dining_table/low_tray_table + teapot/tea_cup/soy_sauce; thẩm vấn → metal_table + water_glass; văn phòng → \
 office_desk + mug; bệnh viện → medicine_bottle/water_bottle). slot = null để app tự đặt giữa hai người ngồi đối diện \
 hoặc trước mặt người ngồi. Giữ cùng bàn + đồ vật qua các shot liên tiếp ở cùng bối cảnh. Không có thì [].
+  Đồ đặt sàn (kind riêng, items [], tối đa 2/shot, app đặt cạnh nhân vật): {_floor_list()} — dùng cho đời \
+sống trong nhà (phòng trọ nóng → standing_fan; dọn dẹp → broom/bucket; trời mưa → umbrella; chuẩn bị đi → backpack). \
+Bữa cơm: rice_bowl + plate_food + cooking_pot/rice_cooker; nhậu lẩu: gas_stove + cooking_pot; đêm mất điện: \
+candle/oil_lamp; phòng học/làm việc: book_stack/notebook_pen/laptop/desk_lamp; nhà cũ: old_tv/radio/thermos.
 
 ## 4. Lớp chữ (overlays) — đặc trưng của phong cách
 - nametag: LẦN ĐẦU mỗi nhân vật xuất hiện trong khung hình (nếu lần đầu là shot wide xa thì đặt ở shot \

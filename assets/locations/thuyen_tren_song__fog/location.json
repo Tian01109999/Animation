@@ -1,0 +1,108 @@
+{
+ "id": "thuyen_tren_song__fog",
+ "name": "Thuyền giữa sông",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Thuyền giữa sông / Sampan on the river (sáng sớm sương mù / foggy morning)",
+  "description": "Thuyền giữa sông, sáng sớm sương mù. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat. (foggy morning). thuyền, xuồng, ghe, trên sông, mui thuyền, mái chèo, đèn bão, giữa sông, boat, sampan, on the river, boat canopy, oar, lantern, mid-river, sáng sớm sương mù, fog",
+  "kind": "boat",
+  "tags": [
+   "thuyền",
+   "xuồng",
+   "ghe",
+   "trên sông",
+   "mui thuyền",
+   "mái chèo",
+   "đèn bão",
+   "giữa sông",
+   "boat",
+   "sampan",
+   "on the river",
+   "boat canopy",
+   "oar",
+   "lantern",
+   "mid-river",
+   "sáng sớm sương mù",
+   "fog"
+  ],
+  "time_variants": [
+   "thuyen_tren_song",
+   "thuyen_tren_song__dusk",
+   "thuyen_tren_song__day",
+   "thuyen_tren_song__fog"
+  ],
+  "catalog_id": "thuyen_tren_song",
+  "variant": "fog",
+  "style": "cutout",
+  "layout": "Người đứng/ngồi trong thuyền: mạn thuyền che chân (clip_bottom). Slot boat_sit / boat_sit_right để ngồi.",
+  "label_en": "Sampan on the river (foggy morning)",
+  "description_en": "A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat.",
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Sampan on the river. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "thuyen_tren_song"
+ },
+ "floor_y": 1917,
+ "slots": {
+  "left": {
+   "x": 1650,
+   "y": 1917,
+   "scale": 1.0,
+   "clip_bottom": 1735
+  },
+  "center": {
+   "x": 2150,
+   "y": 1917,
+   "scale": 1.0,
+   "clip_bottom": 1735
+  },
+  "right": {
+   "x": 2650,
+   "y": 1917,
+   "scale": 1.0,
+   "clip_bottom": 1735
+  },
+  "boat_sit": {
+   "x": 1650,
+   "y": 1917,
+   "scale": 1.0,
+   "clip_bottom": 1735,
+   "pose": "sit"
+  },
+  "boat_sit_right": {
+   "x": 2600,
+   "y": 1917,
+   "scale": 1.0,
+   "clip_bottom": 1735,
+   "pose": "sit"
+  },
+  "far_left": {
+   "x": 1650,
+   "y": 1917,
+   "scale": 1.0,
+   "clip_bottom": 1735
+  },
+  "far_right": {
+   "x": 2650,
+   "y": 1917,
+   "scale": 1.0,
+   "clip_bottom": 1735
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "night": "Sampan on the river. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dusk": "Sampan on the river. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Sampan on the river. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Sampan on the river. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}
