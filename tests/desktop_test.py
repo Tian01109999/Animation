@@ -44,23 +44,40 @@ class DesktopBackendTests(unittest.TestCase):
 
     @patch('storytoon.login_portal.LoginPortal.validate', return_value=SimpleNamespace(email='test@example.com'))
     def test_native_ui_keeps_existing_tabs_and_blocks_configuration_download(self, _validate):
-        response = self.client.get('/config')
+        import re
+        response = self.client.get('/')
         self.assertEqual(response.status_code, 200)
-        for title in ['Kịch bản', 'Kho assets', 'Xuất phim']:
-            self.assertIn(title, response.text)
-        labels=[c.get('props',{}).get('label','') for c in response.json().get('components',[])]
-        tabs=[c.get('props',{}).get('label') for c in response.json()['components'] if c['type']=='tabitem']
-        self.assertNotIn('Storyboard',tabs)
-        self.assertNotIn('Gemini',response.text)
-        self.assertNotIn('Người que',response.text)
-        self.assertIn('Đăng xuất GPT',response.text)
-        self.assertIn('project-trash',response.json().get('js',''))
-        self.assertIn('#project-picker',response.json().get('css',''))
-        self.assertFalse(any('Flow' in str(label) for label in labels))
-        self.assertTrue(any('AI phân tích và gán assets' in str(c.get('props',{}).get('value',''))
-                            for c in response.json().get('components',[])))
-        private = self.client.get('/gradio_api/file=' + paths.CONFIG_FILE.as_posix())
+        page = response.text
+        tabs = re.findall(r'role="tab"[^>]*>([^<]+)<', page)
+        self.assertEqual(tabs, ['Tài khoản &amp; Cài đặt', 'Kịch bản', 'Kho assets', 'Xuất phim'])
+        self.assertNotIn('Storyboard', tabs)
+        for text in ('Đăng xuất GPT', 'Bộ tạo giọng', 'Ngôn ngữ giọng đọc', 'Nghe thử', 'AI phân tích và gán assets',
+                     'project-picker', 'Đổi asset'):
+            self.assertIn(text, page)
+        self.assertNotIn('Gemini', page)
+        self.assertNotIn('Người que', page)
+        self.assertNotIn('Flow', page)
+        self.assertNotIn('gradio', page.lower())
+        script = self.client.get('/static/app.js')
+        self.assertEqual(script.status_code, 200)
+        self.assertIn('project-trash', script.text)
+        state = self.client.get('/api/state').json()
+        self.assertIn('projects', state)
+        self.assertEqual([s['value'] for s in state['steps']], ['breakdown', 'assets', 'audio', 'render'])
+        private = self.client.get('/api/file', params={'p': str(paths.CONFIG_FILE)})
         self.assertIn(private.status_code, [403, 404])
+        outside = self.client.get('/api/file', params={'p': str(paths.ROOT / 'storytoon' / 'ui.py')})
+        self.assertEqual(outside.status_code, 403)
+
+    @patch('storytoon.login_portal.LoginPortal.validate', return_value=SimpleNamespace(email='test@example.com'))
+    def test_api_changes_need_app_header_and_valid_project(self, _validate):
+        self.assertEqual(self.client.post('/api/projects', json={'name': 'x'}).status_code, 403)
+        missing = self.client.get('/api/projects/khong-co-project-nay/script')
+        self.assertEqual(missing.status_code, 404)
+        self.assertIn('error', missing.json())
+        escape = self.client.get('/api/projects/..%2F..%2Fstorytoon/script')
+        self.assertIn(escape.status_code, [404])
+        self.assertEqual(self.client.get('/api/jobs/khongco').status_code, 404)
 
 
 if __name__ == '__main__':

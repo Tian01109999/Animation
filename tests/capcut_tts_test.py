@@ -91,14 +91,12 @@ class CapCutTests(unittest.TestCase):
 
 class VoiceUITests(unittest.TestCase):
     def test_select_language_refreshes_actual_voice_choices(self):
-        from storytoon.ui import build_app
-        app=build_app()
-        refresh=next(f.fn for f in app.fns.values() if getattr(f.fn,'__name__','')=='refresh_voices')
-        result=refresh('capcut','ko','vi-VN-NamMinhNeural','BV075_streaming','BV075_streaming')
-        for dropdown in result[:3]:
-            self.assertEqual(len(dropdown['choices']),3)
-            self.assertTrue(voices.valid(dropdown['value'],'capcut','ko'))
-        self.assertEqual(result[3],voices.SAMPLES['ko'])
+        from storytoon.ui import _voice_state
+        result=_voice_state('capcut','ko','vi-VN-NamMinhNeural','BV075_streaming','BV075_streaming')
+        self.assertEqual(len(result['choices']),3)
+        for role in ('narrator','male','female'):
+            self.assertTrue(voices.valid(result[role],'capcut','ko'))
+        self.assertEqual(result['sample_text'],voices.SAMPLES['ko'])
 
 
 if __name__ == '__main__':

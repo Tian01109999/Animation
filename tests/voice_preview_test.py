@@ -62,12 +62,16 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(len(self.calls),2)
 
     def test_ui_cannot_submit_custom_sample_text(self):
-        from storytoon.ui import build_app
-        app=build_app()
-        sample=next(c for c in app.blocks.values() if getattr(c,'label','')=='Nội dung nghe thử (cố định)')
-        self.assertFalse(sample.interactive)
-        callback=next(f for f in app.fns.values() if getattr(f.fn,'__name__','')=='preview')
-        self.assertNotIn(sample,callback.inputs)
+        from storytoon import ui
+        page=ui.WEB.joinpath('index.html').read_text(encoding='utf-8')
+        self.assertRegex(page,r'<textarea id="sample-text"[^>]*readonly')
+        # Văn bản gửi lên bị bỏ qua: mẫu luôn là voices.SAMPLES của máy chủ.
+        url=ui.voice_preview({'engine':'capcut','language':'vi','narrator':'BV075_streaming','role':'narrator',
+                              'rate':'+0%','text':'nội dung tự gõ','sample_text':'nội dung tự gõ'})
+        self.assertIn('/api/file?p=',url)
+        self.assertEqual(self.calls[0][0],voices.SAMPLES['vi'])
+        with self.assertRaises(ui.ApiError):
+            ui.voice_preview({'engine':'capcut','language':'vi','role':'text'})
 
 
 if __name__ == '__main__':

@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StoryToon</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="/static/app.css?v={{version}}">
+<script>
+  // Chuyển tab dùng được ngay cả khi app.js chưa nạp xong (máy chậm, lần mở đầu).
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest && e.target.closest('[role=tab]');
+    if (!t) return;
+    window.storytoonTab = t.dataset.tab;
+    document.querySelectorAll('[role=tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === t)); });
+    document.querySelectorAll('[role=tabpanel]').forEach(function (p) { p.hidden = p.dataset.panel !== t.dataset.tab; });
+  });
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>🎬 StoryToon</h1>
+    <span class="sub">kịch bản tiếng Việt thành phim hoạt hình 2D</span>
+  </div>
+  <div class="gpt-line md" id="gpt-account">🤖 Tài khoản GPT: đang kiểm tra…</div>
+</header>
+<div class="setup-warning" id="setup-warning" hidden></div>
+
+<section class="projectbar">
+  <div class="picker" id="project-picker">
+    <span class="label">Project</span>
+    <button type="button" class="picker-btn" id="project-btn" aria-haspopup="listbox" aria-expanded="false">
+      <span id="project-name">—</span><span class="caret">▾</span>
+    </button>
+    <ul class="picker-menu" id="project-menu" role="listbox" hidden></ul>
+  </div>
+  <form class="newproject" id="new-project-form">
+    <input type="text" id="new-project-name" placeholder="Tên project mới, vd: Bánh bao nửa đêm" maxlength="120">
+    <button type="submit">➕ Tạo project</button>
+  </form>
+</section>
+
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="settings" id="tab-settings">Tài khoản &amp; Cài đặt</button>
+  <button type="button" role="tab" data-tab="script" id="tab-script" aria-selected="true">Kịch bản</button>
+  <button type="button" role="tab" data-tab="assets" id="tab-assets">Kho assets</button>
+  <button type="button" role="tab" data-tab="export" id="tab-export">Xuất phim</button>
+</nav>
+
+<main>
+<!-- ============================================================ Tài khoản & Cài đặt -->
+<section class="panel" role="tabpanel" data-panel="settings" hidden>
+  <p><a href="/account" target="_self">Tài khoản 24Media · Đăng xuất</a></p>
+  <div class="card">
+    <h2>ChatGPT · tách kịch bản bằng GPT</h2>
+    <p class="muted">Đăng nhập ChatGPT qua OAuth chính thức của Codex trong trình duyệt. Studio dùng tài khoản ChatGPT để
+      tự phân tích và lưu storyboard. Phiên được Codex lưu trên máy và tự làm mới. Đây không phải tự động thao tác trang
+      chatgpt.com.</p>
+    <div class="row">
+      <button type="button" class="primary" id="gpt-login">🔑 Đăng nhập ChatGPT (OAuth)</button>
+      <button type="button" id="gpt-check">Kiểm tra ChatGPT</button>
+      <button type="button" id="gpt-logout">Đăng xuất GPT</button>
+    </div>
+    <div class="status md" id="gpt-status">Đang kiểm tra kết nối ChatGPT…</div>
+  </div>
+
+  <div class="card">
+    <h2>Kho hình ảnh và lồng tiếng</h2>
+    <p class="muted">Hình ảnh chỉ lấy từ kho. AI chọn nhân vật/bối cảnh có sẵn; không tạo ảnh hoặc phần còn thiếu.</p>
+    <div class="grid2">
+      <label>Bộ tạo giọng<select id="engine"></select></label>
+      <label>Ngôn ngữ giọng đọc<select id="language"></select></label>
+    </div>
+    <p class="muted small">Ngôn ngữ lọc danh sách giọng đọc; không tự dịch kịch bản. Giọng bên dưới áp dụng theo vai và
+      giới tính nhân vật. Kho CapCut tiếng Thái hiện chỉ có giọng nữ; bạn vẫn có thể chọn giọng phù hợp cho vai nam.</p>
+    <div class="grid3">
+      <label>Giọng người kể<select id="voice-narrator"></select></label>
+      <label>Giọng nhân vật nam<select id="voice-male"></select></label>
+      <label>Giọng nhân vật nữ<select id="voice-female"></select></label>
+    </div>
+    <label>Nội dung nghe thử (cố định)<textarea id="sample-text" rows="2" readonly></textarea></label>
+    <p class="muted small">Mỗi giọng chỉ tạo mẫu ở lần nghe đầu, sau đó phát lại mẫu đã lưu trên máy. Đổi tốc độ dùng lại
+      mẫu gốc.</p>
+    <div class="row align-end">
+      <label class="grow">Nghe thử giọng
+        <select id="sample-role">
+          <option value="narrator">Người kể</option>
+          <option value="male">Nhân vật nam</option>
+          <option value="female">Nhân vật nữ</option>
+        </select>
+      </label>
+      <button type="button" id="sample-play">▶ Nghe thử</button>
+    </div>
+    <audio id="sample-audio" controls hidden></audio>
+    <div class="grid2">
+      <label>Tốc độ đọc (-50% đến +100%)<input type="text" id="rate" value="+0%"></label>
+      <label>Tên kênh<input type="text" id="watermark" value="StoryToon" maxlength="80"></label>
+    </div>
+    <div class="row"><button type="button" class="primary" id="settings-save">💾 Lưu cài đặt</button></div>
+    <div class="status" id="settings-msg"></div>
+  </div>
+</section>
+
+<!-- ============================================================ Kịch bản -->
+<section class="panel" role="tabpanel" data-panel="script">
+  <p class="muted">Kịch bản tự lưu và cập nhật phân cảnh khi rời ô nhập. Không cần sửa JSON; bản phân cảnh được lưu
+    tự động.</p>
+  <label>Kịch bản (tiếng Việt)
+    <textarea id="script-text" rows="18" spellcheck="false"
+      placeholder="Dán kịch bản vào đây. Mỗi chương bắt đầu bằng 'Chương N'…"></textarea>
+  </label>
+  <div class="row">
+    <button type="button" id="script-save">💾 Lưu kịch bản và cập nhật phân cảnh</button>
+    <button type="button" class="primary" id="script-break">🔄 Cập nhật phân cảnh</button>
+  </div>
+  <label>Tiến độ<pre class="log" id="script-log"></pre></label>
+  <div class="status md" id="script-stats"></div>
+  <div class="tablewrap"><table class="shots" id="shots-table"></table></div>
+</section>
+
+<!-- ============================================================ Kho assets -->
+<section class="panel" role="tabpanel" data-panel="assets" hidden>
+  <h2>Kho assets dùng lại cho nhiều câu chuyện</h2>
+  <p class="muted">Chọn nhân vật / địa điểm trong truyện để xem asset đang gán. Muốn thay, bấm <b>Đổi asset</b> để mở kho
+    và chọn ảnh khác (chỉ hiện asset phù hợp giới tính, tuổi, động tác). Tên/vai trong truyện giữ nguyên; file asset
+    dùng chung trong kho không bị sửa.</p>
+  <div class="row">
+    <button type="button" class="primary" id="assets-auto">🧠 AI phân tích và gán assets trong kho</button>
+    <button type="button" id="assets-refresh">🔄 Kiểm tra / làm mới kho</button>
+  </div>
+  <label>Kết quả gán assets<pre class="log short" id="assets-log"></pre></label>
+  <div class="assets-layout">
+    <div class="targets">
+      <div class="label">Nhân vật / địa điểm cần gán</div>
+      <ul id="target-list" class="target-list"></ul>
+    </div>
+    <div class="current card">
+      <div class="current-head">
+        <div>
+          <div class="current-title" id="current-title"></div>
+          <div class="muted" id="current-label"></div>
+        </div>
+        <button type="button" id="change-asset">🔁 Đổi asset</button>
+      </div>
+      <div class="current-img"><img id="current-img" alt="Asset đang gán" hidden></div>
+    </div>
+  </div>
+  <div class="status" id="assets-status"></div>
+  <div class="tablewrap"><table class="overview" id="assets-table"></table></div>
+</section>
+
+<!-- ============================================================ Xuất phim -->
+<section class="panel" role="tabpanel" data-panel="export" hidden>
+  <p class="muted">Chạy lần lượt: <b>Tách kịch bản</b> (bỏ qua nếu đã có storyboard) → <b>Tài sản</b> → <b>Âm thanh</b>
+    → <b>Dựng phim</b>. Bước nào đã xong và không đổi sẽ được dùng lại.</p>
+  <div class="row wrap" id="steps"></div>
+  <label class="check"><input type="checkbox" id="force"> Làm lại từ đầu (bỏ cache)</label>
+  <div class="row"><button type="button" class="primary" id="run-all">▶️ Chạy tất cả</button></div>
+  <label>Nhật ký<pre class="log tall" id="export-log"></pre></label>
+  <div class="label">Phim hoàn chỉnh (final.mp4)</div>
+  <div class="videobox"><video id="final-video" controls preload="metadata" hidden></video>
+    <div class="muted" id="final-empty">Chưa có phim. Bấm <b>Chạy tất cả</b> để dựng.</div></div>
+</section>
+</main>
+
+<!-- ============================================================ Bảng chọn asset -->
+<div class="modal" id="picker" hidden>
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="modal-head">
+      <h3 id="picker-title">Chọn asset thay thế — bấm vào ảnh rồi Lưu gán asset</h3>
+      <button type="button" class="icon" id="picker-x" aria-label="Đóng">✕</button>
+    </div>
+    <div class="filters">
+      <input type="search" id="f-query"
+        placeholder="Từ khoá (Việt/Anh, có hoặc không dấu: kính / glasses, tóc xoăn / curly, ma / ghost…)">
+      <div class="people-only seg" id="f-gender">
+        <span class="label">Giới tính</span>
+        <button type="button" data-v="" class="on">Tất cả</button><button type="button" data-v="male">Nam</button><button type="button" data-v="female">Nữ</button>
+      </div>
+      <div class="people-only seg" id="f-age">
+        <span class="label">Độ tuổi</span>
+        <button type="button" data-v="" class="on">Tất cả</button><button type="button" data-v="child">Trẻ em</button><button type="button" data-v="young">Trẻ</button><button type="button" data-v="adult">Người lớn</button><button type="button" data-v="old">Lớn tuổi</button>
+      </div>
+      <label class="people-only check"><input type="checkbox" id="f-back"> Chỉ asset có góc sau lưng</label>
+      <details class="people-only traits">
+        <summary>Đặc điểm (trait) <span id="f-tags-count"></span></summary>
+        <div class="chips" id="f-tags"></div>
+      </details>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <div class="modal-foot">
+      <div class="muted" id="picked-label">Chưa chọn asset.</div>
+      <button type="button" class="primary" id="picker-save">💾 Lưu gán asset</button>
+      <button type="button" id="picker-close">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ Xác nhận xóa project -->
+<div class="modal" id="confirm" hidden>
+  <div class="modal-box" role="alertdialog" aria-modal="true">
+    <div class="md" id="confirm-text"></div>
+    <div class="modal-foot">
+      <button type="button" class="danger" id="confirm-yes">Xóa vĩnh viễn project</button>
+      <button type="button" id="confirm-no">Hủy</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="/static/app.js?v={{version}}"></script>
+</body>
+</html>

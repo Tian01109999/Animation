@@ -8,10 +8,8 @@ import secrets
 
 def build_app(token: str):
     from fastapi import FastAPI, Header, HTTPException
-    import gradio as gr
-    from . import activity, paths
+    from . import activity, paths, ui
     from .tools_bin import add_bundled_to_path
-    from .ui import build_app as build_ui
 
     add_bundled_to_path()
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -28,12 +26,10 @@ def build_app(token: str):
                 'dataRoot': str(paths.ROOT), 'assetsRoot': str(paths.ASSETS),
                 'projectsRoot': str(paths.PROJECTS)}
 
-    ui=build_ui().queue(default_concurrency_limit=2)
-    return gr.mount_gradio_app(
-        app, ui, path='/',css=ui.css,js=ui.js,
-        allowed_paths=[str(paths.ASSETS), str(paths.PROJECTS), str(paths.VOICE_PREVIEWS)],
-        blocked_paths=[str(paths.ROOT / '.env'), str(paths.CONFIG_FILE), str(paths.RUNTIME)],
-    )
+    # Giao diện HTML/JS riêng (storytoon/web) + API JSON; không còn Gradio.
+    ui.attach(app)
+    ui._warm_thumbs()
+    return app
 
 
 def main() -> int:
