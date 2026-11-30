@@ -1,0 +1,28 @@
+{
+ "id": "tower_cross_section_sound_below",
+ "label": "Mặt cắt toà nhà: tiếng nhạc từ phòng tầng dưới",
+ "label_en": "Tower cross-section, sound from the room below",
+ "tags": [
+  "building",
+  "cross-section",
+  "room below",
+  "music",
+  "sound",
+  "floor 23"
+ ],
+ "props": [
+  "tower_cross_section_sound_below"
+ ],
+ "style": "cutout",
+ "image": "tower_cross_section_sound_below.png",
+ "kind": "tower_cross_section_sound_below",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

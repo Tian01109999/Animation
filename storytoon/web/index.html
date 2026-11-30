@@ -46,6 +46,7 @@
   <button type="button" role="tab" data-tab="script" id="tab-script" aria-selected="true">Kịch bản</button>
   <button type="button" role="tab" data-tab="assets" id="tab-assets">Kho assets</button>
   <button type="button" role="tab" data-tab="export" id="tab-export">Xuất phim</button>
+  <button type="button" role="tab" data-tab="thumb" id="tab-thumb">Thumbnail</button>
 </nav>
 
 <main>
@@ -161,6 +162,60 @@
   <div class="label">Phim hoàn chỉnh (final.mp4)</div>
   <div class="videobox"><video id="final-video" controls preload="metadata" hidden></video>
     <div class="muted" id="final-empty">Chưa có phim. Bấm <b>Chạy tất cả</b> để dựng.</div></div>
+</section>
+
+<!-- ============================================================ Thumbnail YouTube -->
+<section class="panel" role="tabpanel" data-panel="thumb" hidden>
+  <p class="muted">Ghép nhân vật và một bối cảnh quan trọng thành ảnh thumbnail YouTube 1280×720 (không có chữ, bạn tự
+    chèn sau). <b>Kéo</b> để di chuyển, <b>lăn chuột</b> để phóng to/thu nhỏ, kéo chỗ trống để dời nền. Vùng gạch chéo
+    góc dưới phải là nơi YouTube hiện thời lượng video.</p>
+  <div class="status warn" id="thumb-msg"></div>
+  <div class="thumb-layout">
+    <div class="thumb-side">
+      <div class="card">
+        <label>Bối cảnh<select id="thumb-loc"></select></label>
+        <div class="label">Nhân vật (tick để đưa vào ảnh)</div>
+        <div id="thumb-chars" class="thumb-chars"></div>
+        <button type="button" class="primary" id="thumb-build">🎨 Vẽ lại và xếp tự động</button>
+      </div>
+      <div class="card">
+        <div class="label">Bố cục</div>
+        <div class="seg" id="thumb-layout">
+          <button type="button" data-v="hero">Trung tâm</button><button type="button" data-v="duel">Đối đầu</button><button type="button" data-v="group">Nhóm</button><button type="button" data-v="mystery">Bí ẩn</button>
+        </div>
+        <div class="label">Nền</div>
+        <label class="range">Tối <input type="range" id="thumb-dark" min="0" max="80" value="35"></label>
+        <label class="range">Mờ <input type="range" id="thumb-blur" min="0" max="12" value="3"></label>
+        <label class="range">Màu <input type="range" id="thumb-sat" min="0" max="150" value="80"></label>
+        <label class="check"><input type="checkbox" id="thumb-vig" checked> Viền tối quanh khung</label>
+        <div class="label">Nhân vật</div>
+        <div class="row">
+          <label class="grow">Viền<select id="thumb-stroke">
+            <option value="#ffffff">Trắng</option><option value="#ffd23f">Vàng</option><option value="#ff3b3b">Đỏ</option><option value="">Không viền</option>
+          </select></label>
+          <label class="range grow">Độ dày <input type="range" id="thumb-stroke-w" min="2" max="16" value="7"></label>
+        </div>
+        <label class="check"><input type="checkbox" id="thumb-glow" checked> Đổ bóng nhân vật</label>
+      </div>
+    </div>
+    <div class="thumb-main">
+      <div class="thumb-stage"><canvas id="thumb-canvas" width="1280" height="720"></canvas></div>
+      <div class="row thumb-tools">
+        <span class="muted" id="thumb-sel">Bấm vào một nhân vật để chọn.</span>
+        <button type="button" data-act="flip">↔ Lật</button>
+        <button type="button" data-act="sil">🌑 Bóng đen</button>
+        <button type="button" data-act="up">⬆ Lên trên</button>
+        <button type="button" data-act="down">⬇ Xuống dưới</button>
+        <button type="button" data-act="remove">✕ Bỏ khỏi ảnh</button>
+      </div>
+      <div class="row align-end">
+        <div><div class="label">Xem ở cỡ điện thoại</div><canvas id="thumb-mini" width="168" height="94"></canvas></div>
+        <div class="grow"></div>
+        <button type="button" class="primary" id="thumb-save">💾 Lưu thumbnail</button>
+      </div>
+      <div class="status" id="thumb-saved"></div>
+    </div>
+  </div>
 </section>
 </main>
 

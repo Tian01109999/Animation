@@ -1,0 +1,28 @@
+{
+ "id": "sink_blood_swirl",
+ "label": "Bồn rửa có máu xoáy xuống cống",
+ "label_en": "Sink with blood swirling into the drain",
+ "tags": [
+  "sink",
+  "blood",
+  "washing hands",
+  "drain",
+  "tap",
+  "hiding a wound"
+ ],
+ "props": [
+  "sink_blood_swirl"
+ ],
+ "style": "cutout",
+ "image": "sink_blood_swirl.png",
+ "kind": "sink_blood_swirl",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

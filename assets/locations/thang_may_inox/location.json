@@ -1,0 +1,80 @@
+{
+ "id": "thang_may_inox",
+ "name": "Thang máy inox",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "indoor",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Thang máy inox / Steel elevator interior (trong nhà đèn sáng / interior)",
+  "description": "Thang máy inox, trong nhà đèn sáng. Brushed-steel elevator car: rear panel, handrail, button panel with a red 23 floor display. (interior). thang máy, inox, bảng nút, tầng 23, elevator, lift, steel, floor display, trong nhà đèn sáng, indoor",
+  "kind": "elevator",
+  "tags": [
+   "thang máy",
+   "inox",
+   "bảng nút",
+   "tầng 23",
+   "elevator",
+   "lift",
+   "steel",
+   "floor display",
+   "trong nhà đèn sáng",
+   "indoor"
+  ],
+  "time_variants": [
+   "thang_may_inox"
+  ],
+  "catalog_id": "thang_may_inox",
+  "variant": "indoor",
+  "style": "cutout",
+  "layout": "Nhân vật giữa, bảng nút phải.",
+  "label_en": "Steel elevator interior (interior)",
+  "description_en": "Brushed-steel elevator car: rear panel, handrail, button panel with a red 23 floor display.",
+  "baked_text": [
+   "23"
+  ],
+  "time_of_day": "indoor"
+ },
+ "flow_prompt": "Steel elevator interior. Brushed-steel elevator car: rear panel, handrail, button panel with a red 23 floor display., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "thang_may_inox"
+ },
+ "floor_y": 2140,
+ "slots": {
+  "center": {
+   "x": 1920,
+   "y": 2140,
+   "scale": 1.25
+  },
+  "left": {
+   "x": 1200,
+   "y": 2140,
+   "scale": 1.25
+  },
+  "right": {
+   "x": 2640,
+   "y": 2140,
+   "scale": 1.25
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "23",
+   "box": [
+    3072,
+    1136,
+    3188,
+    1244
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "indoor": "Steel elevator interior. Brushed-steel elevator car: rear panel, handrail, button panel with a red 23 floor display., bright cold fluorescent interior light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

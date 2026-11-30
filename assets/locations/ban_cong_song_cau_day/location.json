@@ -1,0 +1,82 @@
+{
+ "id": "ban_cong_song_cau_day",
+ "name": "Ban công nhìn sông và cầu dây văng",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Ban công nhìn sông và cầu dây văng / Balcony over river and cable-stayed bridge (ban đêm / night)",
+  "description": "Ban công nhìn sông và cầu dây văng, ban đêm. High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns. (night). ban công, sông, cầu dây văng, thành phố, trực thăng, đèn trời, bình minh, balcony, river, cable-stayed bridge, skyline, helicopter, sky lanterns, dawn, ban đêm, night",
+  "kind": "balcony_view",
+  "tags": [
+   "ban công",
+   "sông",
+   "cầu dây văng",
+   "thành phố",
+   "trực thăng",
+   "đèn trời",
+   "bình minh",
+   "balcony",
+   "river",
+   "cable-stayed bridge",
+   "skyline",
+   "helicopter",
+   "sky lanterns",
+   "dawn",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "ban_cong_song_cau_day",
+   "ban_cong_song_cau_day__dawn",
+   "ban_cong_song_cau_day__lanterns"
+  ],
+  "catalog_id": "ban_cong_song_cau_day",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Lan can ngang, ghế gỗ trái (slot bench ngồi).",
+  "label_en": "Balcony over river and cable-stayed bridge (night)",
+  "description_en": "High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Balcony over river and cable-stayed bridge. High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "ban_cong_song_cau_day"
+ },
+ "floor_y": 2000,
+ "slots": {
+  "bench": {
+   "x": 1150,
+   "y": 1990,
+   "scale": 1.0,
+   "pose": "sit"
+  },
+  "left": {
+   "x": 700,
+   "y": 2000,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1920,
+   "y": 2000,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2900,
+   "y": 2000,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "night": "Balcony over river and cable-stayed bridge. High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dawn": "Balcony over river and cable-stayed bridge. High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns., dawn, lilac sky fading to peach horizon, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "lanterns": "Balcony over river and cable-stayed bridge. High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns., night sky full of glowing sky lanterns, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

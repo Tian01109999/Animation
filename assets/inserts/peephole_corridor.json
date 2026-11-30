@@ -1,0 +1,28 @@
+{
+ "id": "peephole_corridor",
+ "label": "Nhìn qua mắt thần ra hành lang",
+ "label_en": "Peephole view of the corridor",
+ "tags": [
+  "peephole",
+  "fisheye",
+  "corridor",
+  "door viewer",
+  "looking out"
+ ],
+ "props": [
+  "peephole",
+  "door_viewer"
+ ],
+ "style": "cutout",
+ "image": "peephole_corridor.png",
+ "kind": "peephole_corridor",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

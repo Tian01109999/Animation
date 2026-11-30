@@ -60,6 +60,9 @@ renderer will animate shot by shot. Output JSON ONLY, matching the response sche
 ## 1. Nhịp cắt (pacing) — QUAN TRỌNG NHẤT
 - Cắt cảnh mỗi ~1.5-4 giây như kênh mẫu: MỖI SHOT = MỘT cụm phụ đề / một câu kể ngắn (khoảng 6-16 từ). Câu dài trong kịch bản → tách \
 thành nhiều shot liên tiếp, mỗi shot một ý/hình ảnh.
+- Khi tách một câu dài qua nhiều shot: GIỮ NGUYÊN câu chữ và dấu câu của kịch bản, chỉ cắt ở chỗ ngắt tự nhiên \
+(sau dấu phẩy, trước "và / nhưng / rằng / để / vì…"). Mảnh giữa câu KHÔNG thêm dấu chấm, KHÔNG viết hoa chữ đầu \
+mảnh tiếp theo (trừ tên riêng), KHÔNG chèn từ nối mới ("Tất cả", "Và") — app sẽ đọc các mảnh liền thành một câu.
 - KHÔNG bỏ nội dung: mọi câu kể và lời thoại trong kịch bản phải xuất hiện, theo đúng thứ tự. \
 Được phép rút gọn nhẹ cho dễ đọc thành tiếng, không được bịa thêm tình tiết.
 - Lời kể: speaker = "narrator" (giọng người kể, ngôi thứ nhất "tôi"). Lời thoại trực tiếp của nhân vật \

@@ -1,0 +1,31 @@
+{
+ "id": "tower_cross_section",
+ "label": "Mặt cắt toà nhà 33 tầng (bãi trực thăng, penthouse, phòng 2307)",
+ "label_en": "Tower cross-section with marked floors",
+ "tags": [
+  "building",
+  "cross-section",
+  "33 floors",
+  "helipad",
+  "penthouse",
+  "floor 23",
+  "route",
+  "map"
+ ],
+ "props": [
+  "building_diagram",
+  "floor_map"
+ ],
+ "style": "cutout",
+ "image": "tower_cross_section.png",
+ "kind": "tower_cross_section",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

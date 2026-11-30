@@ -23,3 +23,6 @@ credentials.json
 *.png.bak
 config.yaml
 !config.example.yaml
+
+# kho âm thanh riêng (BBC, Mixkit, Pixabay, Zapsplat, Sonniss) — chỉ dùng nội bộ, không chia sẻ
+local_assets/

@@ -1,0 +1,81 @@
+{
+ "id": "phong_khach_penthouse_dem",
+ "name": "Phòng khách penthouse kính lớn",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng khách penthouse kính lớn / Penthouse lounge with glass wall (ban đêm / night)",
+  "description": "Phòng khách penthouse kính lớn, ban đêm. Penthouse living room at night: floor-to-ceiling windows over a city and river with floating sky lanterns and a searchlight helicopter, bar with bottle shelf and stool, cream sofa with red and mustard pillows, glass coffee table, floor lamps, blue-and-white vase, round rug. (night). penthouse, phòng khách, kính lớn, thành phố đêm, đèn trời, quầy bar, sofa, penthouse lounge, glass wall, city night, sky lanterns, bar, ban đêm, night",
+  "kind": "penthouse_lounge",
+  "tags": [
+   "penthouse",
+   "phòng khách",
+   "kính lớn",
+   "thành phố đêm",
+   "đèn trời",
+   "quầy bar",
+   "sofa",
+   "penthouse lounge",
+   "glass wall",
+   "city night",
+   "sky lanterns",
+   "bar",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "phong_khach_penthouse_dem"
+  ],
+  "catalog_id": "phong_khach_penthouse_dem",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Sofa giữa (slot sofa ngồi), quầy bar trái, bình gốm phải.",
+  "label_en": "Penthouse lounge with glass wall (night)",
+  "description_en": "Penthouse living room at night: floor-to-ceiling windows over a city and river with floating sky lanterns and a searchlight helicopter, bar with bottle shelf and stool, cream sofa with red and mustard pillows, glass coffee table, floor lamps, blue-and-white vase, round rug.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Penthouse lounge with glass wall. Penthouse living room at night: floor-to-ceiling windows over a city and river with floating sky lanterns and a searchlight helicopter, bar with bottle shelf and stool, cream sofa with red and mustard pillows, glass coffee table, floor lamps, blue-and-white vase, round rug., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_khach_penthouse_dem"
+ },
+ "floor_y": 2060,
+ "slots": {
+  "sofa": {
+   "x": 2000,
+   "y": 1900,
+   "scale": 1.0,
+   "pose": "sit"
+  },
+  "left": {
+   "x": 900,
+   "y": 2060,
+   "scale": 1.05
+  },
+  "center": {
+   "x": 2000,
+   "y": 2060,
+   "scale": 1.05
+  },
+  "right": {
+   "x": 3100,
+   "y": 2060,
+   "scale": 1.05
+  },
+  "bar": {
+   "x": 480,
+   "y": 2060,
+   "scale": 1.05
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "night": "Penthouse lounge with glass wall. Penthouse living room at night: floor-to-ceiling windows over a city and river with floating sky lanterns and a searchlight helicopter, bar with bottle shelf and stool, cream sofa with red and mustard pillows, glass coffee table, floor lamps, blue-and-white vase, round rug., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

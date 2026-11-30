@@ -1,0 +1,28 @@
+{
+ "id": "phone_lock_take_care",
+ "label": "Điện thoại khoá: tin nhắn 'giữ gìn nhé'",
+ "label_en": "Phone lock screen with message",
+ "tags": [
+  "phone",
+  "lock screen",
+  "message",
+  "take care",
+  "wife",
+  "love"
+ ],
+ "props": [
+  "phone_lock_take_care"
+ ],
+ "style": "cutout",
+ "image": "phone_lock_take_care.png",
+ "kind": "phone_lock_take_care",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

@@ -232,6 +232,24 @@ FREESOUND_BLOCK_KEY = {'ghost': ('clown', 'laugh', 'kid', 'child', 'wolf', 'howl
 FREESOUND_BLOCK = ('sexual', 'sex ', 'mouth', 'imitat', 'backrooms', 'modem', 'squelch', 'cartoon', 'crash',
                    'meme', 'fart', 'moan sex', 'orgasm', 'footstep', 'beep', 'treasure', 'boiling', 'fridge',
                    'refrigerator')
+# Nguồn CC0 bổ sung: gói Kenney.nl + OpenGameArt.org (tools/sfx_extra.py) — ghép clip ngắn thành âm dùng được
+from sfx_extra import RECIPES as EXTRA_RECIPES, assemble as extra_assemble, fetch_packs as extra_packs  # noqa: E402
+
+for _k, (_pack, _g, _mode, _kw, _use, _aliases, _kind) in EXTRA_RECIPES.items():
+    SFX[_k] = ('extra', _kind, 'start', float(_kw.get('seconds', 30)), _use, _aliases)
+# âm còn thiếu sau khi dùng Kenney/OpenGameArt: lấy từ Freesound (chỉ CC0)
+SFX.update({
+    'applause': ('freesound', 'oneshot', 'start', 8, 'Vỗ tay chúc mừng (tiệc cưới, sân khấu).', ['clapping', 'cheering']),
+    'crowd_panic': ('freesound', 'ambience', 'mid', 20, 'Đám đông hoảng loạn la hét, chạy tán loạn.',
+                    ['panic', 'chaos', 'crowd_screaming']),
+    'elevator_ding': ('freesound', 'oneshot', 'start', 3, 'Chuông "ding" thang máy tới tầng.', ['ding', 'lift_bell']),
+    'furniture_drag': ('freesound', 'oneshot', 'start', 5, 'Kéo lê bàn ghế / sofa trên sàn (chặn cửa).',
+                       ['drag', 'push_sofa', 'barricade']),
+})
+FREESOUND_Q.update({'applause': ('applause clapping', 3, 20), 'crowd_panic': ('crowd panic screaming', 5, 60),
+                    'elevator_ding': ('elevator ding', 0.5, 4), 'furniture_drag': ('furniture drag floor', 1, 8)})
+NOTE = ('Hiệu ứng: Freesound (CC0), Kenney.nl (CC0), OpenGameArt.org (CC0), Wikimedia Commons (PDSounds.org…), '
+        'BBC Sound Effects, Mixkit và âm tổng hợp; xem nguồn và giấy phép từng âm.')
 FREESOUND_API = 'https://freesound.org/apiv2/search/text/'
 CC0_URL = 'creativecommons.org/publicdomain/zero/1.0'
 SYNTH_FALLBACK_KEEP: tuple[str, ...] = ()   # heartbeat/whisper/glass_break giờ lấy từ Freesound
@@ -483,9 +501,14 @@ def freesound_key() -> str | None:
     return key or None
 
 
+FREESOUND_DOWN: set = set()   # key bị từ chối -> không gọi tiếp trong lần chạy này
+
+
 def freesound_pick(token: str, query: str, lo: float, hi: float, tag: str | None = None,
                    block: tuple[str, ...] = ()) -> dict | None:
     """Âm CC0 phù hợp nhất (nhiều lượt tải) cho từ khoá, trong khoảng thời lượng [lo, hi]."""
+    if FREESOUND_DOWN:
+        return None
     flt = f'license:"Creative Commons 0" duration:[{lo} TO {hi}]' + (f' tag:{tag}' if tag else '')
     params = {'query': query, 'token': token, 'page_size': 15, 'sort': 'downloads_desc',
               'filter': flt,
@@ -498,7 +521,9 @@ def freesound_pick(token: str, query: str, lo: float, hi: float, tag: str | None
             break
         except Exception as e:  # noqa: BLE001
             if '401' in str(e) or '403' in str(e):
-                raise SystemExit(f'Freesound từ chối API key ({e}). Kiểm tra lại key.')
+                print(f'  Freesound từ chối API key ({e}) — bỏ qua các âm cần Freesound lần này.', flush=True)
+                FREESOUND_DOWN.add(True)
+                return None
             if attempt == 3:
                 raise
             time.sleep(10 * (attempt + 1))
@@ -522,11 +547,12 @@ def _cut(x: np.ndarray, select: str, seconds: float) -> np.ndarray:
 def build_sfx(force: bool, allow_commons_download: bool = False, redo: frozenset[str] = frozenset()) -> dict:
     old_path = SFX_DIR / 'catalog.json'
     old = json.loads(old_path.read_text(encoding='utf-8')).get('sounds', {}) if old_path.exists() else {}
-    commons_names = sorted({spec[0] for spec in SFX.values() if spec[0] not in ('synth', 'freesound')})
+    commons_names = sorted({spec[0] for spec in SFX.values() if spec[0] not in ('synth', 'freesound', 'extra')})
     info = commons_info(commons_names)
     token = freesound_key()
-    catalog: dict = {'schema': 1, 'note': 'Hiệu ứng CC0/Public Domain: Freesound (CC0), Wikimedia Commons '
-                                          '(PDSounds.org…) và âm tổng hợp; xem nguồn từng âm.', 'sounds': {}}
+    packs: dict | None = None
+    catalog: dict = {'schema': 1, 'note': NOTE,
+                     'sounds': {}}
     missing: list[str] = []
     for key, (name, kind, select, seconds, use, aliases) in SFX.items():
         dst = SFX_DIR / f'{key}.ogg'
@@ -539,6 +565,14 @@ def build_sfx(force: bool, allow_commons_download: bool = False, redo: frozenset
             if name == 'synth':
                 x = synth(key).astype(np.float32)
                 src = {'generated': True, 'license': 'CC0 (tổng hợp bởi StoryToon)'}
+            elif name == 'extra':
+                if packs is None:
+                    packs = extra_packs()
+                x, files = extra_assemble(key, lambda p: audio_io.decode(p, channels=2), SR)
+                m = packs[EXTRA_RECIPES[key][0]]
+                src = {'title': m['title'] + ' — ' + ', '.join(files)[:160], 'author': m['author'],
+                       'license': m['license'], 'page': m['page']}
+                x = _cut(x, select, seconds)
             else:
                 cached = CACHE / re.sub(r'[^\w.\-]+', '_', name) if name in info else None
                 x = None
@@ -574,6 +608,10 @@ def build_sfx(force: bool, allow_commons_download: bool = False, redo: frozenset
             print(f'  sfx   {key:<15} {kind:<8} {len(x) / SR:5.1f}s  {label} ({src.get("author", "")})', flush=True)
         entry['duration'] = round(_dur(dst), 2)
         catalog['sounds'][key] = entry
+    # âm do tools/fetch_local_sfx.py thêm (BBC, Mixkit, nhập tay…) không có trong SFX: giữ nguyên
+    for key, e in old.items():
+        if key not in SFX and key not in catalog['sounds'] and (SFX_DIR / e.get('file', f'{key}.ogg')).exists():
+            catalog['sounds'][key] = e
     if missing:
         print('  thiếu:', ', '.join(missing))
     for key in SYNTH_FALLBACK_KEEP:

@@ -74,6 +74,23 @@ class NewActionTests(unittest.TestCase):
         bust = {"ready": True, "gender": "male", "age": "adult", "actions": ["idle", "talk"]}
         self.assertFalse(asset_library._compatible(ch, bust, {"kneel"}))
 
+    def test_think_support_arm_hangs_down_under_the_chin_arm(self):
+        for cid in RIGS:
+            rig = Rig.load(cid)
+            if rig is None:
+                continue
+            an = Animator(rig, CharacterInShot(id="x", action="think"), "s", [], 3.0)
+            bm, _ = rig.solve(an.frame(2.0).pose)
+            S = rig.bones["arm_l_up"].pivot
+            L1 = math.dist(S, rig.bones["arm_l_low"].pivot)
+            E = rig.point(bm, "arm_l_low", rig.bones["arm_l_low"].pivot)
+            W = rig.point(bm, "hand_l", rig.bones["hand_l"].pivot)
+            Er = rig.point(bm, "arm_r_low", rig.bones["arm_r_low"].pivot)
+            with self.subTest(cid=cid):
+                self.assertGreater(E[1] - S[1], 0.7 * L1, "khuỷu tay đỡ phải buông xuống, không nâng ngang vai")
+                self.assertLess(abs(W[1] - E[1]), 0.35 * L1, "cẳng tay đỡ nằm ngang bụng")
+                self.assertLess(abs(W[1] - Er[1]), 0.5 * L1, "bàn tay đỡ ở ngay dưới khuỷu tay chống cằm")
+
     def test_ik_solver_symmetric(self):
         rig = Rig.load("bao_ve")
         a = solve_arm_ik(rig, "arm_r", {"to": "chest", "hand_abs": -90})

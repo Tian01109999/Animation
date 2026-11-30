@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "note": "Hiệu ứng CC0/Public Domain: Freesound (CC0), Wikimedia Commons (PDSounds.org…) và âm tổng hợp; xem nguồn từng âm.",
+ "note": "Hiệu ứng: Freesound (CC0), Kenney.nl (CC0), OpenGameArt.org (CC0), Wikimedia Commons (PDSounds.org…), BBC Sound Effects, Mixkit và âm tổng hợp; xem nguồn và giấy phép từng âm.",
  "sounds": {
   "door_knock": {
    "file": "door_knock.ogg",
@@ -1273,6 +1273,935 @@
     "freesound_id": 221528
    },
    "duration": 0.44
+  },
+  "zombie_growl": {
+   "file": "zombie_growl.ogg",
+   "kind": "oneshot",
+   "use": "Zombie / người nhiễm bệnh gầm gừ, rít lên khi lao tới.",
+   "aliases": [
+    "zombie",
+    "infected_growl",
+    "zombie_attack"
+   ],
+   "source": {
+    "title": "OpenGameArt: zombies-sound-pack — zombie-1.wav, zombie-12.wav, zombie-4.wav, zombie-7.wav",
+    "author": "artisticdude",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/zombies-sound-pack"
+   },
+   "duration": 4.28
+  },
+  "zombie_horde": {
+   "file": "zombie_horde.ogg",
+   "kind": "ambience",
+   "use": "Cả đám zombie gầm gừ ngoài hành lang / ngoài cửa (âm nền).",
+   "aliases": [
+    "zombies",
+    "horde",
+    "infected_crowd"
+   ],
+   "source": {
+    "title": "OpenGameArt: zombies-sound-pack — zombie-1.wav, zombie-10.wav, zombie-11.wav, zombie-12.wav, zombie-13.wav, zombie-14.wav, zombie-15.wav, zombie-16.wav, zombie-17.wav, zombie-18.wav, zombie-19.w",
+    "author": "artisticdude",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/zombies-sound-pack"
+   },
+   "duration": 13.78
+  },
+  "zombie_moan": {
+   "file": "zombie_moan.ogg",
+   "kind": "oneshot",
+   "use": "Tiếng rên rỉ trầm, kéo dài của xác sống.",
+   "aliases": [
+    "zombie_groan",
+    "undead_moan"
+   ],
+   "source": {
+    "title": "OpenGameArt: zombie-moans — darsycho__zombie-moans_0.ogg",
+    "author": "Darsycho",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/zombie-moans"
+   },
+   "duration": 15.49
+  },
+  "man_yell": {
+   "file": "man_yell.ogg",
+   "kind": "oneshot",
+   "use": "Đàn ông hét lên (đau, hoảng, cảnh báo).",
+   "aliases": [
+    "shout",
+    "man_scream"
+   ],
+   "source": {
+    "title": "OpenGameArt: zombie-skeleton-monster-voice-effects — humanYell1.wav, humanYell2.wav",
+    "author": "ArcadeParty",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/zombie-skeleton-monster-voice-effects"
+   },
+   "duration": 1.05
+  },
+  "death_cry": {
+   "file": "death_cry.ogg",
+   "kind": "oneshot",
+   "use": "Tiếng kêu tắt nghẹn của người bị tấn công / gục chết.",
+   "aliases": [
+    "dying",
+    "death_scream"
+   ],
+   "source": {
+    "title": "OpenGameArt: zombie-skeleton-monster-voice-effects — humanDeath2.wav",
+    "author": "ArcadeParty",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/zombie-skeleton-monster-voice-effects"
+   },
+   "duration": 0.6
+  },
+  "horror_scream": {
+   "file": "horror_scream.ogg",
+   "kind": "oneshot",
+   "use": "Tiếng hét kinh hoàng vọng xa.",
+   "aliases": [
+    "distant_scream",
+    "terror_scream"
+   ],
+   "source": {
+    "title": "OpenGameArt: horror-scream1 — scream_horror1_0.mp3",
+    "author": "Vinrax",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/horror-scream1"
+   },
+   "duration": 4.0
+  },
+  "ghost_groan": {
+   "file": "ghost_groan.ogg",
+   "kind": "oneshot",
+   "use": "Hồn ma rên dài, trầm đục.",
+   "aliases": [
+    "spirit_moan",
+    "ghost_wail_low"
+   ],
+   "source": {
+    "title": "OpenGameArt: ghost-monster-voice-moaning-growling — qubodup-GhostMoan02.wav",
+    "author": "qubodup",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/ghost-monster-voice-moaning-growling"
+   },
+   "duration": 4.55
+  },
+  "ghost_breath": {
+   "file": "ghost_breath.ogg",
+   "kind": "oneshot",
+   "use": "Hơi thở ma quái sát bên tai.",
+   "aliases": [
+    "creepy_breath",
+    "breath_ghost"
+   ],
+   "source": {
+    "title": "OpenGameArt: ghost-breath — ghostbreath.flac",
+    "author": "qubodup",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/ghost-breath"
+   },
+   "duration": 3.28
+  },
+  "horror_drone": {
+   "file": "horror_drone.ogg",
+   "kind": "ambience",
+   "use": "Âm nền rùng rợn kéo dài, căng thẳng chờ điều xấu.",
+   "aliases": [
+    "creepy_ambience",
+    "dread",
+    "tension_drone"
+   ],
+   "source": {
+    "title": "OpenGameArt: horror-sfx — horror_effect1.wav",
+    "author": "TinyWorlds",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/horror-sfx"
+   },
+   "duration": 20.0
+  },
+  "hollow_wind": {
+   "file": "hollow_wind.ogg",
+   "kind": "ambience",
+   "use": "Gió rít trong toà nhà / hành lang trống.",
+   "aliases": [
+    "empty_building",
+    "eerie_wind"
+   ],
+   "source": {
+    "title": "OpenGameArt: random-sfx — Hollow_Wind.wav",
+    "author": "Ecrivain",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/random-sfx"
+   },
+   "duration": 10.12
+  },
+  "snore": {
+   "file": "snore.ogg",
+   "kind": "ambience",
+   "use": "Tiếng ngáy đều đều — có người đang ngủ say.",
+   "aliases": [
+    "snoring",
+    "sleeping"
+   ],
+   "source": {
+    "title": "OpenGameArt: 80-cc0-creature-sfx — snore.ogg",
+    "author": "rubberduck",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/80-cc0-creature-sfx"
+   },
+   "duration": 6.59
+  },
+  "punch": {
+   "file": "punch.ogg",
+   "kind": "oneshot",
+   "use": "Đấm, đánh mạnh vào người.",
+   "aliases": [
+    "slap",
+    "beating",
+    "fist"
+   ],
+   "source": {
+    "title": "Kenney impact-sounds — impactPunch_heavy_000.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/impact-sounds"
+   },
+   "duration": 0.33
+  },
+  "bite": {
+   "file": "bite.ogg",
+   "kind": "oneshot",
+   "use": "Cắn xé (zombie cắn người).",
+   "aliases": [
+    "bite_flesh",
+    "zombie_bite"
+   ],
+   "source": {
+    "title": "OpenGameArt: rpg-sound-pack — bite-small.wav, bite-small3.wav",
+    "author": "artisticdude",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/rpg-sound-pack"
+   },
+   "duration": 0.88
+  },
+  "gore_squish": {
+   "file": "gore_squish.ogg",
+   "kind": "oneshot",
+   "use": "Âm ướt nhầy, máu thịt (cảnh rùng rợn).",
+   "aliases": [
+    "squish",
+    "gore",
+    "flesh"
+   ],
+   "source": {
+    "title": "Kenney sci-fi-sounds — slime_000.ogg, slime_001.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/sci-fi-sounds"
+   },
+   "duration": 5.26
+  },
+  "knife_draw": {
+   "file": "knife_draw.ogg",
+   "kind": "oneshot",
+   "use": "Rút dao.",
+   "aliases": [
+    "unsheathe",
+    "blade_draw"
+   ],
+   "source": {
+    "title": "Kenney rpg-audio — drawKnife1.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/rpg-audio"
+   },
+   "duration": 0.31
+  },
+  "knife_stab": {
+   "file": "knife_stab.ogg",
+   "kind": "oneshot",
+   "use": "Dao đâm / chém.",
+   "aliases": [
+    "stab",
+    "slash"
+   ],
+   "source": {
+    "title": "Kenney rpg-audio — knifeSlice.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/rpg-audio"
+   },
+   "duration": 0.36
+  },
+  "explosion": {
+   "file": "explosion.ogg",
+   "kind": "oneshot",
+   "use": "Tiếng nổ trầm từ xa.",
+   "aliases": [
+    "blast",
+    "boom_far"
+   ],
+   "source": {
+    "title": "Kenney sci-fi-sounds — lowFrequency_explosion_000.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/sci-fi-sounds"
+   },
+   "duration": 1.02
+  },
+  "door_pound": {
+   "file": "door_pound.ogg",
+   "kind": "oneshot",
+   "use": "Đập cửa thình thình dồn dập (ai đó muốn xông vào).",
+   "aliases": [
+    "banging",
+    "door_bang",
+    "pounding"
+   ],
+   "source": {
+    "title": "OpenGameArt: 100-cc0-sfx — slam_01.ogg, slam_02.ogg, slam_03.ogg, slam_05.ogg, slam_06.ogg",
+    "author": "rubberduck",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/100-cc0-sfx"
+   },
+   "duration": 4.65
+  },
+  "key_unlock": {
+   "file": "key_unlock.ogg",
+   "kind": "oneshot",
+   "use": "Tra chìa, vặn ổ khoá mở cửa.",
+   "aliases": [
+    "unlock",
+    "key_turn",
+    "lock_door"
+   ],
+   "source": {
+    "title": "OpenGameArt: 202-more-sound-effects — Key_Lock_Door_01.wav",
+    "author": "OwlishMedia",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/202-more-sound-effects"
+   },
+   "duration": 1.79
+  },
+  "door_latch": {
+   "file": "door_latch.ogg",
+   "kind": "oneshot",
+   "use": "Cài chốt / then cửa.",
+   "aliases": [
+    "latch",
+    "bolt"
+   ],
+   "source": {
+    "title": "Kenney rpg-audio — metalLatch.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/rpg-audio"
+   },
+   "duration": 0.17
+  },
+  "chain_rattle": {
+   "file": "chain_rattle.ogg",
+   "kind": "oneshot",
+   "use": "Xích leng keng (xích cửa, xích sắt).",
+   "aliases": [
+    "chain",
+    "door_chain"
+   ],
+   "source": {
+    "title": "OpenGameArt: rpg-sound-pack — chainmail1.wav, chainmail2.wav",
+    "author": "artisticdude",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/rpg-sound-pack"
+   },
+   "duration": 1.15
+  },
+  "floor_creak": {
+   "file": "floor_creak.ogg",
+   "kind": "oneshot",
+   "use": "Sàn gỗ / đồ gỗ kêu cót két.",
+   "aliases": [
+    "creaking",
+    "wood_creak"
+   ],
+   "source": {
+    "title": "Kenney rpg-audio — creak1.ogg, creak2.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/rpg-audio"
+   },
+   "duration": 1.86
+  },
+  "cloth_rustle": {
+   "file": "cloth_rustle.ogg",
+   "kind": "oneshot",
+   "use": "Sột soạt quần áo, chăn (trở mình, mặc đồ).",
+   "aliases": [
+    "rustle",
+    "clothes"
+   ],
+   "source": {
+    "title": "Kenney rpg-audio — cloth1.ogg, cloth2.ogg, cloth3.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/rpg-audio"
+   },
+   "duration": 1.73
+  },
+  "book_close": {
+   "file": "book_close.ogg",
+   "kind": "oneshot",
+   "use": "Mở sách, lật trang rồi gập lại.",
+   "aliases": [
+    "book",
+    "notebook"
+   ],
+   "source": {
+    "title": "Kenney rpg-audio — bookClose.ogg, bookFlip1.ogg, bookOpen.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/rpg-audio"
+   },
+   "duration": 1.75
+  },
+  "glass_clink": {
+   "file": "glass_clink.ogg",
+   "kind": "oneshot",
+   "use": "Cụng ly, chạm ly thuỷ tinh (tiệc).",
+   "aliases": [
+    "toast",
+    "clink",
+    "cheers"
+   ],
+   "source": {
+    "title": "Kenney impact-sounds — impactGlass_light_000.ogg, impactGlass_light_003.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/impact-sounds"
+   },
+   "duration": 0.6
+  },
+  "bottle_clink": {
+   "file": "bottle_clink.ogg",
+   "kind": "oneshot",
+   "use": "Chai thuỷ tinh / chai nước va nhau.",
+   "aliases": [
+    "bottle"
+   ],
+   "source": {
+    "title": "OpenGameArt: rpg-sound-pack — bottle.wav",
+    "author": "artisticdude",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/rpg-sound-pack"
+   },
+   "duration": 0.38
+  },
+  "drink_gulp": {
+   "file": "drink_gulp.ogg",
+   "kind": "oneshot",
+   "use": "Uống nước ừng ực.",
+   "aliases": [
+    "drink",
+    "gulp",
+    "drinking"
+   ],
+   "source": {
+    "title": "OpenGameArt: 202-more-sound-effects — Drink_05.wav",
+    "author": "OwlishMedia",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/202-more-sound-effects"
+   },
+   "duration": 1.38
+  },
+  "dishes": {
+   "file": "dishes.ogg",
+   "kind": "oneshot",
+   "use": "Chén bát va nhau, dọn bàn.",
+   "aliases": [
+    "plates",
+    "kitchen_clatter"
+   ],
+   "source": {
+    "title": "OpenGameArt: 100-cc0-sfx — dishes_01.ogg, dishes_03.ogg",
+    "author": "rubberduck",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/100-cc0-sfx"
+   },
+   "duration": 1.53
+  },
+  "water_splash": {
+   "file": "water_splash.ogg",
+   "kind": "oneshot",
+   "use": "Nước bắn tung, rơi xuống nước.",
+   "aliases": [
+    "splash"
+   ],
+   "source": {
+    "title": "OpenGameArt: 100-cc0-sfx — splash_01.ogg",
+    "author": "rubberduck",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/100-cc0-sfx"
+   },
+   "duration": 0.55
+  },
+  "toilet_flush": {
+   "file": "toilet_flush.ogg",
+   "kind": "oneshot",
+   "use": "Xả nước bồn cầu.",
+   "aliases": [
+    "flush"
+   ],
+   "source": {
+    "title": "OpenGameArt: 100-cc0-sfx — toilet_01.ogg",
+    "author": "rubberduck",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/100-cc0-sfx"
+   },
+   "duration": 5.53
+  },
+  "light_switch": {
+   "file": "light_switch.ogg",
+   "kind": "oneshot",
+   "use": "Bật / tắt công tắc đèn.",
+   "aliases": [
+    "switch",
+    "lights_off",
+    "lights_on"
+   ],
+   "source": {
+    "title": "OpenGameArt: 100-cc0-sfx — switch_02.ogg",
+    "author": "rubberduck",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/100-cc0-sfx"
+   },
+   "duration": 0.13
+  },
+  "fire_crackle": {
+   "file": "fire_crackle.ogg",
+   "kind": "ambience",
+   "use": "Lửa cháy lách tách (đống lửa, nhà cháy).",
+   "aliases": [
+    "fire",
+    "burning",
+    "campfire"
+   ],
+   "source": {
+    "title": "OpenGameArt: fire-crackling — fire-1_0.ogg",
+    "author": "AntumDeluge",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/fire-crackling"
+   },
+   "duration": 3.58
+  },
+  "water_stream": {
+   "file": "water_stream.ogg",
+   "kind": "ambience",
+   "use": "Nước chảy liên tục.",
+   "aliases": [
+    "running_water",
+    "stream"
+   ],
+   "source": {
+    "title": "OpenGameArt: 100-cc0-sfx-2 — sfx100v2_loop_water_02.ogg",
+    "author": "rubberduck",
+    "license": "CC0",
+    "page": "https://opengameart.org/content/100-cc0-sfx-2"
+   },
+   "duration": 8.73
+  },
+  "footsteps_wood": {
+   "file": "footsteps_wood.ogg",
+   "kind": "oneshot",
+   "use": "Bước chân trên sàn gỗ trong nhà.",
+   "aliases": [
+    "steps_wood",
+    "walking_inside"
+   ],
+   "source": {
+    "title": "Kenney impact-sounds — footstep_wood_000.ogg, footstep_wood_001.ogg, footstep_wood_002.ogg, footstep_wood_003.ogg, footstep_wood_004.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/impact-sounds"
+   },
+   "duration": 6.13
+  },
+  "footsteps_concrete": {
+   "file": "footsteps_concrete.ogg",
+   "kind": "oneshot",
+   "use": "Bước chân trên nền xi măng (cầu thang thoát hiểm, hầm xe).",
+   "aliases": [
+    "steps_concrete"
+   ],
+   "source": {
+    "title": "Kenney impact-sounds — footstep_concrete_000.ogg, footstep_concrete_001.ogg, footstep_concrete_002.ogg, footstep_concrete_003.ogg, footstep_concrete_004.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/impact-sounds"
+   },
+   "duration": 4.62
+  },
+  "footsteps_carpet": {
+   "file": "footsteps_carpet.ogg",
+   "kind": "oneshot",
+   "use": "Bước chân êm trên thảm (hành lang khách sạn, chung cư).",
+   "aliases": [
+    "steps_carpet",
+    "sneaking"
+   ],
+   "source": {
+    "title": "Kenney impact-sounds — footstep_carpet_000.ogg, footstep_carpet_001.ogg, footstep_carpet_002.ogg, footstep_carpet_003.ogg, footstep_carpet_004.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/impact-sounds"
+   },
+   "duration": 5.17
+  },
+  "running_steps": {
+   "file": "running_steps.ogg",
+   "kind": "oneshot",
+   "use": "Tiếng chạy gấp, bỏ chạy.",
+   "aliases": [
+    "running",
+    "run_away"
+   ],
+   "source": {
+    "title": "Kenney impact-sounds — footstep_concrete_000.ogg, footstep_concrete_001.ogg, footstep_concrete_002.ogg, footstep_concrete_003.ogg, footstep_concrete_004.ogg",
+    "author": "Kenney (kenney.nl)",
+    "license": "CC0",
+    "page": "https://kenney.nl/assets/impact-sounds"
+   },
+   "duration": 3.94
+  },
+  "applause": {
+   "file": "applause.ogg",
+   "kind": "oneshot",
+   "use": "Vỗ tay chúc mừng (tiệc cưới, sân khấu, khán giả).",
+   "aliases": [
+    "clapping",
+    "cheering"
+   ],
+   "duration": 8.0,
+   "source": {
+    "title": "Small group cheer and applause",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/applause/"
+   }
+  },
+  "crowd_panic": {
+   "file": "crowd_panic.ogg",
+   "kind": "ambience",
+   "use": "Đám đông hoảng loạn la hét, chạy tán loạn.",
+   "aliases": [
+    "panic",
+    "chaos",
+    "crowd_screaming"
+   ],
+   "duration": 18.72,
+   "source": {
+    "title": "Crowd panic. (Specially created effect)",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07005123"
+   }
+  },
+  "car_alarm": {
+   "file": "car_alarm.ogg",
+   "kind": "oneshot",
+   "use": "Còi báo động ô tô hú liên hồi.",
+   "aliases": [
+    "car_siren"
+   ],
+   "duration": 10.0,
+   "source": {
+    "title": "Car alarm.",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07043175"
+   }
+  },
+  "ambulance_siren": {
+   "file": "ambulance_siren.ogg",
+   "kind": "oneshot",
+   "use": "Còi xe cứu thương chạy ngang.",
+   "aliases": [],
+   "duration": 12.0,
+   "source": {
+    "title": "Ambulance siren US",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/siren/"
+   }
+  },
+  "crow_caw": {
+   "file": "crow_caw.ogg",
+   "kind": "oneshot",
+   "use": "Quạ kêu — điềm gở, nghĩa địa, cảnh rợn ban ngày.",
+   "aliases": [
+    "crow",
+    "raven"
+   ],
+   "duration": 1.55,
+   "source": {
+    "title": "Wild raven bird calling",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/bird/"
+   }
+  },
+  "church_bell": {
+   "file": "church_bell.ogg",
+   "kind": "oneshot",
+   "use": "Chuông nhà thờ ngân (đám tang, nửa đêm).",
+   "aliases": [
+    "bell_toll",
+    "funeral_bell"
+   ],
+   "duration": 12.0,
+   "source": {
+    "title": "Berlin Freedom Bell, single bell tolling.",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07015058"
+   }
+  },
+  "child_laugh": {
+   "file": "child_laugh.ogg",
+   "kind": "oneshot",
+   "use": "Tiếng trẻ con cười khúc khích (có thể rợn trong nhà hoang).",
+   "aliases": [
+    "kid_laugh",
+    "giggle"
+   ],
+   "duration": 1.99,
+   "source": {
+    "title": "Happy child laughing",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/children/"
+   }
+  },
+  "clock_chime": {
+   "file": "clock_chime.ogg",
+   "kind": "oneshot",
+   "use": "Đồng hồ quả lắc điểm giờ (nửa đêm, 3 giờ sáng).",
+   "aliases": [
+    "grandfather_clock",
+    "strike_midnight"
+   ],
+   "duration": 12.0,
+   "source": {
+    "title": "Outdoor clock striking, 7 o'clock",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07002190"
+   }
+  },
+  "wedding_party": {
+   "file": "wedding_party.ogg",
+   "kind": "ambience",
+   "use": "Tiệc cưới / tiệc đông người trò chuyện, cụng ly.",
+   "aliases": [
+    "party_chatter",
+    "reception"
+   ],
+   "duration": 20.0,
+   "source": {
+    "title": "Cocktail Party, atmosphere at a small cocktail party.",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07052076"
+   }
+  },
+  "intercom_buzz": {
+   "file": "intercom_buzz.ogg",
+   "kind": "oneshot",
+   "use": "Chuông cửa / interphone chung cư.",
+   "aliases": [
+    "door_buzzer",
+    "doorbell_buzz"
+   ],
+   "duration": 1.06,
+   "source": {
+    "title": "Bell ring buzzer",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/doorbell/"
+   }
+  },
+  "cat_hiss": {
+   "file": "cat_hiss.ogg",
+   "kind": "oneshot",
+   "use": "Mèo xù lông rít / gào (thấy ma).",
+   "aliases": [
+    "cat",
+    "angry_cat"
+   ],
+   "duration": 0.65,
+   "source": {
+    "title": "Angry wild cat roar",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/cat/"
+   }
+  },
+  "monster_roar": {
+   "file": "monster_roar.ogg",
+   "kind": "oneshot",
+   "use": "Quái vật gầm lớn.",
+   "aliases": [
+    "roar",
+    "beast_roar"
+   ],
+   "duration": 1.13,
+   "source": {
+    "title": "Aggressive beast roar",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/monster/"
+   }
+  },
+  "helicopter_close": {
+   "file": "helicopter_close.ogg",
+   "kind": "ambience",
+   "use": "Trực thăng bay lượn ngay trên đầu (cứu hộ, sân thượng).",
+   "aliases": [
+    "helicopter_hover"
+   ],
+   "duration": 20.0,
+   "source": {
+    "title": "Fairey Rotodyne, passing overhead. (Prototype helicopter with 2 Napier prop jet engines.)",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07035125"
+   }
+  },
+  "elevator_motor": {
+   "file": "elevator_motor.ogg",
+   "kind": "ambience",
+   "use": "Tiếng động cơ thang máy chạy trong cabin.",
+   "aliases": [
+    "lift_ride",
+    "elevator_hum"
+   ],
+   "duration": 12.32,
+   "source": {
+    "title": "Heavy Goods Lift, lift stops, gates open.",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07032255"
+   }
+  },
+  "water_drip": {
+   "file": "water_drip.ogg",
+   "kind": "ambience",
+   "use": "Nước nhỏ giọt tí tách (phòng tắm, hầm ẩm).",
+   "aliases": [
+    "drip",
+    "dripping"
+   ],
+   "duration": 7.91,
+   "source": {
+    "title": "Bathroom sink water drip",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/water/"
+   }
+  },
+  "sliding_door": {
+   "file": "sliding_door.ogg",
+   "kind": "oneshot",
+   "use": "Cửa kéo / cửa kính trượt mở.",
+   "aliases": [
+    "glass_sliding_door"
+   ],
+   "duration": 1.91,
+   "source": {
+    "title": "A heavy sliding door.",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07011063"
+   }
+  },
+  "knock_slow": {
+   "file": "knock_slow.ogg",
+   "kind": "oneshot",
+   "use": "Gõ cửa chậm rãi từng tiếng — điều gì đó ngoài cửa lúc nửa đêm.",
+   "aliases": [
+    "slow_knock",
+    "three_knocks"
+   ],
+   "duration": 0.98,
+   "source": {
+    "title": "Knocking on a thick wooden door",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/doors/"
+   }
+  },
+  "heels_steps": {
+   "file": "heels_steps.ogg",
+   "kind": "oneshot",
+   "use": "Tiếng giày cao gót gõ trên sàn.",
+   "aliases": [
+    "high_heels",
+    "heels"
+   ],
+   "duration": 4.8,
+   "source": {
+    "title": "Footsteps on heels on the pavement",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/footsteps/"
+   }
+  },
+  "tv_static_news": {
+   "file": "tv_static_news.ogg",
+   "kind": "ambience",
+   "use": "TV / radio rè rè xen tiếng bản tin mất sóng.",
+   "aliases": [
+    "broken_broadcast"
+   ],
+   "duration": 15.0,
+   "source": {
+    "title": "Terror radio frequency",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/static/"
+   }
+  },
+  "heavy_rain_roof": {
+   "file": "heavy_rain_roof.ogg",
+   "kind": "ambience",
+   "use": "Mưa nặng hạt đập mái tôn / mái nhà.",
+   "aliases": [
+    "rain_roof",
+    "downpour"
+   ],
+   "duration": 25.0,
+   "source": {
+    "title": "Heavy rain on car roof. (Interior acoustic.)",
+    "author": "BBC Sound Effects",
+    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
+    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07043378"
+   }
+  },
+  "music_box": {
+   "file": "music_box.ogg",
+   "kind": "oneshot",
+   "use": "Hộp nhạc leng keng — kỷ niệm buồn hoặc rùng rợn.",
+   "aliases": [
+    "musicbox",
+    "lullaby"
+   ],
+   "duration": 15.0,
+   "source": {
+    "title": "Baby toy music box lullaby",
+    "author": "Mixkit",
+    "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
+    "page": "https://mixkit.co/free-sound-effects/toy/"
+   }
   }
  }
 }

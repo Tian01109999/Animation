@@ -6,6 +6,7 @@ import tempfile
 import threading
 import traceback
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import numpy as np
@@ -69,7 +70,7 @@ class PauseTests(unittest.TestCase):
         pauses, matched = timing.story_pauses(sb, SCRIPT)
         self.assertEqual(matched, 6)
         timing.layout_story(sb, pauses)
-        self.assertEqual(_gaps(sb), [0.35, 0.35, 0.8, 0.35, 1.2])
+        self.assertEqual(_gaps(sb), [0.25, 0.25, 0.8, 0.25, 1.2])
         self.assertAlmostEqual(sb.shots[0].lines[0].start, timing.FILM_LEAD)
 
     def test_chapter_card_gives_scene_pause(self):
@@ -81,12 +82,83 @@ class PauseTests(unittest.TestCase):
         sb = Storyboard(title='t', shots=[Shot(id='s001', location='phong', min_duration=0.5,
                                                lines=[Line(text=t, duration=2.0) for t in TEXTS[2:5]])])
         timing.layout_story(sb, timing.story_pauses(sb, SCRIPT)[0])
-        self.assertEqual(_gaps(sb), [0.8, 0.35])
+        self.assertEqual(_gaps(sb), [0.8, 0.25])
+
+    def test_min_duration_does_not_stretch_sentences_in_a_paragraph(self):
+        sb = _sb(['phong'] * 5 + ['san'])
+        for s in sb.shots:
+            s.min_duration = 3.0                     # câu 2 s, shot muốn 3 s
+        timing.layout_story(sb, timing.story_pauses(sb, SCRIPT)[0])
+        gaps = _gaps(sb)
+        self.assertEqual(gaps[0], 0.25)              # cùng đoạn: không lặng thêm 1 s
+        self.assertEqual(gaps[1], 0.25)
+        self.assertLessEqual(gaps[2], 0.8 + timing.PARAGRAPH_STRETCH + 1e-6)   # sang đoạn: kéo có giới hạn
+        self.assertEqual(gaps[4], 1.2)
+        self.assertGreaterEqual(sb.shots[4].duration, 3.0)                    # trước đổi cảnh: giữ min_duration
 
     def test_fill_timing_without_script_keeps_old_layout(self):
         shot = Shot(id='s001', location='p', lines=[Line(text='a', duration=1.0)])
         timing.layout_shot(shot)
         self.assertEqual(shot.lines[0].start, timing.FIRST_LINE_START)
+
+
+class SplitSentenceTests(unittest.TestCase):
+    """Câu bị AI cắt qua nhiều shot: đọc liền 1 lần, cắt tại chỗ lặng, khoảng nghỉ gần 0."""
+
+    def test_continues(self):
+        a = Line(text="Hắn mới hiểu những bữa cơm có thịt")
+        self.assertTrue(timing.continues(a, Line(text="và những ngày tháng yên ổn.")))
+        self.assertTrue(timing.continues(Line(text="Nói là ở lại ngủ,"), Line(text="nhưng thật ra")))
+        self.assertFalse(timing.continues(Line(text="Cô đã tắt thở."), Line(text="Tôi hét lên.")))
+        self.assertFalse(timing.continues(Line(text="Anh nói:"), Line(text="x")) and False)
+        self.assertFalse(timing.continues(a, Line(text="Đi!", speaker="thu")))     # khác người nói
+
+    def test_split_points_land_in_silence(self):
+        sr = audio_io.SR
+        tone = lambda s: 0.4 * np.sin(np.linspace(0, 2 * np.pi * 200 * s, int(sr * s)))  # noqa: E731
+        gap = lambda s: np.zeros(int(sr * s))  # noqa: E731
+        x = np.concatenate([tone(1.0), gap(0.12), tone(2.0), gap(0.12), tone(1.0)]).astype(np.float32)
+        cuts = timing.split_points(x, sr, [10, 18, 12])          # ước lượng lệch so với chỗ lặng thật
+        self.assertEqual(len(cuts), 2)
+        for cut, (a, b) in zip(cuts, ((1.0, 1.12), (3.12, 3.24))):
+            self.assertTrue(a * sr <= cut <= b * sr, (cut / sr, a, b))
+
+    def test_fragments_synthesized_once_and_cut(self):
+        sr = audio_io.SR
+        calls = []
+
+        async def fake(text, voice, out_path, **kw):
+            calls.append(text)
+            parts = text.count(" | ") + 1
+            seg = [0.3 * np.sin(np.linspace(0, 2 * np.pi * 180 * 0.8, int(sr * 0.8))), np.zeros(int(sr * 0.1))]
+            audio_io.write_wav(Path(out_path), np.concatenate(seg * 3).astype(np.float32))
+            return 2.7
+
+        lines = [Line(text="Hắn mới hiểu những bữa cơm có thịt"), Line(text="và những ngày tháng yên ổn"),
+                 Line(text="đã được đổi bằng đau đớn."), Line(text="Câu khác hoàn toàn.")]
+        spec = timing.VoiceSpec("v")
+        with tempfile.TemporaryDirectory() as d, patch.object(tts, "synth_line_async", side_effect=fake), \
+                patch.object(audio_io, "to_wav", side_effect=lambda src, dst, **k: (Path(dst).write_bytes(b"x"), dst)[1]):
+            paths = [Path(d) / f"l{i}.wav" for i in range(4)]
+            durs = tts.run_coro(timing._synth_all(list(zip(lines, [spec] * 4, paths)), None, engine=SimpleNamespace(name='fake')))
+            self.assertEqual(len(calls), 2)                       # 3 mảnh -> 1 lần đọc + 1 câu riêng
+            self.assertEqual(calls[0], "Hắn mới hiểu những bữa cơm có thịt và những ngày tháng yên ổn "
+                                       "đã được đổi bằng đau đớn.")
+            self.assertAlmostEqual(sum(durs[:3]), 2.7, delta=0.01)
+            self.assertTrue(all(0.6 < x < 1.2 for x in durs[:3]), durs)
+            # lần 2: dùng lại các mảnh đã cắt, không gọi bộ đọc cho câu ghép
+            calls.clear()
+            tts.run_coro(timing._synth_all(list(zip(lines[:3], [spec] * 3, paths[:3])), None, engine=SimpleNamespace(name='fake')))
+            self.assertEqual(calls, [])
+
+    def test_fragment_pause_is_near_zero(self):
+        sb = Storyboard(title="t", shots=[
+            Shot(id="s001", location="p", min_duration=2.5, lines=[Line(text="Hắn mới hiểu những bữa cơm có thịt", duration=1.5)]),
+            Shot(id="s002", location="p", min_duration=2.5, lines=[Line(text="và những ngày tháng yên ổn.", duration=1.5)])])
+        pauses, _ = timing.story_pauses(sb, "Hắn mới hiểu những bữa cơm có thịt và những ngày tháng yên ổn.")
+        self.assertEqual(pauses[1], timing.PAUSE_CONTINUE)
+        timing.layout_story(sb, pauses)
+        self.assertLessEqual(_gaps(sb)[0], 0.06)
 
 
 class ErrorLogTests(unittest.TestCase):

@@ -26,11 +26,11 @@
   },
   "arm_l": {
    "to": "belly",
-   "dx": -0.3,
-   "dy": -0.1,
-   "bend": "out",
-   "hand_abs": 10,
-   "reach": 0.4,
+   "dx": 0.05,
+   "dy": -0.12,
+   "bend": "down",
+   "hand_abs": 0.0,
+   "reach": 0.3,
    "w": [
     [
      0,

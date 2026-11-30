@@ -1,0 +1,27 @@
+{
+ "id": "phone_calling_wife",
+ "label": "Điện thoại đang gọi vợ",
+ "label_en": "Phone calling wife",
+ "tags": [
+  "phone",
+  "calling",
+  "outgoing call",
+  "wife",
+  "dialing"
+ ],
+ "props": [
+  "phone_calling_wife"
+ ],
+ "style": "cutout",
+ "image": "phone_calling_wife.png",
+ "kind": "phone_calling_wife",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

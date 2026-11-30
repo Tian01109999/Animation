@@ -1,0 +1,77 @@
+{
+ "id": "cua_can_ho_sofa_chan__dark",
+ "name": "Cửa căn hộ bị sofa chặn",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Cửa căn hộ bị sofa chặn / Condo door barricaded with sofa (ban đêm, tắt đèn / night, lights off)",
+  "description": "Cửa căn hộ bị sofa chặn, ban đêm, tắt đèn. Apartment entry: door with chain lock and peephole, key hooks, light switch, shoe cabinet with a potted plant, grey sofa pushed against the door. (night, lights off). cửa căn hộ, chặn cửa, sofa chặn cửa, xích cửa, mắt thần, tủ giày, apartment door, barricade, sofa against door, door chain, peephole, ban đêm, tắt đèn, dark",
+  "kind": "apartment_entry",
+  "tags": [
+   "cửa căn hộ",
+   "chặn cửa",
+   "sofa chặn cửa",
+   "xích cửa",
+   "mắt thần",
+   "tủ giày",
+   "apartment door",
+   "barricade",
+   "sofa against door",
+   "door chain",
+   "peephole",
+   "ban đêm, tắt đèn",
+   "dark"
+  ],
+  "time_variants": [
+   "cua_can_ho_sofa_chan",
+   "cua_can_ho_sofa_chan__dark"
+  ],
+  "catalog_id": "cua_can_ho_sofa_chan",
+  "variant": "dark",
+  "style": "cutout",
+  "layout": "Cửa giữa, tủ giày trái, sofa chắn trước cửa.",
+  "label_en": "Condo door barricaded with sofa (night, lights off)",
+  "description_en": "Apartment entry: door with chain lock and peephole, key hooks, light switch, shoe cabinet with a potted plant, grey sofa pushed against the door.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Condo door barricaded with sofa. Apartment entry: door with chain lock and peephole, key hooks, light switch, shoe cabinet with a potted plant, grey sofa pushed against the door., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "cua_can_ho_sofa_chan"
+ },
+ "floor_y": 1950,
+ "slots": {
+  "left": {
+   "x": 500,
+   "y": 1950,
+   "scale": 1.05
+  },
+  "center": {
+   "x": 1950,
+   "y": 1950,
+   "scale": 1.05
+  },
+  "right": {
+   "x": 3000,
+   "y": 1950,
+   "scale": 1.05
+  },
+  "sofa": {
+   "x": 2000,
+   "y": 1720,
+   "scale": 1.0,
+   "pose": "sit"
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "indoor": "Condo door barricaded with sofa. Apartment entry: door with chain lock and peephole, key hooks, light switch, shoe cabinet with a potted plant, grey sofa pushed against the door., bright cold fluorescent interior light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Condo door barricaded with sofa. Apartment entry: door with chain lock and peephole, key hooks, light switch, shoe cabinet with a potted plant, grey sofa pushed against the door., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

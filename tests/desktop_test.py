@@ -49,7 +49,7 @@ class DesktopBackendTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         page = response.text
         tabs = re.findall(r'role="tab"[^>]*>([^<]+)<', page)
-        self.assertEqual(tabs, ['Tài khoản &amp; Cài đặt', 'Kịch bản', 'Kho assets', 'Xuất phim'])
+        self.assertEqual(tabs, ['Tài khoản &amp; Cài đặt', 'Kịch bản', 'Kho assets', 'Xuất phim', 'Thumbnail'])
         self.assertNotIn('Storyboard', tabs)
         for text in ('Đăng xuất GPT', 'Bộ tạo giọng', 'Ngôn ngữ giọng đọc', 'Nghe thử', 'AI phân tích và gán assets',
                      'project-picker', 'Đổi asset'):

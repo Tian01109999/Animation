@@ -14,7 +14,7 @@ import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..paths import MUSIC, SFX
+from ..paths import LOCAL_SFX, MUSIC, SFX
 
 log = logging.getLogger(__name__)
 _cache: dict[Path, tuple[float, dict]] = {}
@@ -71,7 +71,12 @@ class SoundInfo:
 
 
 def _sounds() -> dict[str, dict]:
-    return _load(SFX / 'catalog.json').get('sounds') or {}
+    """Kho đóng gói (assets/sfx) + kho riêng trên máy (local_assets/sfx). Trùng tên -> kho đóng gói thắng."""
+    out = {k: {**v, '_dir': str(SFX)} for k, v in (_load(SFX / 'catalog.json').get('sounds') or {}).items()}
+    for k, v in (_load(LOCAL_SFX / 'catalog.json').get('sounds') or {}).items():
+        if k not in out and (LOCAL_SFX / v.get('file', f'{k}.ogg')).exists():
+            out[k] = {**v, '_dir': str(LOCAL_SFX)}
+    return out
 
 
 def sfx(name: str) -> SoundInfo | None:
@@ -85,7 +90,7 @@ def sfx(name: str) -> SoundInfo | None:
                 break
     if entry is None:
         return None
-    path = SFX / entry.get('file', f'{key}.ogg')
+    path = Path(entry.get('_dir', str(SFX))) / entry.get('file', f'{key}.ogg')
     if not path.exists():
         return None
     return SoundInfo(key, path, entry.get('kind', 'oneshot'), entry.get('use', ''),

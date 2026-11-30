@@ -1,0 +1,27 @@
+{
+ "id": "scarf_at_door",
+ "label": "Khăn quàng xanh trước cửa",
+ "label_en": "Blue scarf at the door",
+ "tags": [
+  "scarf",
+  "blue scarf",
+  "door",
+  "floor",
+  "left behind"
+ ],
+ "props": [
+  "scarf_at_door"
+ ],
+ "style": "cutout",
+ "image": "scarf_at_door.png",
+ "kind": "scarf_at_door",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

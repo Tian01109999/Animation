@@ -16,6 +16,10 @@ LIE_SPOTS: dict[str, dict[str, float]] = {
     "phong_ngu_tro": {"x": 780, "y": 1376, "length": 1000},            # giường sắt có màn, bên trái
     "nha_phong_khach": {"x": 1860, "y": 1222, "length": 1040},         # sofa gỗ giữa phòng
     "phong_khach_sofa_ke_sach": {"x": 2380, "y": 1745, "length": 1080},  # sofa xanh
+    # lô 9 (chung cư)
+    "phong_ngu_anh_cuoi": {"x": 1990, "y": 1290, "length": 1200},       # giường đôi
+    "can_ho_2307": {"x": 2910, "y": 1400, "length": 820},               # sofa xám
+    "phong_khach_penthouse_dem": {"x": 2000, "y": 1610, "length": 1500},  # sofa kem
 }
 
 BED_WORDS = re.compile(r"giường|nệm|đệm|sofa|so pha|ghế dài|ghế bành|chiếu|võng|\bbed\b|couch|mattress", re.I)

@@ -56,11 +56,26 @@ class OfflineTests(unittest.TestCase):
             CharacterDef(id="b", name="B", gender="male", age="adult"),
             CharacterDef(id="c", name="C", gender="female", age="child"),
         ])
-        vm = timing.build_voice_map(sb, {"narrator_voice": "vi-VN-NamMinhNeural", "rate": "+5%"})
+        vm = timing.build_voice_map(sb, {"narrator_voice": "vi-VN-NamMinhNeural", "rate": "+5%", "auto_vary": True})
         self.assertEqual(vm["c"].voice, "vi-VN-HoaiMyNeural")
         self.assertEqual(vm["c"].rate, "+13%")
         self.assertNotEqual(vm["a"].pitch, vm["b"].pitch)
         self.assertNotEqual(vm["a"].pitch, vm["narrator"].pitch)
+
+    def test_voice_map_exact_settings_when_auto_vary_off(self) -> None:
+        """auto_vary = false: đúng giọng + tốc độ đã cài, không lệch pitch/rate."""
+        sb = Storyboard(title="t", characters=[
+            CharacterDef(id="a", name="A", gender="male", age="old"),
+            CharacterDef(id="t", name="Thu", gender="female", age="young"),
+            CharacterDef(id="b", name="B", gender="female", age="child"),
+        ])
+        cfg = {"engine": "edge", "narrator_voice": "vi-VN-HoaiMyNeural", "default_male": "vi-VN-NamMinhNeural",
+               "default_female": "vi-VN-HoaiMyNeural", "rate": "+20%", "auto_vary": False}
+        vm = timing.build_voice_map(sb, cfg)
+        self.assertEqual(vm["narrator"], timing.VoiceSpec("vi-VN-HoaiMyNeural", "+20%", "+0Hz"))
+        self.assertEqual(vm["t"], vm["narrator"])                # nữ cùng giọng người kể: y hệt, không méo
+        self.assertEqual(vm["b"], vm["narrator"])
+        self.assertEqual(vm["a"], timing.VoiceSpec("vi-VN-NamMinhNeural", "+20%", "+0Hz"))
 
     def test_loop_and_duck(self) -> None:
         x = np.ones((48000, 2), dtype=np.float32)

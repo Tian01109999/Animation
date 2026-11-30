@@ -1,0 +1,26 @@
+{
+ "id": "spare_key_hand",
+ "label": "Tay cầm chìa khoá dự phòng",
+ "label_en": "Hand holding a spare key",
+ "tags": [
+  "key",
+  "spare key",
+  "hand",
+  "room key"
+ ],
+ "props": [
+  "spare_key"
+ ],
+ "style": "cutout",
+ "image": "spare_key_hand.png",
+ "kind": "spare_key_hand",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

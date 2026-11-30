@@ -1,0 +1,28 @@
+{
+ "id": "elevator_shaft_red",
+ "label": "Giếng thang máy nhìn xuống (đỏ)",
+ "label_en": "Elevator shaft looking down, red",
+ "tags": [
+  "elevator shaft",
+  "falling",
+  "floors",
+  "red",
+  "drop",
+  "abyss"
+ ],
+ "props": [
+  "elevator_shaft_red"
+ ],
+ "style": "cutout",
+ "image": "elevator_shaft_red.png",
+ "kind": "elevator_shaft_red",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

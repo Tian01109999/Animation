@@ -1,0 +1,78 @@
+{
+ "id": "phong_tam_gach_trang",
+ "name": "Phòng tắm gạch trắng",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng tắm gạch trắng / White-tiled bathroom (ban đêm / night)",
+  "description": "Phòng tắm gạch trắng, ban đêm. Bathroom: white square tiles with a crack, vent, wall mirror, sink with tap, shelf with bottles, towel, toilet, small amber window. (night). phòng tắm, nhà vệ sinh, gạch men, gương, bồn rửa, bồn cầu, tường nứt, bathroom, toilet, tiles, mirror, sink, cracked wall, ban đêm, night",
+  "kind": "bathroom",
+  "tags": [
+   "phòng tắm",
+   "nhà vệ sinh",
+   "gạch men",
+   "gương",
+   "bồn rửa",
+   "bồn cầu",
+   "tường nứt",
+   "bathroom",
+   "toilet",
+   "tiles",
+   "mirror",
+   "sink",
+   "cracked wall",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "phong_tam_gach_trang",
+   "phong_tam_gach_trang__dark"
+  ],
+  "catalog_id": "phong_tam_gach_trang",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Gương + bồn rửa giữa, bồn cầu phải.",
+  "label_en": "White-tiled bathroom (night)",
+  "description_en": "Bathroom: white square tiles with a crack, vent, wall mirror, sink with tap, shelf with bottles, towel, toilet, small amber window.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "White-tiled bathroom. Bathroom: white square tiles with a crack, vent, wall mirror, sink with tap, shelf with bottles, towel, toilet, small amber window., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_tam_gach_trang"
+ },
+ "floor_y": 2080,
+ "slots": {
+  "left": {
+   "x": 800,
+   "y": 2080,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1950,
+   "y": 2080,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2800,
+   "y": 2080,
+   "scale": 1.0
+  },
+  "floor_sink": {
+   "x": 1600,
+   "y": 2080,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "night": "White-tiled bathroom. Bathroom: white square tiles with a crack, vent, wall mirror, sink with tap, shelf with bottles, towel, toilet, small amber window., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "White-tiled bathroom. Bathroom: white square tiles with a crack, vent, wall mirror, sink with tap, shelf with bottles, towel, toilet, small amber window., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

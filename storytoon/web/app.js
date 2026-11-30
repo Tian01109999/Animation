@@ -7,6 +7,7 @@
 
   const S = { project: null, projects: [], steps: [], setupOk: true, tab: null, epoch: 0, scriptSaved: null,
               jobs: {}, target: null, picked: null, pickerToken: 0 };
+  const T = { loaded: false };          // tab Thumbnail (mã ở cuối tệp)
 
   // ------------------------------------------------------------------ tiện ích
   function esc(s) {
@@ -97,6 +98,7 @@
     $$('[role=tab]').forEach(t => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
     $$('[role=tabpanel]').forEach(p => { p.hidden = p.dataset.panel !== name; });
     if (name === 'assets' && S.project && !S.assetsLoaded) loadAssetsSafe();
+    if (name === 'thumb' && S.project && !T.loaded && window.storytoonThumb) window.storytoonThumb();
   }
   function loadAssetsSafe(fresh = false) { return loadAssets(fresh).catch(e => toast(e.message, true)); }
   $$('[role=tab]').forEach(t => t.addEventListener('click', () => { S.userTab = true; showTab(t.dataset.tab); }));
@@ -176,6 +178,8 @@
     loadScript();
     loadFinal();
     if (S.tab === 'assets') loadAssetsSafe();
+    T.loaded = false;
+    if (S.tab === 'thumb' && window.storytoonThumb) window.storytoonThumb();
   }
 
   // ------------------------------------------------------------------ Kịch bản
@@ -485,6 +489,463 @@
   $('#settings-save').addEventListener('click', e => busy(e.currentTarget, async () => {
     const r = await api('POST', '/api/settings', voiceBody());
     $('#settings-msg').textContent = r.message;
+    toast(r.message);
+  }));
+
+  // ------------------------------------------------------------------ Thumbnail YouTube
+  // Lớp: nền (bg) + các nhân vật (ảnh PNG nền trong suốt do backend vẽ). Toạ độ trên khung 1280×720:
+  // x, y = tâm ảnh; s = px khung / px ảnh. Ảnh lưu = đúng những gì thấy trên canvas (trừ đường gợi ý).
+  const TW = 1280, TH = 720;
+  const ROLE_LABEL = { main: 'nhân vật chính', support: 'phụ', victim: 'nạn nhân' };
+  const cv = $('#thumb-canvas'), ctx = cv.getContext('2d');
+  Object.assign(T, { token: 0, sug: null, choices: null, bg: null, layers: [], sel: null, layout: 'hero',
+                     ref: 1200, outlineCache: new Map(), alpha: new Map(), drag: null });
+
+  function thumbOpts() {
+    return { dark: +$('#thumb-dark').value, blur: +$('#thumb-blur').value, sat: +$('#thumb-sat').value,
+             vig: $('#thumb-vig').checked, stroke: $('#thumb-stroke').value, strokeW: +$('#thumb-stroke-w').value,
+             glow: $('#thumb-glow').checked };
+  }
+  function setThumbOpts(o) {
+    if (!o) return;
+    if (o.dark !== undefined) $('#thumb-dark').value = o.dark;
+    if (o.blur !== undefined) $('#thumb-blur').value = o.blur;
+    if (o.sat !== undefined) $('#thumb-sat').value = o.sat;
+    if (o.vig !== undefined) $('#thumb-vig').checked = !!o.vig;
+    if (o.stroke !== undefined) $('#thumb-stroke').value = o.stroke;
+    if (o.strokeW !== undefined) $('#thumb-stroke-w').value = o.strokeW;
+    if (o.glow !== undefined) $('#thumb-glow').checked = !!o.glow;
+  }
+  function setLayoutBtn(name) {
+    T.layout = name;
+    $$('#thumb-layout button').forEach(b => b.classList.toggle('on', b.dataset.v === name));
+  }
+  function loadImg(url) {
+    return new Promise((ok, bad) => {
+      const im = new Image();
+      im.onload = () => ok(im);
+      im.onerror = () => bad(new Error('Không tải được ảnh lớp thumbnail.'));
+      im.src = url;
+    });
+  }
+
+  // ---- danh sách nhân vật
+  function renderThumbChars(chars) {
+    const acts = T.choices.actions, exps = T.choices.expressions;
+    const opt = (list, v) => list.map(o => `<option value="${esc(o.value)}" ${o.value === v ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
+    $('#thumb-chars').innerHTML = chars.map(c => `<div class="thumb-char ${c.on ? 'on' : ''}" data-id="${esc(c.id)}">
+      <label class="who"><input type="checkbox" ${c.on ? 'checked' : ''}> ${esc(c.name)}
+        <span class="role">${esc(ROLE_LABEL[c.role] || '')} · ${c.shots} shot</span></label>
+      <div class="opts"><select data-k="action" title="Động tác">${opt(acts, c.action)}</select>
+        <select data-k="expression" title="Biểu cảm">${opt(exps, c.expression)}</select></div></div>`).join('')
+      || '<div class="muted">Chưa có nhân vật nào đã gán asset.</div>';
+  }
+  function thumbSelection() {
+    return $$('#thumb-chars .thumb-char').map(el => ({
+      id: el.dataset.id, on: $('input', el).checked,
+      action: $('select[data-k=action]', el).value, expression: $('select[data-k=expression]', el).value }));
+  }
+  let rebuildTimer = null;
+  $('#thumb-chars').addEventListener('change', e => {
+    const row = e.target.closest('.thumb-char');
+    if (row && e.target.type === 'checkbox') row.classList.toggle('on', e.target.checked);
+    clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(() => buildThumb({ keep: true }).catch(err => toast(err.message, true)), 250);
+  });
+  $('#thumb-loc').addEventListener('change', () => buildThumb({ keep: true }).catch(err => toast(err.message, true)));
+  $('#thumb-build').addEventListener('click', e => busy(e.currentTarget, () => buildThumb({ keep: false })));
+
+  // ---- tải tab
+  async function loadThumb() {
+    if (!S.project) return;
+    const token = ++T.token, epoch = S.epoch;
+    T.loaded = true;
+    $('#thumb-saved').textContent = '';
+    let r;
+    try { r = await api('GET', P() + '/thumbnail'); }
+    catch (e) { T.loaded = false; toast(e.message, true); return; }
+    if (token !== T.token || epoch !== S.epoch) return;
+    $('#thumb-msg').textContent = r.ok ? '' : '⚠️ ' + r.message;
+    T.layers = []; T.bg = null; T.sel = null;
+    if (!r.ok) { $('#thumb-chars').innerHTML = ''; $('#thumb-loc').innerHTML = ''; drawThumb(); return; }
+    T.sug = r.suggest; T.choices = r.choices;
+    const st = r.state && r.state.version === 1 ? r.state : null;
+    let chars = r.suggest.characters;
+    if (st && Array.isArray(st.characters)) {     // khôi phục lựa chọn đã lưu (nhân vật còn trong truyện)
+      const saved = new Map(st.characters.map(c => [c.id, c]));
+      chars = chars.map(c => saved.has(c.id) ? { ...c, ...saved.get(c.id) } : { ...c, on: false });
+    }
+    fillSelect($('#thumb-loc'), r.suggest.locations.map((l, i) => ({ value: l.id, label: (i === 0 ? '⭐ ' : '') + l.name })),
+               st && r.suggest.locations.some(l => l.id === st.location) ? st.location : r.suggest.location);
+    renderThumbChars(chars);
+    setThumbOpts(st ? st.opts : { dark: r.suggest.layout === 'mystery' ? 45 : 35 });
+    setLayoutBtn(st ? st.layout || r.suggest.layout : r.suggest.layout);
+    if (r.saved) $('#thumb-saved').textContent = 'Thumbnail đã lưu: ' + r.saved_path;
+    await buildThumb({ restore: st }).catch(e => toast(e.message, true));
+  }
+  window.storytoonThumb = () => { loadThumb(); };
+
+  async function buildThumb({ keep = false, restore = null } = {}) {
+    if (!S.project || !T.sug) return;
+    const token = ++T.token, epoch = S.epoch;
+    const sel = thumbSelection().filter(c => c.on);
+    $('#thumb-sel').textContent = 'Đang vẽ các lớp…';
+    $('#thumb-build').disabled = true;
+    let r;
+    try { r = await api('POST', P() + '/thumbnail/layers', { location: $('#thumb-loc').value, characters: sel }); }
+    finally { $('#thumb-build').disabled = false; }
+    const [bgImg, ...charImgs] = await Promise.all([r.background.url, ...r.characters.map(c => c.url)].map(loadImg));
+    if (token !== T.token || epoch !== S.epoch) return;
+    T.ref = r.ref_height || 1200;
+    const old = new Map(T.layers.map(l => [l.id, l]));
+    const roles = new Map(T.sug.characters.map(c => [c.id, c.role]));
+    const prevBg = T.bg;
+    T.bg = { img: bgImg, w: bgImg.naturalWidth, h: bgImg.naturalHeight, x: TW / 2, y: TH / 2, s: 1 };
+    T.layers = r.characters.map((c, i) => ({ id: c.id, name: c.name, img: charImgs[i], w: charImgs[i].naturalWidth,
+      h: charImgs[i].naturalHeight, lying: c.lying, role: roles.get(c.id) || 'support', x: TW / 2, y: TH / 2, s: 1,
+      flip: false, sil: false }));
+    T.outlineCache.clear();
+    if (restore && Array.isArray(restore.layers)) {
+      const pos = new Map(restore.layers.map((l, i) => [l.id, { ...l, z: i }]));
+      T.layers.forEach(l => { if (pos.has(l.id)) Object.assign(l, pick(pos.get(l.id))); });
+      T.layers.sort((a, b) => (pos.get(a.id)?.z ?? 99) - (pos.get(b.id)?.z ?? 99));
+      if (restore.bg) Object.assign(T.bg, pick(restore.bg));
+      const fresh = T.layers.filter(l => !pos.has(l.id));
+      if (fresh.length) applyLayout(T.layout, fresh);
+    } else if (keep && old.size) {
+      if (prevBg && prevBg.img.src === bgImg.src) Object.assign(T.bg, pick(prevBg));
+      const fresh = [];
+      T.layers.forEach(l => {
+        const o = old.get(l.id);
+        // giữ chỗ cũ; đổi động tác (đứng <-> nằm) thì kích thước ảnh khác -> giữ tỉ lệ so với chiều cao tham chiếu
+        if (o && o.lying === l.lying) Object.assign(l, { x: o.x, y: o.y + (o.h - l.h) * o.s / 2, s: o.s, flip: o.flip, sil: o.sil });
+        else if (o) Object.assign(l, { x: o.x, y: o.y, s: o.s, flip: o.flip, sil: o.sil });
+        else fresh.push(l);
+      });
+      const order = [...old.keys()];
+      T.layers.sort((a, b) => (order.indexOf(a.id) + 1 || 99) - (order.indexOf(b.id) + 1 || 99));
+      if (fresh.length) applyLayout(T.layout, fresh);
+    } else {
+      applyLayout(T.layout);
+    }
+    clampBg();
+    T.sel = T.layers.find(l => l.id === (T.sel && T.sel.id)) || null;
+    updateSelUi();
+    drawThumb();
+    cv.dataset.built = String(token);
+  }
+  function pick(o) {
+    const out = {};
+    ['x', 'y', 's', 'flip', 'sil'].forEach(k => { if (o[k] !== undefined) out[k] = o[k]; });
+    return out;
+  }
+
+  // ---- bố cục mẫu
+  function coverBg() {
+    if (!T.bg) return;
+    T.bg.s = Math.max(TW / T.bg.w, TH / T.bg.h);
+    T.bg.x = TW / 2; T.bg.y = TH / 2;
+  }
+  function clampBg() {
+    const b = T.bg;
+    if (!b) return;
+    b.s = Math.max(b.s, TW / b.w, TH / b.h);
+    const hw = b.w * b.s / 2, hh = b.h * b.s / 2;
+    b.x = Math.min(hw, Math.max(TW - hw, b.x));
+    b.y = Math.min(hh, Math.max(TH - hh, b.y));
+  }
+  /** Xếp các lớp theo bố cục mẫu. `only`: chỉ xếp những lớp này (nhân vật mới thêm). */
+  function applyLayout(name, only = null) {
+    const U = TH / T.ref;                     // tỉ lệ để người lớn cao đúng 1 khung
+    const all = T.layers;
+    const standing = all.filter(l => !l.lying), lying = all.filter(l => l.lying);
+    standing.sort((a, b) => (a.role === 'main' ? -1 : 0) - (b.role === 'main' ? -1 : 0));
+    const plan = new Map();                   // lớp -> {cx (phần khung), top hoặc bottom, hệ số f, tuỳ chọn}
+    // P: người đứng, đặt theo đỉnh đầu; L: người nằm, đặt theo mép dưới
+    const P = (l, cx, top, f, extra = {}) => plan.set(l, { cx, top, f, ...extra });   // eslint-disable-line no-shadow
+    const L = (l, cx, bottom, f, extra = {}) => plan.set(l, { cx, bottom, f, ...extra });
+    const z = [];                             // thứ tự vẽ: đầu = sau cùng
+    if (name === 'duel') {
+      if (standing[0]) P(standing[0], 0.24, 0.04, 1.4, { flip: false });
+      if (standing[1]) P(standing[1], 0.76, 0.04, 1.4, { flip: true });
+      standing.slice(2).forEach((l, i) => P(l, [0.5, 0.38, 0.62][i % 3], 0.2 + 0.03 * i, 0.88));
+      lying.forEach((l, i) => L(l, 0.5 + 0.1 * i, 1.04, 1.0));
+      z.push(...standing.slice(2), ...standing.slice(0, 2), ...lying);
+    } else if (name === 'group') {
+      const slots = [[0.5, 0.04, 1.25], [0.29, 0.12, 1.08], [0.71, 0.12, 1.08], [0.12, 0.2, 0.95], [0.88, 0.2, 0.95]];
+      standing.forEach((l, i) => { const s = slots[i] || [0.5, 0.25, 0.8]; P(l, s[0], s[1], s[2]); });
+      lying.forEach((l, i) => L(l, 0.5 + 0.12 * i, 1.05, 0.9));
+      z.push(...standing.slice().reverse(), ...lying);
+    } else if (name === 'mystery') {
+      if (lying.length) {
+        lying.forEach((l, i) => L(l, 0.55 - 0.08 * i, 1.03 + 0.04 * i, 1.15));
+        if (standing[0]) P(standing[0], 0.2, 0.05, 1.3);
+        if (standing[1]) P(standing[1], 0.82, 0.0, 1.5, { sil: true });
+        standing.slice(2).forEach((l, i) => P(l, [0.62, 0.42][i % 2], 0.14, 0.95, { sil: true }));
+        z.push(...standing.slice(2), standing[1], standing[0], ...lying.slice().reverse());
+      } else {
+        if (standing[0]) P(standing[0], 0.28, 0.04, 1.4);
+        if (standing[1]) P(standing[1], 0.74, 0.0, 1.6, { sil: true });
+        standing.slice(2).forEach((l, i) => P(l, [0.52, 0.9][i % 2], 0.16, 0.95, { sil: true }));
+        z.push(...standing.slice(1), standing[0]);
+      }
+    } else {                                   // hero: nhân vật chính to bên trái, người khác lùi sau bên phải
+      if (standing[0]) P(standing[0], 0.3, 0.03, 1.55);
+      standing.slice(1).forEach((l, i) => P(l, [0.66, 0.84, 0.5][i % 3], [0.16, 0.2, 0.24][i % 3], [1.05, 0.95, 0.9][i % 3]));
+      lying.forEach((l, i) => L(l, 0.64 - 0.1 * i, 1.03, 1.0));
+      z.push(...standing.slice(1).reverse(), ...lying, standing[0]);
+    }
+    for (const [l, p] of plan) {
+      if (only && !only.includes(l)) continue;
+      l.s = p.f * U;
+      l.x = p.cx * TW;
+      l.y = p.bottom !== undefined ? p.bottom * TH - l.h * l.s / 2 : p.top * TH + l.h * l.s / 2;
+      l.flip = p.flip !== undefined ? p.flip : (p.cx > 0.5);    // quay mặt vào giữa khung
+      l.sil = !!p.sil;
+    }
+    if (!only) {
+      const order = z.filter(Boolean);
+      T.layers.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+      coverBg();
+    }
+  }
+  $('#thumb-layout').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || !T.layers) return;
+    setLayoutBtn(b.dataset.v);
+    applyLayout(b.dataset.v);
+    T.outlineCache.clear();
+    drawThumb();
+  });
+  ['#thumb-dark', '#thumb-blur', '#thumb-sat', '#thumb-vig', '#thumb-stroke', '#thumb-stroke-w', '#thumb-glow']
+    .forEach(id => $(id).addEventListener('input', () => drawThumb()));
+
+  // ---- vẽ
+  /** Ảnh nhân vật đã có viền màu (và tô đen nếu là bóng đen); viền tính theo px khung nên phụ thuộc tỉ lệ. */
+  function outlined(l, o) {
+    const pad = o.stroke ? Math.max(1, Math.round(o.strokeW / l.s * 2) / 2) : 0;
+    const key = `${l.id}|${l.img.src}|${o.stroke}|${pad}|${l.sil}`;
+    let c = T.outlineCache.get(key);
+    if (c) return c;
+    c = document.createElement('canvas');
+    c.width = l.w + 2 * pad; c.height = l.h + 2 * pad;
+    const g = c.getContext('2d');
+    if (pad) {
+      const n = 24;
+      for (let i = 0; i < n; i++) {
+        const a = i / n * Math.PI * 2;
+        g.drawImage(l.img, pad + Math.cos(a) * pad, pad + Math.sin(a) * pad);
+      }
+      g.globalCompositeOperation = 'source-in';
+      g.fillStyle = o.stroke;
+      g.fillRect(0, 0, c.width, c.height);
+      g.globalCompositeOperation = 'source-over';
+    }
+    if (l.sil) {
+      const t = document.createElement('canvas');
+      t.width = l.w; t.height = l.h;
+      const tg = t.getContext('2d');
+      tg.drawImage(l.img, 0, 0);
+      tg.globalCompositeOperation = 'source-in';
+      tg.fillStyle = '#0a0c11';
+      tg.fillRect(0, 0, l.w, l.h);
+      g.drawImage(t, pad, pad);
+    } else {
+      g.drawImage(l.img, pad, pad);
+    }
+    c.pad = pad;
+    for (const k of T.outlineCache.keys()) if (k.startsWith(l.id + '|')) T.outlineCache.delete(k);
+    T.outlineCache.set(key, c);
+    return c;
+  }
+  /** Nền đã chỉnh (tối / mờ / màu / viền tối), nhớ lại tới khi nền hoặc tuỳ chọn nền đổi. */
+  function bgPlate(o) {
+    const b = T.bg;
+    const key = b ? `${b.img.src}|${b.x}|${b.y}|${b.s}|${o.dark}|${o.blur}|${o.sat}|${o.vig}` : 'none';
+    if (T.plate && T.plate.key === key) return T.plate;
+    const c = T.plate && T.plate.width === TW ? T.plate : document.createElement('canvas');
+    c.width = TW; c.height = TH;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, TW, TH);
+    if (b) {
+      g.filter = `blur(${o.blur}px) brightness(${(100 - o.dark) / 100}) saturate(${o.sat / 100})`;
+      g.drawImage(b.img, b.x - b.w * b.s / 2, b.y - b.h * b.s / 2, b.w * b.s, b.h * b.s);
+      g.filter = 'none';
+    }
+    if (o.vig) {
+      const r = g.createRadialGradient(TW / 2, TH / 2, TH * 0.35, TW / 2, TH / 2, TW * 0.62);
+      r.addColorStop(0, 'rgba(0,0,0,0)');
+      r.addColorStop(1, 'rgba(0,0,0,0.72)');
+      g.fillStyle = r;
+      g.fillRect(0, 0, TW, TH);
+    }
+    c.key = key;
+    T.plate = c;
+    return c;
+  }
+  function composeThumb(g) {
+    const o = thumbOpts();
+    g.save();
+    g.drawImage(bgPlate(o), 0, 0);
+    for (const l of T.layers) {
+      const im = outlined(l, o);
+      g.save();
+      g.translate(l.x, l.y);
+      g.scale(l.flip ? -l.s : l.s, l.s);
+      if (o.glow) {
+        g.shadowColor = l.sil ? 'rgba(0,0,0,0.5)' : 'rgba(0,0,0,0.65)';
+        g.shadowBlur = 28;
+        g.shadowOffsetY = 10;
+      }
+      g.drawImage(im, -l.w / 2 - im.pad, -l.h / 2 - im.pad);
+      g.restore();
+    }
+    g.restore();
+  }
+  /** Chỉ trên màn hình chỉnh sửa, không có trong ảnh lưu. */
+  function drawGuides(g) {
+    // vùng YouTube đè thời lượng video (góc dưới phải)
+    g.save();
+    g.strokeStyle = 'rgba(255,255,255,0.55)';
+    g.setLineDash([6, 5]);
+    g.lineWidth = 2;
+    const zx = TW - 150, zy = TH - 62, zw = 140, zh = 52;
+    g.strokeRect(zx, zy, zw, zh);
+    g.beginPath();
+    g.rect(zx, zy, zw, zh);
+    g.clip();
+    g.setLineDash([]);
+    g.strokeStyle = 'rgba(255,255,255,0.22)';
+    for (let x = zx - zh; x < zx + zw; x += 12) { g.moveTo(x, zy + zh); g.lineTo(x + zh, zy); }
+    g.stroke();
+    g.restore();
+    if (T.sel) {
+      const l = T.sel;
+      g.save();
+      g.strokeStyle = '#bbee8d';
+      g.lineWidth = 2;
+      g.setLineDash([8, 6]);
+      g.strokeRect(l.x - l.w * l.s / 2, l.y - l.h * l.s / 2, l.w * l.s, l.h * l.s);
+      g.restore();
+    }
+  }
+  let drawQueued = false;
+  function drawThumb() {
+    if (drawQueued) return;
+    drawQueued = true;
+    requestAnimationFrame(() => {
+      drawQueued = false;
+      composeThumb(ctx);
+      const m = $('#thumb-mini').getContext('2d');
+      m.imageSmoothingQuality = 'high';
+      m.drawImage(cv, 0, 0, 168, 94);        // bản nhỏ: trước khi vẽ đường gợi ý
+      drawGuides(ctx);
+    });
+  }
+
+  // ---- chọn, kéo thả, phóng to
+  function toCanvas(e) {
+    const r = cv.getBoundingClientRect();
+    return [(e.clientX - r.left) * TW / r.width, (e.clientY - r.top) * TH / r.height];
+  }
+  function alphaAt(l, lx, ly) {
+    let a = T.alpha.get(l.img.src);
+    if (!a) {
+      const c = document.createElement('canvas');
+      c.width = l.w; c.height = l.h;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(l.img, 0, 0);
+      a = g.getImageData(0, 0, l.w, l.h).data;
+      T.alpha.set(l.img.src, a);
+    }
+    return a[(Math.floor(ly) * l.w + Math.floor(lx)) * 4 + 3];
+  }
+  function hit(px, py) {
+    for (let i = T.layers.length - 1; i >= 0; i--) {
+      const l = T.layers[i];
+      let lx = (px - l.x) / l.s, ly = (py - l.y) / l.s;
+      if (l.flip) lx = -lx;
+      lx += l.w / 2; ly += l.h / 2;
+      if (lx >= 0 && ly >= 0 && lx < l.w && ly < l.h && alphaAt(l, lx, ly) > 24) return l;
+    }
+    return null;
+  }
+  function updateSelUi() {
+    const l = T.sel;
+    $('#thumb-sel').textContent = l ? 'Đang chọn: ' + l.name : 'Bấm vào một nhân vật để chọn.';
+    $$('.thumb-tools button').forEach(b => { b.disabled = !l; });
+    $('.thumb-tools [data-act=flip]').classList.toggle('on', !!(l && l.flip));
+    $('.thumb-tools [data-act=sil]').classList.toggle('on', !!(l && l.sil));
+  }
+  cv.addEventListener('pointerdown', e => {
+    if (!T.bg) return;
+    const [px, py] = toCanvas(e);
+    const l = hit(px, py);
+    T.sel = l;
+    updateSelUi();
+    const obj = l || T.bg;
+    T.drag = { obj, dx: px - obj.x, dy: py - obj.y };
+    cv.setPointerCapture(e.pointerId);
+    cv.classList.add('dragging');
+    drawThumb();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (!T.drag) return;
+    const [px, py] = toCanvas(e);
+    T.drag.obj.x = px - T.drag.dx;
+    T.drag.obj.y = py - T.drag.dy;
+    if (T.drag.obj === T.bg) clampBg();
+    drawThumb();
+  });
+  const endDrag = () => { T.drag = null; cv.classList.remove('dragging'); };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('wheel', e => {
+    if (!T.bg) return;
+    e.preventDefault();
+    const [px, py] = toCanvas(e);
+    const obj = hit(px, py) || T.bg;
+    const f = Math.exp(-e.deltaY * 0.0015);
+    const ns = Math.min(Math.max(obj.s * f, obj === T.bg ? 0 : 0.05), 6);
+    const k = ns / obj.s;
+    obj.x = px + (obj.x - px) * k;
+    obj.y = py + (obj.y - py) * k;
+    obj.s = ns;
+    if (obj === T.bg) clampBg();
+    drawThumb();
+  }, { passive: false });
+  $('.thumb-tools').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    const l = T.sel;
+    if (!b || !l) return;
+    const i = T.layers.indexOf(l);
+    if (b.dataset.act === 'flip') l.flip = !l.flip;
+    else if (b.dataset.act === 'sil') l.sil = !l.sil;
+    else if (b.dataset.act === 'up' && i < T.layers.length - 1) T.layers.splice(i + 1, 0, ...T.layers.splice(i, 1));
+    else if (b.dataset.act === 'down' && i > 0) T.layers.splice(i - 1, 0, ...T.layers.splice(i, 1));
+    else if (b.dataset.act === 'remove') {
+      T.layers.splice(i, 1);
+      const row = $(`#thumb-chars .thumb-char[data-id="${CSS.escape(l.id)}"]`);
+      if (row) { $('input', row).checked = false; row.classList.remove('on'); }
+      T.sel = null;
+    }
+    updateSelUi();
+    drawThumb();
+  });
+  updateSelUi();
+
+  // ---- lưu
+  $('#thumb-save').addEventListener('click', e => busy(e.currentTarget, async () => {
+    if (!S.project || !T.bg) throw new Error('Chưa có ảnh thumbnail để lưu.');
+    const out = document.createElement('canvas');
+    out.width = TW; out.height = TH;
+    composeThumb(out.getContext('2d'));
+    const state = { version: 1, location: $('#thumb-loc').value, layout: T.layout, opts: thumbOpts(),
+                    characters: thumbSelection(), bg: pick(T.bg),
+                    layers: T.layers.map(l => ({ id: l.id, ...pick(l) })) };
+    const r = await api('POST', P() + '/thumbnail/save', { image: out.toDataURL('image/jpeg', 0.92), state });
+    $('#thumb-saved').textContent = r.message;
     toast(r.message);
   }));
 

@@ -1,0 +1,28 @@
+{
+ "id": "scarf_on_bed",
+ "label": "Khăn quàng xanh trên giường",
+ "label_en": "Blue scarf on the bed",
+ "tags": [
+  "scarf",
+  "blue scarf",
+  "bed",
+  "evidence",
+  "affair"
+ ],
+ "props": [
+  "blue_scarf",
+  "scarf"
+ ],
+ "style": "cutout",
+ "image": "scarf_on_bed.png",
+ "kind": "scarf_on_bed",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

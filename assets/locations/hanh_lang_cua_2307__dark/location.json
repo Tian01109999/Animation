@@ -1,0 +1,108 @@
+{
+ "id": "hanh_lang_cua_2307__dark",
+ "name": "Hành lang trước cửa 2307",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Hành lang trước cửa 2307 / Corridor outside room 2307 (ban đêm, tắt đèn / night, lights off)",
+  "description": "Hành lang trước cửa 2307, ban đêm, tắt đèn. Corridor side view: doors 2305, 2307 and 2309 with number plates, wall sconces between them, dark red carpet. (night, lights off). hành lang, cửa phòng 2307, 2305, 2309, đèn tường, corridor, room 2307, apartment doors, hallway side view, ban đêm, tắt đèn, dark",
+  "kind": "corridor",
+  "tags": [
+   "hành lang",
+   "cửa phòng 2307",
+   "2305",
+   "2309",
+   "đèn tường",
+   "corridor",
+   "room 2307",
+   "apartment doors",
+   "hallway side view",
+   "ban đêm, tắt đèn",
+   "dark"
+  ],
+  "time_variants": [
+   "hanh_lang_cua_2307",
+   "hanh_lang_cua_2307__dark"
+  ],
+  "catalog_id": "hanh_lang_cua_2307",
+  "variant": "dark",
+  "style": "cutout",
+  "layout": "Cửa 2307 giữa, hai cửa hai bên.",
+  "label_en": "Corridor outside room 2307 (night, lights off)",
+  "description_en": "Corridor side view: doors 2305, 2307 and 2309 with number plates, wall sconces between them, dark red carpet.",
+  "baked_text": [
+   "2305",
+   "2307",
+   "2309"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Corridor outside room 2307. Corridor side view: doors 2305, 2307 and 2309 with number plates, wall sconces between them, dark red carpet., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "hanh_lang_cua_2307"
+ },
+ "floor_y": 1990,
+ "slots": {
+  "door": {
+   "x": 1920,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 800,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1920,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 3000,
+   "y": 1990,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "2305",
+   "box": [
+    81,
+    768,
+    219,
+    832
+   ]
+  },
+  {
+   "text": "2307",
+   "box": [
+    1851,
+    768,
+    1989,
+    832
+   ]
+  },
+  {
+   "text": "2309",
+   "box": [
+    3621,
+    768,
+    3759,
+    832
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "indoor": "Corridor outside room 2307. Corridor side view: doors 2305, 2307 and 2309 with number plates, wall sconces between them, dark red carpet., bright cold fluorescent interior light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Corridor outside room 2307. Corridor side view: doors 2305, 2307 and 2309 with number plates, wall sconces between them, dark red carpet., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

@@ -1,0 +1,171 @@
+{
+ "id": "hanh_lang_tang_23__red",
+ "name": "Hành lang tầng 23 (phối cảnh)",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Hành lang tầng 23 (phối cảnh) / 23rd-floor corridor in perspective (đèn báo động đỏ / red emergency light)",
+  "description": "Hành lang tầng 23 (phối cảnh), đèn báo động đỏ. Long condo corridor in one-point perspective: brown doors 2301-2308 on both sides, wall sconces, ceiling lights, dark red carpet, EXIT sign at the end; normal or red emergency light. (red emergency light). hành lang, chung cư, tầng 23, lối thoát hiểm, cửa phòng, phối cảnh, corridor, condo hallway, 23rd floor, exit sign, room doors, red alarm, đèn báo động đỏ, red",
+  "kind": "corridor",
+  "tags": [
+   "hành lang",
+   "chung cư",
+   "tầng 23",
+   "lối thoát hiểm",
+   "cửa phòng",
+   "phối cảnh",
+   "corridor",
+   "condo hallway",
+   "23rd floor",
+   "exit sign",
+   "room doors",
+   "red alarm",
+   "đèn báo động đỏ",
+   "red"
+  ],
+  "time_variants": [
+   "hanh_lang_tang_23",
+   "hanh_lang_tang_23__red"
+  ],
+  "catalog_id": "hanh_lang_tang_23",
+  "variant": "red",
+  "style": "cutout",
+  "layout": "Phối cảnh một điểm, nhân vật giữa hành lang.",
+  "label_en": "23rd-floor corridor in perspective (red emergency light)",
+  "description_en": "Long condo corridor in one-point perspective: brown doors 2301-2308 on both sides, wall sconces, ceiling lights, dark red carpet, EXIT sign at the end; normal or red emergency light.",
+  "baked_text": [
+   "2301",
+   "2302",
+   "2303",
+   "2304",
+   "2305",
+   "2306",
+   "2307",
+   "2308",
+   "EXIT"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "23rd-floor corridor in perspective. Long condo corridor in one-point perspective: brown doors 2301-2308 on both sides, wall sconces, ceiling lights, dark red carpet, EXIT sign at the end; normal or red emergency light., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "hanh_lang_tang_23"
+ },
+ "floor_y": 1950,
+ "slots": {
+  "center": {
+   "x": 1920,
+   "y": 1950,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 1420,
+   "y": 2080,
+   "scale": 1.1
+  },
+  "right": {
+   "x": 2420,
+   "y": 2080,
+   "scale": 1.1
+  },
+  "far": {
+   "x": 1920,
+   "y": 1300,
+   "scale": 0.45
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "2301",
+   "box": [
+    131,
+    727,
+    293,
+    803
+   ]
+  },
+  {
+   "text": "2302",
+   "box": [
+    3547,
+    727,
+    3709,
+    803
+   ]
+  },
+  {
+   "text": "2303",
+   "box": [
+    576,
+    728,
+    698,
+    785
+   ]
+  },
+  {
+   "text": "2304",
+   "box": [
+    3142,
+    728,
+    3264,
+    785
+   ]
+  },
+  {
+   "text": "2305",
+   "box": [
+    969,
+    729,
+    1055,
+    769
+   ]
+  },
+  {
+   "text": "2306",
+   "box": [
+    2785,
+    729,
+    2871,
+    769
+   ]
+  },
+  {
+   "text": "2307",
+   "box": [
+    1305,
+    730,
+    1359,
+    755
+   ]
+  },
+  {
+   "text": "2308",
+   "box": [
+    2481,
+    730,
+    2535,
+    755
+   ]
+  },
+  {
+   "text": "EXIT",
+   "box": [
+    1884,
+    585,
+    1956,
+    619
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "indoor": "23rd-floor corridor in perspective. Long condo corridor in one-point perspective: brown doors 2301-2308 on both sides, wall sconces, ceiling lights, dark red carpet, EXIT sign at the end; normal or red emergency light., bright cold fluorescent interior light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "red": "23rd-floor corridor in perspective. Long condo corridor in one-point perspective: brown doors 2301-2308 on both sides, wall sconces, ceiling lights, dark red carpet, EXIT sign at the end; normal or red emergency light., dark, red emergency lighting, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

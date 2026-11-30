@@ -1,0 +1,130 @@
+{
+ "id": "cau_thang_thoat_hiem_10__dark",
+ "name": "Cầu thang thoát hiểm tầng 10",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Cầu thang thoát hiểm tầng 10 / Fire stairwell floor 10 (ban đêm, tắt đèn / night, lights off)",
+  "description": "Cầu thang thoát hiểm tầng 10, ban đêm, tắt đèn. Concrete fire stairwell: grey ELECTRICAL ROOM door under a green EXIT sign, fire hose cabinet, red extinguisher, alarm bell, big painted 10 / FL. 10, staircase with railing; red emergency light or dark. (night, lights off). cầu thang thoát hiểm, tầng 10, phòng điện, vòi chữa cháy, bình cứu hoả, fire stairwell, floor 10, electrical room, fire hose, extinguisher, emergency, ban đêm, tắt đèn, dark",
+  "kind": "stairwell",
+  "tags": [
+   "cầu thang thoát hiểm",
+   "tầng 10",
+   "phòng điện",
+   "vòi chữa cháy",
+   "bình cứu hoả",
+   "fire stairwell",
+   "floor 10",
+   "electrical room",
+   "fire hose",
+   "extinguisher",
+   "emergency",
+   "ban đêm, tắt đèn",
+   "dark"
+  ],
+  "time_variants": [
+   "cau_thang_thoat_hiem_10",
+   "cau_thang_thoat_hiem_10__dark"
+  ],
+  "catalog_id": "cau_thang_thoat_hiem_10",
+  "variant": "dark",
+  "style": "cutout",
+  "layout": "Cửa phòng điện trái, số 10 giữa, cầu thang phải.",
+  "label_en": "Fire stairwell floor 10 (night, lights off)",
+  "description_en": "Concrete fire stairwell: grey ELECTRICAL ROOM door under a green EXIT sign, fire hose cabinet, red extinguisher, alarm bell, big painted 10 / FL. 10, staircase with railing; red emergency light or dark.",
+  "baked_text": [
+   "ELECTRICAL ROOM",
+   "EXIT",
+   "FIRE HOSE",
+   "10",
+   "FL. 10"
+  ],
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Fire stairwell floor 10. Concrete fire stairwell: grey ELECTRICAL ROOM door under a green EXIT sign, fire hose cabinet, red extinguisher, alarm bell, big painted 10 / FL. 10, staircase with railing; red emergency light or dark., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "cau_thang_thoat_hiem_10"
+ },
+ "floor_y": 2080,
+ "slots": {
+  "left": {
+   "x": 700,
+   "y": 2080,
+   "scale": 1.05
+  },
+  "center": {
+   "x": 1700,
+   "y": 2080,
+   "scale": 1.05
+  },
+  "right": {
+   "x": 2300,
+   "y": 2080,
+   "scale": 1.05
+  },
+  "door": {
+   "x": 1230,
+   "y": 2080,
+   "scale": 1.05
+  }
+ },
+ "signs": [],
+ "baked_signs": [
+  {
+   "text": "ELECTRICAL ROOM",
+   "box": [
+    1004,
+    622,
+    1446,
+    678
+   ]
+  },
+  {
+   "text": "EXIT",
+   "box": [
+    1201,
+    453,
+    1339,
+    517
+   ]
+  },
+  {
+   "text": "FIRE HOSE",
+   "box": [
+    125,
+    1476,
+    355,
+    1524
+   ]
+  },
+  {
+   "text": "10",
+   "box": [
+    1904,
+    676,
+    2596,
+    1324
+   ]
+  },
+  {
+   "text": "FL. 10",
+   "box": [
+    2077,
+    1306,
+    2423,
+    1414
+   ]
+  }
+ ],
+ "flow_prompts": {
+  "red": "Fire stairwell floor 10. Concrete fire stairwell: grey ELECTRICAL ROOM door under a green EXIT sign, fire hose cabinet, red extinguisher, alarm bell, big painted 10 / FL. 10, staircase with railing; red emergency light or dark., dark, red emergency lighting, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Fire stairwell floor 10. Concrete fire stairwell: grey ELECTRICAL ROOM door under a green EXIT sign, fire hose cabinet, red extinguisher, alarm bell, big painted 10 / FL. 10, staircase with railing; red emergency light or dark., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

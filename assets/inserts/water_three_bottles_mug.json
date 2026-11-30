@@ -1,0 +1,27 @@
+{
+ "id": "water_three_bottles_mug",
+ "label": "Còn 3 chai nước và cốc trên quầy",
+ "label_en": "Three water bottles and a mug",
+ "tags": [
+  "water",
+  "three bottles",
+  "running out",
+  "rationing",
+  "mug"
+ ],
+ "props": [
+  "water_three_bottles_mug"
+ ],
+ "style": "cutout",
+ "image": "water_three_bottles_mug.png",
+ "kind": "water_three_bottles_mug",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

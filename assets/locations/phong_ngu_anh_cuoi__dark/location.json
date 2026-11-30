@@ -1,0 +1,77 @@
+{
+ "id": "phong_ngu_anh_cuoi__dark",
+ "name": "Phòng ngủ có ảnh cưới",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng ngủ có ảnh cưới / Bedroom with wedding photo (ban đêm, tắt đèn / night, lights off)",
+  "description": "Phòng ngủ có ảnh cưới, ban đêm, tắt đèn. Bedroom: double bed with tall headboard and white bedding, two nightstands with lamps, framed wedding photo above, wall air conditioner, red bag on the floor, curtain at the right. (night, lights off). phòng ngủ, giường đôi, ảnh cưới, đèn ngủ, điều hoà, túi xách, bedroom, double bed, wedding photo, bedside lamp, air conditioner, ban đêm, tắt đèn, dark",
+  "kind": "bedroom",
+  "tags": [
+   "phòng ngủ",
+   "giường đôi",
+   "ảnh cưới",
+   "đèn ngủ",
+   "điều hoà",
+   "túi xách",
+   "bedroom",
+   "double bed",
+   "wedding photo",
+   "bedside lamp",
+   "air conditioner",
+   "ban đêm, tắt đèn",
+   "dark"
+  ],
+  "time_variants": [
+   "phong_ngu_anh_cuoi",
+   "phong_ngu_anh_cuoi__dark"
+  ],
+  "catalog_id": "phong_ngu_anh_cuoi",
+  "variant": "dark",
+  "style": "cutout",
+  "layout": "Giường giữa (slot bed), tủ đầu giường hai bên.",
+  "label_en": "Bedroom with wedding photo (night, lights off)",
+  "description_en": "Bedroom: double bed with tall headboard and white bedding, two nightstands with lamps, framed wedding photo above, wall air conditioner, red bag on the floor, curtain at the right.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Bedroom with wedding photo. Bedroom: double bed with tall headboard and white bedding, two nightstands with lamps, framed wedding photo above, wall air conditioner, red bag on the floor, curtain at the right., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_ngu_anh_cuoi"
+ },
+ "floor_y": 1960,
+ "slots": {
+  "bed": {
+   "x": 1990,
+   "y": 1530,
+   "scale": 0.95,
+   "pose": "sit"
+  },
+  "left": {
+   "x": 700,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1990,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 3300,
+   "y": 1960,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "indoor": "Bedroom with wedding photo. Bedroom: double bed with tall headboard and white bedding, two nightstands with lamps, framed wedding photo above, wall air conditioner, red bag on the floor, curtain at the right., bright cold fluorescent interior light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Bedroom with wedding photo. Bedroom: double bed with tall headboard and white bedding, two nightstands with lamps, framed wedding photo above, wall air conditioner, red bag on the floor, curtain at the right., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

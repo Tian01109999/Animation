@@ -11,6 +11,9 @@ INSERTS = ASSETS / "inserts"
 FONTS = ASSETS / "fonts"
 SFX = ASSETS / "sfx"
 MUSIC = ASSETS / "music"
+# Kho hiệu ứng riêng trên máy (nguồn chỉ cho dùng cá nhân / phi thương mại: BBC, Mixkit, Pixabay, Zapsplat, Sonniss).
+# Nằm NGOÀI assets/ nên không bao giờ vào gói cập nhật công khai.
+LOCAL_SFX = ROOT / "local_assets" / "sfx"
 PROJECTS = ROOT / "projects"
 RUNTIME = ROOT / "runtime"
 LOGS = ROOT / "logs"

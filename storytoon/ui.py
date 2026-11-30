@@ -293,6 +293,42 @@ def asset_assign(p: str, selected: str, asset: str) -> str:
     return f'Đã gán “{entry["label"]}” cho “{definition.name}” và lưu storyboard.json. Asset dùng chung trong kho không bị sửa.'
 
 
+# ======================================================================= thumbnail YouTube
+def thumbnail_state(p: str) -> dict[str, Any]:
+    from . import thumbnail
+    sb = _sb_or_none(p)
+    if sb is None:
+        return {"ok": False, "message": "Chưa có storyboard. Hãy tách kịch bản trước."}
+    pr = pipeline.project(p)
+    sug = thumbnail.suggest(sb)
+    previews = {e['id']: e.get('preview') for e in _catalog()['locations'] if e.get('ready')}
+    for loc in sug['locations']:
+        d = sb.location(loc['id'])
+        src = previews.get(d.asset_id) if d else None
+        loc['thumb'] = file_url(_thumb(src, 320)) if src else None
+    out = thumbnail.output_file(pr.dir)
+    return {"ok": bool(sug['locations']), "message": "" if sug['locations'] else "Storyboard chưa có bối cảnh nào đã gán asset.",
+            "suggest": sug, "choices": thumbnail.choices(), "state": thumbnail.load_state(pr.dir),
+            "saved": file_url(out) if out.exists() else None, "saved_path": str(out)}
+
+
+def thumbnail_layers(p: str, body: dict[str, Any]) -> dict[str, Any]:
+    from . import thumbnail
+    sb = _sb_or_none(p)
+    if sb is None:
+        raise ApiError("Chưa có storyboard. Hãy tách kịch bản trước.")
+    chars = [c for c in (body.get('characters') or []) if isinstance(c, dict)]
+    try:
+        with activity.work():
+            res = thumbnail.build_layers(sb, pipeline.project(p).dir, str(body.get('location') or ''), chars)
+    except (ValueError, FileNotFoundError) as exc:
+        raise ApiError(str(exc)) from exc
+    res['background']['url'] = file_url(res['background'].pop('path'))
+    for c in res['characters']:
+        c['url'] = file_url(c.pop('path'))
+    return res
+
+
 # ======================================================================= tệp (ảnh, âm thanh, video)
 def _file_roots() -> list[Path]:
     return [r.resolve() for r in (paths.ASSETS, paths.PROJECTS, paths.VOICE_PREVIEWS, THUMBS)]
@@ -651,6 +687,26 @@ def attach(app) -> None:
             pipeline.run(p, ['assets'], force=['assets'], progress=_progress_to(say))
             return {}
         return {"job": start_job('assets', p, work).id}
+
+    # ---- thumbnail YouTube
+    @api.get('/projects/{name}/thumbnail')
+    def thumb_state(name: str):
+        return thumbnail_state(_project_name(name))
+
+    @api.post('/projects/{name}/thumbnail/layers')
+    def thumb_layers(name: str, body: dict):
+        return thumbnail_layers(_project_name(name), body)
+
+    @api.post('/projects/{name}/thumbnail/save')
+    def thumb_save(name: str, body: dict):
+        from . import thumbnail
+        pr = pipeline.project(_project_name(name))
+        try:
+            out = thumbnail.save(pr.dir, str(body.get('image') or ''), body.get('state'))
+        except ValueError as exc:
+            raise ApiError(str(exc)) from exc
+        return {"url": file_url(out), "path": str(out),
+                "message": f"Đã lưu thumbnail 1280×720 ({out.stat().st_size // 1024} KB): {out}"}
 
     # ---- xuất phim
     @api.get('/projects/{name}/final')

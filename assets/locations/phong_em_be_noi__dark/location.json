@@ -1,0 +1,74 @@
+{
+ "id": "phong_em_be_noi__dark",
+ "name": "Phòng em bé có nôi",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng em bé có nôi / Nursery with crib (ban đêm, tắt đèn / night, lights off)",
+  "description": "Phòng em bé có nôi, ban đêm, tắt đèn. Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking). (night, lights off). phòng em bé, nôi, ghế bập bênh, cửa sổ, nursery, crib, rocking chair, baby room, ban đêm, tắt đèn, dark",
+  "kind": "nursery",
+  "tags": [
+   "phòng em bé",
+   "nôi",
+   "ghế bập bênh",
+   "cửa sổ",
+   "nursery",
+   "crib",
+   "rocking chair",
+   "baby room",
+   "ban đêm, tắt đèn",
+   "dark"
+  ],
+  "time_variants": [
+   "phong_em_be_noi",
+   "phong_em_be_noi__dark"
+  ],
+  "catalog_id": "phong_em_be_noi",
+  "variant": "dark",
+  "style": "cutout",
+  "layout": "Nôi trái, cửa sổ phải.",
+  "label_en": "Nursery with crib (night, lights off)",
+  "description_en": "Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking).",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Nursery with crib. Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking)., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_em_be_noi"
+ },
+ "floor_y": 1950,
+ "slots": {
+  "rocking": {
+   "x": 3100,
+   "y": 1900,
+   "scale": 1.0,
+   "pose": "sit"
+  },
+  "left": {
+   "x": 800,
+   "y": 1950,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 2100,
+   "y": 1950,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 3100,
+   "y": 1950,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Nursery with crib. Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking)., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Nursery with crib. Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking)., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

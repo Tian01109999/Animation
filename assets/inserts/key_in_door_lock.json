@@ -1,0 +1,28 @@
+{
+ "id": "key_in_door_lock",
+ "label": "Tay vặn chìa khoá trong ổ cửa",
+ "label_en": "Key turning in a door lock",
+ "tags": [
+  "key",
+  "door lock",
+  "unlocking",
+  "handle",
+  "opening door"
+ ],
+ "props": [
+  "door_key",
+  "unlock_door"
+ ],
+ "style": "cutout",
+ "image": "key_in_door_lock.png",
+ "kind": "key_in_door_lock",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

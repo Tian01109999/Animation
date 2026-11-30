@@ -1,0 +1,27 @@
+{
+ "id": "peephole_corridor_red",
+ "label": "Nhìn qua mắt thần (đèn đỏ)",
+ "label_en": "Peephole view, red light",
+ "tags": [
+  "peephole",
+  "fisheye",
+  "corridor",
+  "red light",
+  "emergency"
+ ],
+ "props": [
+  "peephole_corridor_red"
+ ],
+ "style": "cutout",
+ "image": "peephole_corridor_red.png",
+ "kind": "peephole_corridor_red",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

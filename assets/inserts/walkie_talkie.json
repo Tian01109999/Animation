@@ -1,0 +1,28 @@
+{
+ "id": "walkie_talkie",
+ "label": "Bộ đàm cầm tay",
+ "label_en": "Walkie-talkie",
+ "tags": [
+  "radio",
+  "walkie-talkie",
+  "rescue",
+  "broadcast",
+  "channel"
+ ],
+ "props": [
+  "radio",
+  "two_way_radio"
+ ],
+ "style": "cutout",
+ "image": "walkie_talkie.png",
+ "kind": "walkie_talkie",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

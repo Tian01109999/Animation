@@ -1,0 +1,28 @@
+{
+ "id": "framed_wedding_photo",
+ "label": "Ảnh cưới đóng khung",
+ "label_en": "Framed wedding photo",
+ "tags": [
+  "wedding photo",
+  "photo frame",
+  "couple",
+  "marriage",
+  "wall"
+ ],
+ "props": [
+  "wedding_photo",
+  "wedding_portrait"
+ ],
+ "style": "cutout",
+ "image": "framed_wedding_photo.png",
+ "kind": "framed_wedding_photo",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

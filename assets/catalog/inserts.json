@@ -2712,6 +2712,196 @@
       "hands": false,
       "library": true,
       "params": {}
+    },
+    {
+      "id": "tower_cross_section",
+      "name_vi": "Mặt cắt toà nhà 33 tầng (bãi trực thăng, penthouse, phòng 2307)",
+      "name_en": "Tower cross-section with marked floors",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "tower_cross_section_sound_below",
+      "name_vi": "Mặt cắt toà nhà: tiếng nhạc từ phòng tầng dưới",
+      "name_en": "Tower cross-section, sound from the room below",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "water_shelf_48",
+      "name_vi": "Tủ đầy 48 chai nước",
+      "name_en": "Cupboard full of 48 water bottles",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "water_three_bottles_mug",
+      "name_vi": "Còn 3 chai nước và cốc trên quầy",
+      "name_en": "Three water bottles and a mug",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "elevator_shaft_red",
+      "name_vi": "Giếng thang máy nhìn xuống (đỏ)",
+      "name_en": "Elevator shaft looking down, red",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "walkie_talkie",
+      "name_vi": "Bộ đàm cầm tay",
+      "name_en": "Walkie-talkie",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "phone_lock_take_care",
+      "name_vi": "Điện thoại khoá: tin nhắn 'giữ gìn nhé'",
+      "name_en": "Phone lock screen with message",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "phone_calling_wife",
+      "name_vi": "Điện thoại đang gọi vợ",
+      "name_en": "Phone calling wife",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "sink_blood_swirl",
+      "name_vi": "Bồn rửa có máu xoáy xuống cống",
+      "name_en": "Sink with blood swirling into the drain",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "wedding_ring_table",
+      "name_vi": "Nhẫn cưới để lại trên bàn",
+      "name_en": "Wedding ring left on a table",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "scarf_on_bed",
+      "name_vi": "Khăn quàng xanh trên giường",
+      "name_en": "Blue scarf on the bed",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "scarf_at_door",
+      "name_vi": "Khăn quàng xanh trước cửa",
+      "name_en": "Blue scarf at the door",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "key_in_door_lock",
+      "name_vi": "Tay vặn chìa khoá trong ổ cửa",
+      "name_en": "Key turning in a door lock",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "spare_key_hand",
+      "name_vi": "Tay cầm chìa khoá dự phòng",
+      "name_en": "Hand holding a spare key",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "peephole_corridor",
+      "name_vi": "Nhìn qua mắt thần ra hành lang",
+      "name_en": "Peephole view of the corridor",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "peephole_corridor_red",
+      "name_vi": "Nhìn qua mắt thần (đèn đỏ)",
+      "name_en": "Peephole view, red light",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "camera_viewfinder_wedding",
+      "name_vi": "Khung ngắm máy ảnh ở tiệc cưới",
+      "name_en": "Camera viewfinder at the wedding",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "camera_viewfinder_wedding_red",
+      "name_vi": "Khung ngắm máy ảnh, tiệc cưới hỗn loạn (đỏ)",
+      "name_en": "Camera viewfinder, wedding chaos red",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
+    },
+    {
+      "id": "framed_wedding_photo",
+      "name_vi": "Ảnh cưới đóng khung",
+      "name_en": "Framed wedding photo",
+      "bg": "none",
+      "camera_default": "static",
+      "hands": false,
+      "library": true,
+      "params": {}
     }
   ]
 }

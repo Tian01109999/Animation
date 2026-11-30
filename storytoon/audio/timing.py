@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 from ..schema import CharacterDef, Line, Shot, Storyboard
+from . import audio_io
 from . import lipsync as _lip
 from . import tts
 from . import voices
@@ -31,7 +32,8 @@ LINE_GAP = 0.15           # nghỉ giữa các câu trong shot
 TAIL = 0.45               # đuôi sau câu cuối
 
 # Nghỉ theo nội dung câu chuyện (không theo ranh giới shot)
-PAUSE_SENTENCE = 0.35     # câu nối tiếp trong cùng đoạn văn
+PAUSE_SENTENCE = 0.25     # câu nối tiếp trong cùng đoạn văn (+ ~0.1 s lặng giữ ở 2 đầu file giọng)
+PARAGRAPH_STRETCH = 0.5   # sang đoạn mới: shot được kéo cho đủ min_duration nhưng lặng thêm tối đa chừng này
 PAUSE_PARAGRAPH = 0.8     # sang đoạn văn mới
 PAUSE_SCENE = 1.2         # đổi bối cảnh hoặc có thẻ chương
 SHOT_LEAD = 0.15          # phần khoảng nghỉ nằm ở đầu shot mới (hình đổi trước tiếng một chút)
@@ -75,7 +77,26 @@ def _tts_cfg(cfg: dict[str, Any] | None) -> dict[str, Any]:
 
 
 def build_voice_map(sb: Storyboard, tcfg: dict[str, Any]) -> dict[str, VoiceSpec]:
-    """speaker id -> VoiceSpec. Nhân vật trùng giọng gốc + cùng tuổi được lệch pitch để dễ phân biệt."""
+    """speaker id -> VoiceSpec. Mặc định dùng ĐÚNG giọng + tốc độ trong cài đặt (người kể / nam / nữ), không tự biến
+    đổi. Chỉ khi tts.auto_vary = true mới lệch pitch/rate theo tuổi và khi trùng giọng — với CapCut việc lệch pitch
+    làm bằng resample nên nghe như giọng khác / méo, vì vậy tắt mặc định."""
+    if not tcfg.get('auto_vary', True):
+        base_rate = _parse_pct(str(tcfg.get("rate", "+0%")))
+        engine, language = tcfg.get('engine', 'edge'), tcfg.get('language', 'vi')
+        narrator = voices.selected(engine, language, tcfg.get('narrator_voice'))
+        defaults = {"male": voices.selected(engine, language, tcfg.get('default_male'), 'nam'),
+                    "female": voices.selected(engine, language, tcfg.get('default_female'), 'nu')}
+        rate = _fmt(base_rate, "%")
+        out = {"narrator": VoiceSpec(narrator, rate, "+0Hz")}
+        for c in sb.characters:
+            explicit = bool(tcfg.get('use_character_voices')) and voices.valid(c.voice, engine, language)
+            out[c.id] = VoiceSpec(c.voice if explicit else defaults.get(c.gender, narrator), rate, "+0Hz")
+        return out
+    return _build_voice_map_varied(sb, tcfg)
+
+
+def _build_voice_map_varied(sb: Storyboard, tcfg: dict[str, Any]) -> dict[str, VoiceSpec]:
+    """(tts.auto_vary) Nhân vật trùng giọng gốc + cùng tuổi được lệch pitch để dễ phân biệt."""
     base_rate = _parse_pct(str(tcfg.get("rate", "+0%")))
     engine, language = tcfg.get('engine', 'edge'), tcfg.get('language', 'vi')
     narrator = voices.selected(engine, language, tcfg.get('narrator_voice'))
@@ -112,6 +133,111 @@ def _audio_name(shot: Shot, idx: int, line: Line, spec: VoiceSpec, engine_name: 
     return f"{shot.id}_{idx:02d}_{key[:10]}.wav"
 
 
+# ---------------------------------------------------------------- câu bị cắt ngang qua nhiều shot
+# AI tách câu dài thành nhiều shot ("…những bữa cơm có thịt" / "và những ngày tháng…" / "sự đau đớn…"). Đọc riêng
+# từng mảnh làm giọng hạ xuống kết câu giữa chừng rồi bắt đầu lại — nghe như lạc giọng. Các mảnh liền nhau của cùng
+# người nói được ĐỌC MỘT LẦN thành câu trọn vẹn, rồi cắt âm thanh ra cho từng shot tại chỗ lặng giữa hai từ.
+_SENTENCE_END = re.compile(r"[.!?…]+[\"”»’')\]]*\s*$")
+GROUP_MAX_LINES = 5
+GROUP_MAX_CHARS = 320
+PAUSE_CONTINUE = 0.05      # nghỉ giữa 2 mảnh của cùng một câu (đã có khoảng ngắt tự nhiên trong âm cắt ra)
+SPLIT_SEARCH = 0.35        # tìm điểm cắt trong ±0.35 s quanh vị trí ước lượng theo số ký tự
+SPLIT_VERSION = 1
+
+
+def continues(prev: Line, line: Line) -> bool:
+    """`line` là phần tiếp theo của cùng một câu với `prev` (cùng người nói, `prev` chưa kết câu)."""
+    return prev.speaker == line.speaker and not _SENTENCE_END.search(tts.normalize_text(prev.text))
+
+
+def _letters(text: str) -> int:
+    return max(1, sum(ch.isalnum() for ch in text))
+
+
+def split_points(x, sr: int, weights: list[int], search: float = SPLIT_SEARCH) -> list[int]:
+    """Chỉ số mẫu để cắt `x` thành len(weights) phần: ước lượng theo tỉ lệ ký tự rồi dời tới khung 20 ms yên nhất."""
+    import numpy as np
+    mono = np.abs(x if x.ndim == 1 else x.mean(axis=1))
+    hop = int(sr * 0.02)
+    n = max(1, len(mono) // hop)
+    energy = np.sqrt((mono[: n * hop].reshape(n, hop) ** 2).mean(axis=1)) if n else np.zeros(1)
+    total = float(sum(weights))
+    cuts, acc, prev = [], 0.0, 0
+    for w in weights[:-1]:
+        acc += w
+        est = int(len(mono) * acc / total) // hop
+        lo = max(prev // hop + 5, est - int(search * sr / hop))
+        hi = min(n - 5, est + int(search * sr / hop))
+        k = est if hi <= lo else lo + int(np.argmin(energy[lo:hi]))
+        cut = max(prev + hop, min(len(mono) - hop, k * hop + hop // 2))
+        cuts.append(cut)
+        prev = cut
+    return cuts
+
+
+def _write_piece(data, path: Path, key: str) -> float:
+    import json as _json
+
+    import numpy as np
+    fade = min(len(data) // 4, int(audio_io.SR * 0.006))
+    if fade > 1:
+        data = data.copy()
+        ramp = np.linspace(0.0, 1.0, fade, dtype=np.float32)
+        data[:fade] *= ramp if data.ndim == 1 else ramp[:, None]
+        data[-fade:] *= ramp[::-1] if data.ndim == 1 else ramp[::-1, None]
+    audio_io.write_wav(path, data, audio_io.SR)
+    audio_io.to_wav(path, tts.wav16_path(path), sr=16000, channels=1)
+    duration = len(data) / audio_io.SR
+    path.with_suffix(".json").write_text(_json.dumps({"key": key, "duration": duration, "trim": tts.TRIM_VERSION,
+                                                      "split": SPLIT_VERSION}, ensure_ascii=False), encoding="utf-8")
+    return duration
+
+
+def _piece_cached(path: Path, key: str) -> float | None:
+    import json as _json
+    meta = path.with_suffix(".json")
+    try:
+        data = _json.loads(meta.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if data.get("key") != key or not path.exists() or not tts.wav16_path(path).exists():
+        return None
+    return float(data.get("duration") or 0.0) or None
+
+
+def _group_jobs(jobs: list[tuple[Line, "VoiceSpec", Path]]) -> list[list[int]]:
+    groups: list[list[int]] = []
+    for k, (ln, spec, _p) in enumerate(jobs):
+        if groups:
+            g = groups[-1]
+            pl, ps, _ = jobs[g[-1]]
+            chars = sum(len(jobs[i][0].text) for i in g) + len(ln.text)
+            if ps == spec and continues(pl, ln) and len(g) < GROUP_MAX_LINES and chars <= GROUP_MAX_CHARS:
+                g.append(k)
+                continue
+        groups.append([k])
+    return groups
+
+
+async def _synth_group(lines: list[Line], spec: "VoiceSpec", paths: list[Path], audio_dir: Path,
+                       engine: tts.TTSEngine) -> list[float]:
+    """Đọc cả câu một lần rồi cắt thành các mảnh (có cache theo nội dung cả câu)."""
+    joined = " ".join(tts.normalize_text(ln.text) for ln in lines)
+    gkey = tts.cache_key(joined, spec.voice, spec.rate, spec.pitch, engine.name)
+    keys = [f"{gkey}#{i}/{len(lines)}/s{SPLIT_VERSION}" for i in range(len(lines))]
+    cached = [_piece_cached(p, k) for p, k in zip(paths, keys)]
+    if all(c is not None for c in cached):
+        return [float(c) for c in cached]
+    whole = audio_dir / f"sent_{gkey[:16]}.wav"
+    await tts.synth_line_async(joined, spec.voice, whole, rate=spec.rate, pitch=spec.pitch, engine=engine)
+
+    def cut() -> list[float]:
+        x, sr = audio_io.read_wav(whole)
+        cuts = [0, *split_points(x, sr, [_letters(ln.text) for ln in lines]), len(x)]
+        return [_write_piece(x[a:b], p, k) for a, b, p, k in zip(cuts, cuts[1:], paths, keys)]
+    return await asyncio.to_thread(cut)
+
+
 # ---------------------------------------------------------------- TTS song song
 async def _synth_all(jobs: list[tuple[Line, VoiceSpec, Path]], progress: Progress | None,
                      engine: tts.TTSEngine | None = None) -> list[float]:
@@ -129,7 +255,25 @@ async def _synth_all(jobs: list[tuple[Line, VoiceSpec, Path]], progress: Progres
             progress(f"Lồng tiếng {done}/{len(jobs)}", done / max(1, len(jobs)))
         return d
 
-    return list(await asyncio.gather(*(one(*j) for j in jobs)))
+    groups = _group_jobs(jobs)
+    out: list[float] = [0.0] * len(jobs)
+
+    async def run(g: list[int]) -> None:
+        nonlocal done
+        if len(g) == 1:
+            out[g[0]] = await one(*jobs[g[0]])
+            return
+        async with sem:
+            ds = await _synth_group([jobs[i][0] for i in g], jobs[g[0]][1], [jobs[i][2] for i in g],
+                                    jobs[g[0]][2].parent, engine)
+        for i, d in zip(g, ds):
+            out[i] = d
+        done += len(g)
+        if progress:
+            progress(f"Lồng tiếng {done}/{len(jobs)}", done / max(1, len(jobs)))
+
+    await asyncio.gather(*(run(g) for g in groups))
+    return out
 
 
 # ---------------------------------------------------------------- lip sync (có cache)
@@ -203,6 +347,9 @@ def story_pauses(sb: Storyboard, script_text: str | None) -> tuple[list[float], 
         if si != pi and _is_scene_break(sb.shots[pi], sb.shots[si], sb.shots[pi + 1:si]):
             pauses.append(PAUSE_SCENE)
             continue
+        if continues(order[k - 1][1], order[k][1]):
+            pauses.append(PAUSE_CONTINUE)              # mảnh tiếp theo của cùng một câu: đọc liền
+            continue
         a, b = paras[k - 1], paras[k]
         pauses.append(PAUSE_PARAGRAPH if a and b and b[0] != a[1] else PAUSE_SENTENCE)
     return pauses, sum(1 for p in paras if p)
@@ -238,13 +385,22 @@ def layout_story(sb: Storyboard, pauses: list[float]) -> None:
                 t = end + pauses[k + j]
             ln.start = round(t, 3)
             end = t + (ln.duration or 0.0)
+        nxt = pauses[starts[si + 1]] if si + 1 < len(sb.shots) and sb.shots[si + 1].lines else None
         if si + 1 >= len(sb.shots):
             tail = FILM_TAIL
-        elif sb.shots[si + 1].lines:
-            tail = max(0.0, pauses[starts[si + 1]] - lead(si + 1))
+        elif nxt is not None:
+            tail = max(0.0, nxt - lead(si + 1))
         else:
             tail = TAIL_BEFORE_SILENT
-        shot.duration = round(max(shot.min_duration, end + tail, MIN_SHOT), 3)
+        natural = end + tail
+        if nxt is not None and nxt <= PAUSE_SENTENCE:
+            # câu kế tiếp cùng đoạn văn: lời kể chảy liền, hình đổi theo lời — không kéo shot thành khoảng lặng
+            floor = MIN_SHOT
+        elif nxt is not None and nxt <= PAUSE_PARAGRAPH:
+            floor = min(shot.min_duration, natural + PARAGRAPH_STRETCH)
+        else:
+            floor = shot.min_duration            # đổi cảnh / chương / shot không lời / cuối phim: giữ như cũ
+        shot.duration = round(max(floor, natural, MIN_SHOT), 3)
 
 
 def _srt_time(sec: float) -> str:

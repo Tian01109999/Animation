@@ -1,0 +1,29 @@
+{
+ "id": "water_shelf_48",
+ "label": "Tủ đầy 48 chai nước",
+ "label_en": "Cupboard full of 48 water bottles",
+ "tags": [
+  "water",
+  "bottles",
+  "48 bottles",
+  "supplies",
+  "stockpile",
+  "fridge"
+ ],
+ "props": [
+  "water_bottles",
+  "water_supply"
+ ],
+ "style": "cutout",
+ "image": "water_shelf_48.png",
+ "kind": "water_shelf_48",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

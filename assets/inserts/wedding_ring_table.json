@@ -1,0 +1,29 @@
+{
+ "id": "wedding_ring_table",
+ "label": "Nhẫn cưới để lại trên bàn",
+ "label_en": "Wedding ring left on a table",
+ "tags": [
+  "ring",
+  "wedding ring",
+  "table",
+  "taken off",
+  "divorce",
+  "betrayal"
+ ],
+ "props": [
+  "wedding_ring",
+  "ring"
+ ],
+ "style": "cutout",
+ "image": "wedding_ring_table.png",
+ "kind": "wedding_ring_table",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

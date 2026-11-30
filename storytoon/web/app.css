@@ -143,6 +143,28 @@ td.missing { color: var(--warn); }
 .videobox { background: #0f1219; border: 1px solid var(--line); border-radius: var(--radius); padding: 10px; display: flex; justify-content: center; }
 .videobox video { width: 100%; max-height: 620px; border-radius: 6px; background: #000; }
 
+/* ---- thumbnail */
+.thumb-layout { display: grid; grid-template-columns: minmax(280px, 340px) 1fr; gap: 16px; align-items: start; }
+@media (max-width: 1000px) { .thumb-layout { grid-template-columns: 1fr; } }
+.thumb-side { display: flex; flex-direction: column; gap: 12px; }
+.thumb-main > * + * { margin-top: 10px; }
+.thumb-chars { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; }
+.thumb-char { background: #121620; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.thumb-char .who { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; cursor: pointer; }
+.thumb-char .who input { width: 16px; height: 16px; accent-color: var(--primary); }
+.thumb-char .role { margin-left: auto; font-size: 12px; color: var(--muted); }
+.thumb-char .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+.thumb-char .opts select { padding: 4px 6px; font-size: 13px; }
+.thumb-char:not(.on) .opts { display: none; }
+label.range { display: flex; align-items: center; gap: 10px; }
+label.range input { flex: 1; accent-color: var(--primary); }
+.thumb-stage { background: #0f1219; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; }
+#thumb-canvas { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 4px; cursor: grab; touch-action: none; }
+#thumb-canvas.dragging { cursor: grabbing; }
+#thumb-mini { display: block; margin-top: 4px; border: 1px solid var(--line); border-radius: 4px; }
+.thumb-tools button { padding: 5px 12px; font-size: 14px; }
+.thumb-tools button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+
 /* ---- thông báo */
 .toasts { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: flex; flex-direction: column; gap: 8px; max-width: 440px; }
 .toast { background: var(--panel2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 14px;

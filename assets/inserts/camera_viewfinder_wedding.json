@@ -1,0 +1,28 @@
+{
+ "id": "camera_viewfinder_wedding",
+ "label": "Khung ngắm máy ảnh ở tiệc cưới",
+ "label_en": "Camera viewfinder at the wedding",
+ "tags": [
+  "camera",
+  "viewfinder",
+  "photographer",
+  "wedding",
+  "shooting"
+ ],
+ "props": [
+  "camera_viewfinder",
+  "viewfinder"
+ ],
+ "style": "cutout",
+ "image": "camera_viewfinder_wedding.png",
+ "kind": "camera_viewfinder_wedding",
+ "camera_default": "static",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

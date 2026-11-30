@@ -7884,3 +7884,14 @@ TOD_VI.update(_batch8.TOD_VI)
 TOD_EN.update(_batch8.TOD_EN)
 TOD_SCHEMA.update(_batch8.TOD_SCHEMA)
 TOD_FLOW.update(_batch8.TOD_FLOW)
+# lô 9 (chung cư bùng dịch): cửa penthouse, phòng khách penthouse, căn hộ 2307, cửa chặn sofa, phòng ngủ ảnh cưới,
+# hành lang tầng 23 (+ đỏ), hành lang cửa 2307, ban công sông cầu dây văng, cầu thang thoát hiểm tầng 10, phòng tắm,
+# sảnh tiệc cưới, thang máy inox, phòng em bé
+from . import locgen_batch9 as _batch9  # noqa: E402
+
+LIBRARY_SCENES.update(_batch9.LIBRARY_SCENES)
+LIBRARY_TAGS.update(_batch9.LIBRARY_TAGS)
+TOD_VI.update(_batch9.TOD_VI)
+TOD_EN.update(_batch9.TOD_EN)
+TOD_SCHEMA.update(_batch9.TOD_SCHEMA)
+TOD_FLOW.update(_batch9.TOD_FLOW)

@@ -2281,6 +2281,16 @@ SCREENS.update(_batch8.SCREENS)
 _TAGS.update(_batch8.TAGS)
 _PROPS.update(_batch8.PROPS)
 
+# lô 9 (chung cư bùng dịch): mặt cắt toà nhà, tủ 48 chai nước, 3 chai + cốc, giếng thang máy đỏ, bộ đàm, điện thoại
+# (màn khoá tin nhắn, đang gọi), bồn rửa máu, nhẫn cưới trên bàn, khăn quàng xanh (trên giường / trước cửa), chìa khoá
+# trong ổ, tay cầm chìa dự phòng, mắt thần (+ đỏ), khung ngắm máy ảnh tiệc cưới (+ đỏ), ảnh cưới đóng khung
+from . import insertgen_batch9 as _batch9  # noqa: E402
+
+_dup9 = set(_batch9.INSERTS) & set(INSERTS)
+INSERTS.update(_batch9.INSERTS)
+_TAGS.update(_batch9.TAGS)
+_PROPS.update(_batch9.PROPS)
+
 
 if __name__ == "__main__":  # python -m storytoon.render.insertgen [id ...]
     import sys

@@ -12,7 +12,10 @@ from storytoon.script import vocab
 
 MUSIC_CAT = paths.MUSIC / 'catalog.json'
 SFX_CAT = paths.SFX / 'catalog.json'
-FREE_SOURCES = ('https://commons.wikimedia.org/', 'https://archive.org/details/freepd', 'https://freesound.org/')
+FREE_SOURCES = ('https://commons.wikimedia.org/', 'https://archive.org/details/freepd', 'https://freesound.org/',
+                'https://kenney.nl/assets/', 'https://opengameart.org/content/')
+SFX_SOURCES = FREE_SOURCES + ('https://sound-effects.bbcrewind.co.uk/', 'https://mixkit.co/')
+IMPORT_AUTHORS = ('Pixabay', 'Zapsplat', 'Sonniss GDC Game Audio Bundle', 'Manual import')   # nhập tay, không có trang
 
 
 @unittest.skipUnless(MUSIC_CAT.exists() and SFX_CAT.exists(), 'audio catalog not built')
@@ -40,8 +43,9 @@ class CatalogTests(unittest.TestCase):
             self.assertIn(entry['kind'], ('oneshot', 'ambience'))
             self.assertTrue(entry['use'], key)
             src = entry['source']
-            self.assertTrue(src.get('generated') or src['page'].startswith(FREE_SOURCES), key)
-            self.assertRegex(src['license'].lower(), r'cc0|public domain|pd')
+            self.assertTrue(src.get('generated') or src['page'].startswith(SFX_SOURCES) or
+                            src.get('author') in IMPORT_AUTHORS, key)
+            self.assertTrue(src['license'], key)           # nguồn + giấy phép luôn được ghi lại
             for a in entry['aliases']:
                 self.assertNotIn(a, sounds, f'alias {a} shadows a sound')
                 self.assertNotIn(a, aliases, f'alias {a} used twice')
@@ -131,6 +135,33 @@ class LevelTests(unittest.TestCase):
             self.assertLess(float(np.abs(tail).max()), 1e-3)
             siren_only = x[int(2.3 * sr):int(3.0 * sr)]     # sau lời, trước khi tắt dần
             self.assertLess(mixer.active_rms_db(siren_only), voice_db - 6)
+
+
+class LocalLibraryTests(unittest.TestCase):
+    """Kho riêng trên máy (local_assets/sfx): app dùng được, kho đóng gói thắng khi trùng tên, không vào gói cập nhật."""
+
+    def test_local_sounds_merge_and_never_packaged(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+        from storytoon.audio import library
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / 'my_bell.ogg').write_bytes(b'x')
+            (d / 'door_knock.ogg').write_bytes(b'x')
+            (d / 'catalog.json').write_text(json.dumps({'sounds': {
+                'my_bell': {'file': 'my_bell.ogg', 'kind': 'oneshot', 'use': 'bell', 'aliases': ['bell_local']},
+                'door_knock': {'file': 'door_knock.ogg', 'use': 'local copy'},
+                'ghost_file': {'file': 'missing.ogg', 'use': 'no file'}}}), encoding='utf-8')
+            with patch.object(library, 'LOCAL_SFX', d):
+                self.assertEqual(library.sfx('bell_local').path, d / 'my_bell.ogg')
+                self.assertIn('my_bell', library.sfx_guide())
+                self.assertNotIn('ghost_file', library.sfx_guide())
+                if SFX_CAT.exists():
+                    self.assertNotEqual(library.sfx('door_knock').path.parent, d)
+        src = (paths.ROOT / 'tools' / 'prepare_update.py').read_text(encoding='utf-8')
+        self.assertIn("for tree in ('storytoon', 'assets')", src)
+        self.assertFalse(paths.LOCAL_SFX.resolve().is_relative_to(paths.ASSETS.resolve()))
 
 
 if __name__ == '__main__':

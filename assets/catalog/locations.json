@@ -1350,6 +1350,317 @@
       "signs": [],
       "flow_prompt": "Hospital dialysis room, patient bed, dialysis machine, IV pole, bedside lamp",
       "procedural": false
+    },
+    {
+      "id": "cua_penthouse_go",
+      "name_vi": "Cửa penthouse gỗ chạm",
+      "name_en": "Carved penthouse double door",
+      "description_en": "Luxury hallway: wood-panelled wall, tall carved double door with brass handles and door chain, two wall sconces, console with round brass mirror, gold figurine and orchid, umbrella stand.",
+      "kind": "luxury_hallway",
+      "time_variants": [
+        "night",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Cửa đôi giữa, bàn gương phải, ống ô trái.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Carved penthouse double door. Luxury hallway: wood-panelled wall, tall carved double door with brass handles and door chain, two wall sconces, console with round brass mirror, gold figurine and orchid, umbrella stand.",
+      "procedural": false
+    },
+    {
+      "id": "phong_khach_penthouse_dem",
+      "name_vi": "Phòng khách penthouse kính lớn",
+      "name_en": "Penthouse lounge with glass wall",
+      "description_en": "Penthouse living room at night: floor-to-ceiling windows over a city and river with floating sky lanterns and a searchlight helicopter, bar with bottle shelf and stool, cream sofa with red and mustard pillows, glass coffee table, floor lamps, blue-and-white vase, round rug.",
+      "kind": "penthouse_lounge",
+      "time_variants": [
+        "night"
+      ],
+      "library_variants": true,
+      "layout": "Sofa giữa (slot sofa ngồi), quầy bar trái, bình gốm phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Penthouse lounge with glass wall. Penthouse living room at night: floor-to-ceiling windows over a city and river with floating sky lanterns and a searchlight helicopter, bar with bottle shelf and stool, cream sofa with red and mustard pillows, glass coffee table, floor lamps, blue-and-white vase, round rug.",
+      "procedural": false
+    },
+    {
+      "id": "can_ho_2307",
+      "name_vi": "Căn hộ 2307",
+      "name_en": "Condo unit 2307",
+      "description_en": "Condo living space: entry door 2307, white kitchenette with three water bottles and a black bag, dark bedroom doorway, framed wedding silhouette photo, grey sofa with cushion, floor lamp, balcony glass door to the city at night.",
+      "kind": "condo_living",
+      "time_variants": [
+        "indoor",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Cửa trái, bếp, cửa phòng ngủ, ảnh cưới + sofa phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Condo unit 2307. Condo living space: entry door 2307, white kitchenette with three water bottles and a black bag, dark bedroom doorway, framed wedding silhouette photo, grey sofa with cushion, floor lamp, balcony glass door to the city at night.",
+      "procedural": false
+    },
+    {
+      "id": "cua_can_ho_sofa_chan",
+      "name_vi": "Cửa căn hộ bị sofa chặn",
+      "name_en": "Condo door barricaded with sofa",
+      "description_en": "Apartment entry: door with chain lock and peephole, key hooks, light switch, shoe cabinet with a potted plant, grey sofa pushed against the door.",
+      "kind": "apartment_entry",
+      "time_variants": [
+        "indoor",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Cửa giữa, tủ giày trái, sofa chắn trước cửa.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Condo door barricaded with sofa. Apartment entry: door with chain lock and peephole, key hooks, light switch, shoe cabinet with a potted plant, grey sofa pushed against the door.",
+      "procedural": false
+    },
+    {
+      "id": "phong_ngu_anh_cuoi",
+      "name_vi": "Phòng ngủ có ảnh cưới",
+      "name_en": "Bedroom with wedding photo",
+      "description_en": "Bedroom: double bed with tall headboard and white bedding, two nightstands with lamps, framed wedding photo above, wall air conditioner, red bag on the floor, curtain at the right.",
+      "kind": "bedroom",
+      "time_variants": [
+        "indoor",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Giường giữa (slot bed), tủ đầu giường hai bên.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Bedroom with wedding photo. Bedroom: double bed with tall headboard and white bedding, two nightstands with lamps, framed wedding photo above, wall air conditioner, red bag on the floor, curtain at the right.",
+      "procedural": false
+    },
+    {
+      "id": "hanh_lang_tang_23",
+      "name_vi": "Hành lang tầng 23 (phối cảnh)",
+      "name_en": "23rd-floor corridor in perspective",
+      "description_en": "Long condo corridor in one-point perspective: brown doors 2301-2308 on both sides, wall sconces, ceiling lights, dark red carpet, EXIT sign at the end; normal or red emergency light.",
+      "kind": "corridor",
+      "time_variants": [
+        "indoor",
+        "red"
+      ],
+      "library_variants": true,
+      "layout": "Phối cảnh một điểm, nhân vật giữa hành lang.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "23rd-floor corridor in perspective. Long condo corridor in one-point perspective: brown doors 2301-2308 on both sides, wall sconces, ceiling lights, dark red carpet, EXIT sign at the end; normal or red emergency light.",
+      "procedural": false
+    },
+    {
+      "id": "hanh_lang_cua_2307",
+      "name_vi": "Hành lang trước cửa 2307",
+      "name_en": "Corridor outside room 2307",
+      "description_en": "Corridor side view: doors 2305, 2307 and 2309 with number plates, wall sconces between them, dark red carpet.",
+      "kind": "corridor",
+      "time_variants": [
+        "indoor",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Cửa 2307 giữa, hai cửa hai bên.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Corridor outside room 2307. Corridor side view: doors 2305, 2307 and 2309 with number plates, wall sconces between them, dark red carpet.",
+      "procedural": false
+    },
+    {
+      "id": "ban_cong_song_cau_day",
+      "name_vi": "Ban công nhìn sông và cầu dây văng",
+      "name_en": "Balcony over river and cable-stayed bridge",
+      "description_en": "High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns.",
+      "kind": "balcony_view",
+      "time_variants": [
+        "night",
+        "dawn",
+        "lanterns"
+      ],
+      "library_variants": true,
+      "layout": "Lan can ngang, ghế gỗ trái (slot bench ngồi).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Balcony over river and cable-stayed bridge. High balcony with glass railing and a wooden bench over a river, cable-stayed bridge, city skyline with smoke columns and a searchlight helicopter; night, grey dawn, or night with sky lanterns.",
+      "procedural": false
+    },
+    {
+      "id": "cau_thang_thoat_hiem_10",
+      "name_vi": "Cầu thang thoát hiểm tầng 10",
+      "name_en": "Fire stairwell floor 10",
+      "description_en": "Concrete fire stairwell: grey ELECTRICAL ROOM door under a green EXIT sign, fire hose cabinet, red extinguisher, alarm bell, big painted 10 / FL. 10, staircase with railing; red emergency light or dark.",
+      "kind": "stairwell",
+      "time_variants": [
+        "red",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Cửa phòng điện trái, số 10 giữa, cầu thang phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Fire stairwell floor 10. Concrete fire stairwell: grey ELECTRICAL ROOM door under a green EXIT sign, fire hose cabinet, red extinguisher, alarm bell, big painted 10 / FL. 10, staircase with railing; red emergency light or dark.",
+      "procedural": false
+    },
+    {
+      "id": "phong_tam_gach_trang",
+      "name_vi": "Phòng tắm gạch trắng",
+      "name_en": "White-tiled bathroom",
+      "description_en": "Bathroom: white square tiles with a crack, vent, wall mirror, sink with tap, shelf with bottles, towel, toilet, small amber window.",
+      "kind": "bathroom",
+      "time_variants": [
+        "night",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Gương + bồn rửa giữa, bồn cầu phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "White-tiled bathroom. Bathroom: white square tiles with a crack, vent, wall mirror, sink with tap, shelf with bottles, towel, toilet, small amber window.",
+      "procedural": false
+    },
+    {
+      "id": "sanh_tiec_cuoi",
+      "name_vi": "Sảnh tiệc cưới",
+      "name_en": "Wedding banquet hall",
+      "description_en": "Wedding hall: stage backdrop with a balloon arch and faint initials P & B, cream drapes, three crystal chandeliers, round tables with candles and flower stands, six-tier wedding cake; warm or red-tinted.",
+      "kind": "banquet_hall",
+      "time_variants": [
+        "night",
+        "red"
+      ],
+      "library_variants": true,
+      "layout": "Sân khấu giữa, bàn tròn hai bên, bánh cưới phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Wedding banquet hall. Wedding hall: stage backdrop with a balloon arch and faint initials P & B, cream drapes, three crystal chandeliers, round tables with candles and flower stands, six-tier wedding cake; warm or red-tinted.",
+      "procedural": false
+    },
+    {
+      "id": "thang_may_inox",
+      "name_vi": "Thang máy inox",
+      "name_en": "Steel elevator interior",
+      "description_en": "Brushed-steel elevator car: rear panel, handrail, button panel with a red 23 floor display.",
+      "kind": "elevator",
+      "time_variants": [
+        "indoor"
+      ],
+      "library_variants": true,
+      "layout": "Nhân vật giữa, bảng nút phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Steel elevator interior. Brushed-steel elevator car: rear panel, handrail, button panel with a red 23 floor display.",
+      "procedural": false
+    },
+    {
+      "id": "phong_em_be_noi",
+      "name_vi": "Phòng em bé có nôi",
+      "name_en": "Nursery with crib",
+      "description_en": "Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking).",
+      "kind": "nursery",
+      "time_variants": [
+        "day",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Nôi trái, cửa sổ phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Nursery with crib. Nursery: wooden crib with white mattress, colourful plus-sign decorations, pale window, wooden floor; room for a rocking chair (slot rocking).",
+      "procedural": false
     }
   ]
 }
