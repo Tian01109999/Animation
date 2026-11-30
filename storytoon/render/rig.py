@@ -139,6 +139,30 @@ class Rig:
                 pm[name] = m
         return bm, pm
 
+    def posed_bbox(self, pose: Pose) -> tuple[float, float, float, float]:
+        """Khung bao (l, t, r, b) các bộ phận mặt trước ở tư thế `pose`, toạ độ canvas nhân vật."""
+        _, part_m = self.solve(pose)
+        inv = 1.0 / self.image_scale
+        xs: list[float] = []
+        ys: list[float] = []
+        for part in self.parts:
+            if part.view and part.view != "front":
+                continue
+            img = part.images.get(part.default) if part.slot else part.images.get("default")
+            m = part_m.get(part.bone)
+            if img is None or m is None:
+                continue
+            full = _cat(m, _T(*part.offset), skia.Matrix.Scale(inv, inv))
+            w, h = img.width(), img.height()
+            for cx, cy in ((0, 0), (w, 0), (0, h), (w, h)):
+                p = full.mapXY(cx, cy)
+                xs.append(p.x())
+                ys.append(p.y())
+        if not xs:
+            rx, ry = self.root_pivot
+            return rx - self.height * 0.15, ry - self.height, rx + self.height * 0.15, ry
+        return min(xs), min(ys), max(xs), max(ys)
+
     def point(self, bone_m: dict[str, skia.Matrix], bone: str, pt: tuple[float, float]) -> tuple[float, float]:
         m = bone_m.get(bone)
         if m is None:

@@ -1206,28 +1206,6 @@ def scene_cho_xe_om_ven_duong(tod: str) -> Scene:
     return Scene(far, mid, slots=slots, signs=signs, floor_y=1740, parallax=(0.8, 1.0, 1.15))
 
 
-# =================================================================== 8. nền tối trừu tượng
-def scene_nen_toi_truu_tuong(tod: str) -> Scene:
-    s = new_surface()
-    c = s.getCanvas()
-    center, edge = ("#2c3a52", "#0c1220") if tod == "night" else ("#3a3836", "#121110")
-    c.drawRect(skia.Rect.MakeWH(W, H), rad_paint(W / 2, H * 0.45, W * 0.62, [center, edge], [0, 1]))
-    P = Persp(f=1500, cx=W / 2, cy=1000, cam_h=1.6)
-    gp = stroke("#ffffff", 3, 0.06)
-    for x in range(-12, 13):
-        c.drawLine(*P.p(x * 0.8, 0, 1.2), *P.p(x * 0.8, 0, 30), gp)
-    z = 1.2
-    while z < 30:
-        c.drawLine(*P.p(-12, 0, z), *P.p(12, 0, z), gp)
-        z *= 1.25
-    c.drawRect(skia.Rect.MakeLTRB(0, 0, W, 1050), lin_paint((0, 0), (0, 1050), [(edge, 0.0), (edge, 0.0)]))
-    mid = s.makeImageSnapshot()
-    slots = {"center": frac_slot({"x": 0.50, "y": 0.98, "scale": 1.6}),
-             "left": frac_slot({"x": 0.36, "y": 0.98, "scale": 1.6}),
-             "right": frac_slot({"x": 0.64, "y": 0.98, "scale": 1.6})}
-    return Scene(None, mid, slots=slots, floor_y=slots["center"]["y"])
-
-
 # =================================================================== THƯ VIỆN MỞ RỘNG (procedural_library)
 # 16 địa điểm còn lại của catalog (procedural=false: không có trong bộ kiểm thử v1, provenance
 # 'procedural_library'). Mọi chữ vẽ vào pixel đều là TIẾNG ANH chung chung; chữ biển hiệu là lớp chữ thật (signs).
@@ -7614,7 +7592,6 @@ SCENES: dict[str, Callable[[str], Scene]] = {
     "cua_hang_cua_cuon_dong": scene_cua_hang_cua_cuon_dong,
     "phong_nhan_vien": scene_phong_nhan_vien,
     "cho_xe_om_ven_duong": scene_cho_xe_om_ven_duong,
-    "nen_toi_truu_tuong": scene_nen_toi_truu_tuong,
 }
 
 TOD_VI = {"day": "ban ngày", "night": "ban đêm", "dusk": "hoàng hôn", "indoor": "trong nhà đèn sáng",
@@ -7655,7 +7632,6 @@ def _tags(entry: dict, tod: str) -> list[str]:
         "store": ["cửa hàng", "tạp hoá", "cửa hàng tiện lợi", "24h", "shop"],
         "staff": ["phòng nhân viên", "văn phòng", "phòng sau", "kho"],
         "roadside": ["xe ôm", "trạm chờ", "ven đường", "đường quê"],
-        "abstract": ["nền tối", "trừu tượng", "chèn", "thoại"],
     }
     tags = []
     for k, v in extra.items():

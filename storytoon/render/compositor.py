@@ -25,7 +25,7 @@ import skia
 from ..config import get
 from ..paths import CHARACTERS
 from ..schema import CharacterInShot, Shot, Storyboard
-from .actions import Animator, seed_of
+from .actions import Animator, load_action, seed_of
 from .backend import FrameTarget, get_backend
 from .camera import Rect, Subject, base_rect, camera_at, clamp_rect
 from .effects import ShotEffects
@@ -33,7 +33,7 @@ from .encode import FrameWriter
 from .location import LocationAsset, Slot, load_location
 from .overlays import OverlaySet, build_overlays
 from .post import PostFX, graded_paint, grade_filter
-from . import seats
+from . import lie_spots, seats
 from .rig import Rig
 from .skutil import SAMPLING, SAMPLING_FAST, color, save_png
 from .timing import TimedLine, shot_duration, timed_lines
@@ -175,6 +175,10 @@ class ShotRenderer:
             if rig is None:
                 raise FileNotFoundError(f"Shot {self.shot.id}: không đọc được asset nhân vật {cis.id}")
             slot = self.loc.slot(cis.slot)
+            act = load_action(cis.action or "idle")
+            lie_mode, fit_len = "flat", None
+            if act.lie:
+                slot, lie_mode, fit_len = self._lying_slot(cis, act.name, slot)
             n = used.get(cis.slot, 0)
             used[cis.slot] = n + 1
             if n:  # hai nhân vật cùng slot -> xếp lệch nhau
@@ -184,15 +188,45 @@ class ShotRenderer:
             flip = 1.0 if cis.facing == "right" else -1.0
             rx, ry = rig.root_pivot
             hx, hy = rig.head_center()
-            subj = Subject(cis.id, slot.x, slot.y, slot.x + (hx - rx) * k * flip, slot.y + (hy - ry) * k,
-                           slot.y + (rig.head_top() - ry) * k, rig.height * k, int(flip))
+            if lie_mode == "upright" and slot.clip_bottom is not None:
+                # giường nhìn từ cuối giường: hạ người để mép chăn (clip_bottom) cắt ngang ngực -> chỉ thấy đầu, vai
+                chin = rig.head_box[3] if rig.head_box else hy + 0.06 * rig.height
+                chest = chin + 0.09 * rig.height
+                slot = Slot(slot.x, slot.clip_bottom + (ry - chest) * k, slot.scale, slot.clip_bottom, slot.pose)
             rig.upload(self.be)
-            anim = Animator(rig, cis, self.shot.id, self.tls, self.duration)
+            anim = Animator(rig, cis, self.shot.id, self.tls, self.duration, lie_mode=lie_mode)
+            if anim.lie_root is not None:
+                lr = anim.lie_root
+                if fit_len:   # giường/sofa: người nằm không dài quá chỗ nằm
+                    k = min(k, 0.94 * fit_len / max(1.0, lr["len"]))
+                # tâm đầu sau khi xoay nằm: (x, y) -> (rx + (y - ry) + X, ry - (x - rx) + Y)
+                lx, ly = rx + (hy - ry) + lr["x"], ry - (hx - rx) + lr["y"]
+                subj = Subject(cis.id, slot.x, slot.y, slot.x + (lx - rx) * k * flip, slot.y + (ly - ry) * k,
+                               slot.y - lr["thick"] * k, lr["thick"] * k, int(flip), lying=True, body_x=slot.x)
+            else:
+                subj = Subject(cis.id, slot.x, slot.y, slot.x + (hx - rx) * k * flip, slot.y + (hy - ry) * k,
+                               slot.y + (rig.head_top() - ry) * k, rig.height * k, int(flip))
             hair = _hair_color(definition.asset_id if definition and definition.asset_id else cis.id) \
                 if cis.view == "back" else None
             out.append(Actor(cis, rig, anim, slot, k, flip, subj, hair=hair, seat=_seat_for(cis, anim, slot)))
         out.sort(key=lambda a: a.slot.y)  # xa (y nhỏ) vẽ trước
         return out
+
+    def _lying_slot(self, cis: CharacterInShot, action: str, slot: Slot) -> tuple[Slot, str, float | None]:
+        """Chỗ nằm: (slot, lie_mode, chiều dài chỗ nằm px | None).
+
+        Lời kể / mô tả tư thế nói giường-sofa (hoặc đang ngủ) -> chỗ nằm vẽ sẵn của bối cảnh (lie_spots);
+        bối cảnh chỉ có giường nhìn từ cuối giường (slot 'bed' có clip_bottom) -> người thẳng sau mép chăn,
+        nhắm mắt ("upright"). Còn lại nằm sàn tại slot của nhân vật (bỏ clip_bottom: không nằm sau quầy)."""
+        text = " ".join([cis.pose or ""] + [ln.text for ln in self.shot.lines])
+        if lie_spots.wants_bed(action, text):
+            spot = lie_spots.spot_for(self.loc.id)
+            if spot:
+                return Slot(spot["x"], spot["y"], slot.scale, None, "lie"), "flat", spot["length"]
+            for name, s in self.loc.slots.items():
+                if s.clip_bottom is not None and ("bed" in name or "giuong" in name):
+                    return s, "upright", None
+        return Slot(slot.x, slot.y, slot.scale, None, slot.pose), "flat", None
 
     def _mark_over_shoulder(self) -> None:
         """view='back' + framing không phải wide + có người đối diện (view≠back) -> tiền cảnh qua vai.
@@ -477,9 +511,12 @@ class ShotRenderer:
         c.concat(cam)
         if a.slot.clip_bottom is not None:
             c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, a.slot.clip_bottom), skia.ClipOp.kIntersect, True)
-        else:  # bóng đổ dưới chân
+        else:  # bóng đổ dưới chân (người nằm: bóng dài theo thân)
             fx = a.slot.x + st.dx * a.k * a.flip
-            w = 120 * a.k * (1.0 if not a.anim.action.sit else 1.3)
+            if a.anim.lie_root is not None:
+                w = 0.47 * a.anim.lie_root["len"] * a.k
+            else:
+                w = 120 * a.k * (1.0 if not a.anim.action.sit else 1.3)
             self.shadow_paint.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 10 * a.k))
             c.drawOval(skia.Rect.MakeLTRB(fx - w, a.slot.y - 16 * a.k, fx + w, a.slot.y + 14 * a.k), self.shadow_paint)
         c.restore()

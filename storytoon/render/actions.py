@@ -39,6 +39,9 @@ class Action:
     ik: dict = field(default_factory=dict)
     ground: bool = False          # hạ hông để bàn chân chạm sàn sau khi gập chân (quỳ / ngồi xổm)
     hold: str | None = None       # vật cầm ở tay phải: "phone"
+    lie: bool = False             # nằm ngang: xoay cả người 90°, lưng chạm mặt sàn/giường (tính theo từng puppet)
+    eyes: str | None = None       # ép trạng thái mắt cả shot ("closed": ngủ / bất tỉnh / chết) — không chớp
+    still: bool = False           # bất động: không thở, đầu không lắc (bất tỉnh / chết)
 
 
 def ease(u: float) -> float:
@@ -69,7 +72,25 @@ def _parse(name: str, data: dict) -> Action:
                   duration=float(data.get("duration", 2.0)) or 2.0, tracks=tracks, slots=data.get("slots") or {},
                   move_x_per_s=float((data.get("move") or {}).get("x_per_s", 0.0)), sit=bool(data.get("sit", False)),
                   default_expression=data.get("default_expression"), ik=dict(data.get("ik") or {}),
-                  ground=bool(data.get("ground", False)), hold=data.get("hold"))
+                  ground=bool(data.get("ground", False)), hold=data.get("hold"),
+                  lie=bool(data.get("lie", False)), eyes=data.get("eyes"), still=bool(data.get("still", False)))
+
+
+LYING_ACTIONS = frozenset({"lie", "sleep", "dead"})
+
+
+def lying_root(rig: Rig, pose_wo_root: dict[str, dict[str, float]]) -> dict[str, float]:
+    """Xoay root -90° quanh điểm chân để người nằm ngang: thân nằm giữa (theo x) điểm chân và lưng chạm
+    đường sàn (y của điểm chân). Tính từ khung bao thật của puppet ở tư thế tay/chân của động tác.
+
+    Xoay -90° quanh (rx, ry): (x, y) -> (rx + (y - ry), ry - (x - rx)).
+    """
+    pose: Pose = {b: BonePose(d.get("r", 0.0), d.get("x", 0.0), d.get("y", 0.0), d.get("sx", 1.0), d.get("sy", 1.0))
+                  for b, d in pose_wo_root.items() if b != "root"}
+    l, t, r, b = rig.posed_bbox(pose)
+    rx, ry = rig.root_pivot
+    # "len"/"thick": dài (đầu→chân) và dày (bề ngang thân) khi nằm — compositor dùng để co vừa giường, khung hình, bóng
+    return {"r": -90.0, "x": ry - (t + b) / 2.0, "y": l - rx, "len": b - t, "thick": r - l}
 
 
 # ------------------------------------------------------------------ IK / chạm sàn (theo tỉ lệ từng puppet)
@@ -248,10 +269,16 @@ class FrameState:
 class Animator:
     """Trạng thái động của 1 nhân vật trong 1 shot."""
 
-    def __init__(self, rig: Rig, cis: CharacterInShot, shot_id: str, lines: list[TimedLine], duration: float) -> None:
+    def __init__(self, rig: Rig, cis: CharacterInShot, shot_id: str, lines: list[TimedLine], duration: float,
+                 *, lie_mode: str = "flat") -> None:
+        """lie_mode (chỉ cho động tác nằm): "flat" = nằm ngang trên sàn/giường nhìn ngang;
+        "upright" = giường nhìn từ cuối giường (slot có clip_bottom): giữ thân thẳng sau mép chăn, chỉ nhắm mắt."""
         self.rig = rig
         self.cis = cis
         self.action = load_action(cis.action or "idle")
+        self.lie_root: dict[str, float] | None = None
+        if self.action.lie and lie_mode == "flat" and "root" in rig.bones:
+            self.lie_root = lying_root(rig, sample_action(self.action, 0.0))
         self.talk = load_action("talk")
         self.lines = [tl for tl in lines if tl.line.speaker == cis.id]
         self.seed = seed_of(shot_id, cis.id)
@@ -321,8 +348,14 @@ class Animator:
                 return TALK_SHAPES[rng.randrange(len(TALK_SHAPES))]
         return self.rest_mouth
 
+    @property
+    def lying(self) -> bool:
+        return self.lie_root is not None
+
     def eyes(self, t: float) -> str:
-        if self.base_eyes == "closed":
+        if self.action.eyes in self.rig.slot_states.get("eyes", ()):
+            return self.action.eyes
+        if self.action.eyes == "closed" or self.base_eyes == "closed":
             return "closed"
         for bt in self.blinks:
             d = t - bt
@@ -346,16 +379,20 @@ class Animator:
                 for bone, r in sol.items():
                     d = ch.setdefault(bone, {})
                     d["r"] = d.get("r", 0.0) * (1 - w) + r * w
+        if self.lie_root is not None:
+            ch["root"] = {k: self.lie_root[k] for k in ("r", "x", "y")}
         pose: Pose = {}
         for bone, d in ch.items():
             pose[bone] = BonePose(d.get("r", 0.0), d.get("x", 0.0), d.get("y", 0.0), d.get("sx", 1.0), d.get("sy", 1.0))
-        # thở: ngực phồng nhẹ (scale quanh eo), vai nâng theo
-        br = math.sin(t * math.tau / 3.6 + self.phase)
-        tp = pose.setdefault("torso", BonePose())
-        tp.sy *= 1.0 + 0.010 * br
-        tp.sx *= 1.0 + 0.004 * br
-        hp = pose.setdefault("head", BonePose())
-        hp.r += 0.6 * math.sin(t * math.tau / 5.3 + self.phase * 1.7)
+        if not self.action.still:
+            # thở: ngực phồng nhẹ (scale quanh eo), vai nâng theo; ngủ thở chậm hơn
+            period = 5.0 if self.action.eyes == "closed" else 3.6
+            br = math.sin(t * math.tau / period + self.phase)
+            tp = pose.setdefault("torso", BonePose())
+            tp.sy *= 1.0 + 0.010 * br
+            tp.sx *= 1.0 + 0.004 * br
+            hp = pose.setdefault("head", BonePose())
+            hp.r += (0.25 if self.action.lie else 0.6) * math.sin(t * math.tau / 5.3 + self.phase * 1.7)
         if self.sit_drop:
             pose.setdefault("hip", BonePose()).y += self.sit_drop
         slots = {"eyes": self.eyes(t), "brows": self.base_brows, "mouth": self.mouth(t), "view": self.view}

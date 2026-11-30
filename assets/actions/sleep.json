@@ -1,0 +1,12 @@
+{
+ "name": "sleep",
+ "loop": true,
+ "duration": 5.0,
+ "lie": true,
+ "eyes": "closed",
+ "tracks": {
+  "arm_l_up": [[0, 6]],
+  "arm_r_up": [[0, -6]],
+  "head": [[0, 7]]
+ }
+}

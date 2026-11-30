@@ -390,22 +390,6 @@
       "note": "v1: có thể giả lập bằng cua_hang_loi_ke / cua_hang_quay_thu_ngan + effect 'cctv' + overlay 'cctv'."
     },
     {
-      "id": "nen_toi_truu_tuong",
-      "name_vi": "Nền tối trừu tượng (sân khấu chèn/thoại)",
-      "kind": "abstract_dark",
-      "time_variants": ["night", "indoor"],
-      "layout": "Gradient xuyên tâm navy-than, tâm sáng hơn; tuỳ chọn lưới gạch sàn mờ (α 0.06). Dùng cho bán thân, chèn đạo cụ, khung chỉ phụ đề, nhìn từ trên xuống.",
-      "palette": {"center": "#2c3a52", "edge": "#0c1220", "grid": "#ffffff"},
-      "slots": {
-        "center": {"x": 0.50, "y": 0.98, "scale": 1.6},
-        "left": {"x": 0.36, "y": 0.98, "scale": 1.6},
-        "right": {"x": 0.64, "y": 0.98, "scale": 1.6}
-      },
-      "signs": [],
-      "flow_prompt": "Plain dark navy radial gradient background with a slightly lighter center, faint low-opacity floor tile grid, heavy vignette, film grain",
-      "procedural": true
-    },
-    {
       "id": "bep_nha_hang",
       "name_vi": "Bếp nhà hàng + cửa kho đông",
       "name_en": "Restaurant kitchen with walk-in freezer door",

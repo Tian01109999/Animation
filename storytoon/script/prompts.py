@@ -111,11 +111,19 @@ người kể không bắt buộc người kể phải xuất hiện.
   - Hai nhân vật trong cùng shot không được trùng slot.
 - action (chỉ các giá trị): {", ".join(vocab.ACTIONS)}. Người đang nói → "talk"; đi vào/đi ra → "walk"; \
 ngồi → "sit"; chỉ tay → "point"; đồng ý → "nod"; từ chối → "shake_head"; sợ hãi/run rẩy → "scared"; \
-chạy/bỏ chạy → "run"; quỳ → "kneel"; ngồi xổm / cúi lục tìm → "squat"; nằm / bất tỉnh / ngủ dưới sàn → "lie"; \
+chạy/bỏ chạy → "run"; quỳ → "kneel"; ngồi xổm / cúi lục tìm → "squat"; \
+đang ngủ (trên giường/sofa/nệm) → "sleep"; chết / thi thể / xác / bất tỉnh / ngất / nằm bất động / hôn mê → "dead"; \
+nằm nhưng còn thức (nằm trằn trọc, nằm nhìn trần nhà) → "lie"; \
 nghe/gọi điện thoại → "phone_call"; bịt miệng (sốc, nín thở) → "cover_mouth"; che mặt khóc → "cover_face"; \
 chắp tay chào / van xin / cầu nguyện → "pray"; khoanh tay → "cross_arms"; đặt tay lên ngực (xúc động, thề) → \
 "hand_on_chest"; tay chống cằm suy nghĩ → "think"; tay ôm trán (mệt, bất lực) → "facepalm"; ôm đầu hoảng loạn → \
 "hold_head"; còn lại "idle". Đừng để cả phim chỉ idle/talk: chọn động tác đúng câu chuyện.
+- Người nằm (sleep / dead / lie) PHẢI có trong `characters` của shot kể/miêu tả họ: lời kể "Lan nằm trên giường", \
+"phát hiện thi thể của Lan", "Linh nằm bất động dưới đất", "Thu đang ngủ" → thêm đúng nhân vật đó với action tương \
+ứng (KHÔNG để shot trống chỉ có nền, KHÔNG dùng idle/đứng cho người đang nằm). Người phát hiện đứng ở slot khác \
+(left/right) với action scared/cover_mouth. Ghi chỗ nằm vào `pose` ("nằm trên giường", "nằm dưới đất", \
+"nằm trên sofa") — app tự đặt người lên giường/sofa có sẵn trong bối cảnh hoặc nằm trên sàn. Người chết/ngủ \
+không nói (không có lời thoại của họ trong shot đó).
 - expression: {", ".join(vocab.EXPRESSIONS)}. "evil" cho nụ cười/ánh mắt nham hiểm của kẻ phản diện; \
 "nervous" lo lắng toát mồ hôi; "shocked" sốc mắt trợn; "crying" khóc; "tired" mệt/thâm quầng (ca đêm); \
 "smirk" cười nhếch mép. Đổi biểu cảm theo cảm xúc từng câu, không để neutral cả phim.

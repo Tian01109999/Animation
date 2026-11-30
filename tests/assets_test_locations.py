@@ -38,7 +38,7 @@ class TestLocationLibrary(unittest.TestCase):
         cls.ins = {e["id"]: e for e in cls.cat["inserts"]}
 
     def test_all_procedural_ids_have_generators(self):
-        self.assertEqual(len(PROC_LOC), 8)
+        self.assertEqual(len(PROC_LOC), 7)   # đã bỏ nền tối trừu tượng (không có đồ họa)
         for e in PROC_LOC:
             self.assertIn(e["id"], locgen.SCENES, e["id"])
 
@@ -76,7 +76,7 @@ class TestLocationLibrary(unittest.TestCase):
                     self.assertFalse(loc.placeholder)
                     self.assertEqual(loc.size, (W, H))
                     self.assertTrue(loc.layers)
-        self.assertGreaterEqual(n, 18)
+        self.assertGreaterEqual(n, 16)
 
     def test_stub_locations_have_flow_prompt(self):
         for e in CAT_LOC:
@@ -139,7 +139,7 @@ class TestGenerators(unittest.TestCase):
             meta = json.loads(png.with_suffix(".json").read_text(encoding="utf-8"))
             self.assertEqual(meta["params"]["hour"], 4)
             self.assertEqual(meta["style"], "cutout")
-            folder = locgen.make_location("nen_toi_truu_tuong__indoor", td)
+            folder = locgen.make_location("phong_nhan_vien__indoor", td)
             self.assertTrue((folder / "bg.png").is_file())
             meta = json.loads((folder / "location.json").read_text(encoding="utf-8"))
             self.assertEqual(meta["time_of_day"], "indoor")

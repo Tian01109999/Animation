@@ -329,6 +329,9 @@ def finalize(
     for i, shot in enumerate(kept, start=1):
         shot.id = f"s{i:03d}"
     sb.shots = kept
+    # người nằm (ngủ / bất tỉnh / thi thể) phải nằm thật trong khung, không đứng / không vắng mặt
+    from .lying import normalize as normalize_lying
+    normalize_lying(sb)
 
     for c in sb.characters:
         if c.voice not in vocab.KNOWN_VOICES and not (c.voice or "").startswith("vi-VN-"):

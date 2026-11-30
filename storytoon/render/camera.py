@@ -49,6 +49,8 @@ class Subject:
     top_y: float
     height: float
     facing: int  # +1 phải, -1 trái
+    lying: bool = False             # nằm ngang (ngủ / bất tỉnh / chết): head_y gần sàn, height = độ dày thân
+    body_x: float | None = None     # tâm thân theo x khi nằm (khung trung bình lấy giữa người, không chỉ đầu)
 
 
 def clamp_rect(r: Rect, bw: float, bh: float) -> Rect:
@@ -72,16 +74,20 @@ def base_rect(framing: str, bw: float, bh: float, aspect: float, subjects: list[
         return clamp_rect(Rect((bw - w) / 2, (bh - h) / 2 if framing != "wide" else bh - h, w, h), bw, bh)
     if framing == "medium":
         group = [focus] if focus else subjects
-        xs = [s.head_x for s in group]
+
+        def mx(s: Subject) -> float:   # người nằm: giữa đầu và tâm thân để thấy cả người
+            return (s.head_x + s.body_x) / 2 if s.lying and s.body_x is not None else s.head_x
+        xs = [mx(s) for s in group]
         cx = (min(xs) + max(xs)) / 2
         if focus and len(subjects) > 1:
-            cx = focus.head_x * 0.75 + (sum(s.head_x for s in subjects) / len(subjects)) * 0.25
+            cx = mx(focus) * 0.75 + (sum(mx(s) for s in subjects) / len(subjects)) * 0.25
         if focus and focus_x_frac is not None:
-            cx = focus.head_x + (0.5 - focus_x_frac) * w
-        top = min(s.top_y for s in group) - 0.12 * h
+            cx = mx(focus) + (0.5 - focus_x_frac) * w
+        # người nằm sát sàn: đặt thân ở ~60% chiều cao khung thay vì sát mép trên
+        top = min((s.head_y - 0.6 * h) if s.lying else (s.top_y - 0.12 * h) for s in group)
         return clamp_rect(Rect(cx - w / 2, top, w, h), bw, bh)
     s = focus or subjects[0]
-    look = 0.07 * w * s.facing
+    look = 0.0 if s.lying else 0.07 * w * s.facing
     if focus_x_frac is not None:
         look = (0.5 - focus_x_frac) * w
     cy_frac = 0.42 if framing == "close" else 0.47

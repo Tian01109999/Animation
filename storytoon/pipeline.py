@@ -124,10 +124,11 @@ def save_storyboard(pr: Project, sb: Storyboard, *, timed: bool = False) -> Path
 
 def load_render_storyboard(pr: Project) -> tuple[Storyboard, bool]:
     """Storyboard cho renderer: bản timed nếu còn khớp storyboard.json, không thì bản gốc. Trả (sb, có_timing)."""
+    from .script.lying import normalize as normalize_lying   # storyboard tách từ bản cũ: người nằm vẫn đứng/vắng
     st = _State(pr)
     if pr.timed.exists() and st.get("audio").get("input") == _audio_input_hash(pr):
-        return Storyboard.model_validate_json(pr.timed.read_text(encoding="utf-8")), True
-    return load_storyboard(pr), False
+        return normalize_lying(Storyboard.model_validate_json(pr.timed.read_text(encoding="utf-8"))), True
+    return normalize_lying(load_storyboard(pr)), False
 
 
 # ======================================================================= state + log
