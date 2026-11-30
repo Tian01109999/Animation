@@ -58,7 +58,9 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(library.known_sfx(name), key, name)
         self.assertIsNone(library.known_sfx('spaceship_laser_xyz'))
         self.assertEqual(library.sfx('rain').kind, 'ambience')
-        self.assertEqual(library.sfx('scream').kind, 'oneshot')
+        self.assertEqual(library.sfx('door_knock').kind, 'oneshot')
+        for gone in ('scream', 'shriek', 'yell', 'man_yell', 'horror_scream', 'crowd_panic', 'crowd_screaming'):
+            self.assertIsNone(library.known_sfx(gone), gone)      # tiếng hét đã bỏ khỏi kho
 
     def test_music_rotates_tracks_within_a_mood(self):
         picks = [mixer.resolve_music('horror', nth, 'Phim A') for nth in range(3)]

@@ -32,8 +32,8 @@ from .effects import ShotEffects
 from .encode import FrameWriter
 from .location import LocationAsset, Slot, load_location
 from .overlays import OverlaySet, build_overlays
-from .post import PostFX, graded_paint, grade_filter
-from . import lie_spots, seats
+from .post import PostFX, graded_paint, grade_filter, lifeless_paint
+from . import furniture, lie_spots, seats
 from .rig import Rig
 from .skutil import SAMPLING, SAMPLING_FAST, color, save_png
 from .timing import TimedLine, shot_duration, timed_lines
@@ -109,6 +109,7 @@ class ShotRenderer:
         self.scene_actors = [a for a in self.actors if not a.over_shoulder]
         self.os_actors = [a for a in self.actors if a.over_shoulder]
         self.focus = self._pick_focus()
+        self.props = [] if self.loc.is_insert else self._make_props()
         self.char_paint = graded_paint(self.tod, for_character=True)
         self.back_paint = skia.Paint(AntiAlias=True, ColorFilter=skia.ColorFilters.Compose(
             skia.ColorFilters.Matrix(_darken(0.5)), grade_filter(self.tod, True)))
@@ -211,6 +212,69 @@ class ShotRenderer:
             out.append(Actor(cis, rig, anim, slot, k, flip, subj, hair=hair, seat=_seat_for(cis, anim, slot)))
         out.sort(key=lambda a: a.slot.y)  # xa (y nhỏ) vẽ trước
         return out
+
+    def _make_props(self) -> list[tuple[str, float, float, float, list[str], float | None]]:
+        """Đạo cụ (bàn / chai / cốc) -> [(kind, x, floor_y, u, items, width)] trong toạ độ bối cảnh.
+
+        Vị trí: slot chỉ định; không thì bàn đặt giữa hai người xa nhau nhất (thường ngồi đối diện),
+        có 1 người thì trước mặt người đó, không có ai thì giữa khung. Tỉ lệ theo chiều cao nhân vật."""
+        out = []
+        people = [a for a in self.scene_actors if a.anim.lie_root is None]
+        ref_h = (sum(a.rig.height * a.k for a in people) / len(people)) if people else None
+        for i, p in enumerate(self.shot.props):
+            kind = furniture.resolve(p.kind)
+            if kind is None:
+                log.warning("Shot %s: không có đạo cụ '%s' — bỏ qua", self.shot.id, p.kind)
+                continue
+            items = [n for n in (furniture.resolve(x) for x in p.items) if n and not furniture.is_table(n)]
+            width = None
+            pair = None
+            if not p.slot and len(people) >= 2:
+                ps = sorted(people, key=lambda a: a.slot.x)
+                a, b = ps[0], ps[-1]
+                # cặp quay mặt vào nhau gần nhất: người hướng phải xa nhất bên trái + người hướng trái gần nhất
+                rights = [q for q in ps if q.flip > 0]
+                lefts = [q for q in ps if q.flip < 0]
+                if rights and lefts and rights[-1].slot.x < lefts[0].slot.x:
+                    a, b = rights[-1], lefts[0]
+                h = (a.rig.height * a.k + b.rig.height * b.k) / 2
+                if abs(b.slot.x - a.slot.x) - 0.2 * h <= 1.0 * h:   # đủ gần để ngồi chung 1 bàn
+                    pair = (a, b, h)
+            if p.slot:
+                s = self.loc.slot(p.slot)
+                x, y = s.x, s.y
+                h = ref_h if ref_h else s.scale * self.loc.char_px_per_unit * 1000
+            elif pair:
+                a, b, h = pair
+                x, y = (a.slot.x + b.slot.x) / 2, (a.slot.y + b.slot.y) / 2
+                if furniture.is_table(kind):   # mép bàn che đầu gối hai người ngồi đối diện
+                    width = max(0.32 * h, abs(b.slot.x - a.slot.x) - 0.2 * h)
+            elif people:
+                # xa nhau / chỉ 1 người: trước mặt người đang ngồi (ưu tiên), rồi người được lấy nét
+                a = next((q for q in people if q.anim.action.sit), None) or \
+                    (self.focus if self.focus in people else people[0])
+                h = a.rig.height * a.k
+                x, y = a.slot.x + a.flip * (0.42 if a.anim.action.sit else 0.36) * h, a.slot.y
+            else:
+                s = self.loc.slot("center")
+                x, y = s.x, s.y
+                h = s.scale * self.loc.char_px_per_unit * 1000
+            if i and not p.slot and not furniture.is_table(kind):
+                x += 0.18 * h * i       # vật đứng riêng thứ 2, 3… không chồng lên nhau
+            out.append((kind, x, y, h / 1000.0, items, width))
+        return out
+
+    def _draw_props(self, c: skia.Canvas, cam: skia.Matrix) -> None:
+        if not self.props:
+            return
+        c.save()
+        c.resetMatrix()
+        c.concat(cam)
+        c.saveLayer(None, self.char_paint)        # cùng chỉnh màu ngày/đêm với nhân vật
+        for kind, x, y, u, items, width in self.props:
+            furniture.draw_prop(c, kind, x, y, u, items, width)
+        c.restore()
+        c.restore()
 
     def _lying_slot(self, cis: CharacterInShot, action: str, slot: Slot) -> tuple[Slot, str, float | None]:
         """Chỗ nằm: (slot, lie_mode, chiều dài chỗ nằm px | None).
@@ -466,6 +530,14 @@ class ShotRenderer:
             c.drawImage(img, 0, 0, SAMPLING, p)
             c.restore()
 
+    def _actor_paint(self, a: Actor) -> skia.Paint:
+        """Paint vẽ nhân vật: chết -> đen trắng (vẫn giữ chỉnh màu theo thời điểm)."""
+        if not getattr(a.anim, "lifeless", False):
+            return self.char_paint
+        if getattr(self, "_lifeless_paint", None) is None:
+            self._lifeless_paint = lifeless_paint(self.char_paint)
+        return self._lifeless_paint
+
     def _back_paint_for(self, paint: skia.Paint) -> skia.Paint:
         if paint is self.char_paint:
             return self.back_paint
@@ -501,7 +573,8 @@ class ShotRenderer:
             m = skia.Matrix.Concat(base, bm.get(torso, skia.Matrix()))
             c.save()
             c.concat(m)
-            c.drawImageRect(b.image, skia.Rect.MakeXYWH(x - bw / 2, y - bh / 2, bw, bh), SAMPLING, self.char_paint)
+            c.drawImageRect(b.image, skia.Rect.MakeXYWH(x - bw / 2, y - bh / 2, bw, bh), SAMPLING,
+                            self._actor_paint(a))
             c.restore()
 
     def _draw_actor(self, c: skia.Canvas, a: Actor, t: float, cam: skia.Matrix) -> None:
@@ -534,7 +607,7 @@ class ShotRenderer:
             c.concat(cam)
             c.clipRect(skia.Rect.MakeLTRB(-1e5, -1e5, 1e5, a.slot.clip_bottom), skia.ClipOp.kIntersect, True)
             c.resetMatrix()
-        self._draw_rig(c, a, base, st, self.char_paint)
+        self._draw_rig(c, a, base, st, self._actor_paint(a))
         if a.anim.action.hold and a.cis.view != "back":
             _draw_hold(c, a.rig, base, st.pose, a.anim.action.hold)
         if self.badges:
@@ -561,7 +634,7 @@ class ShotRenderer:
             m = skia.Matrix.Concat(base_m, m)
         sig = OVER_SHOULDER_BLUR * self.H / 1080
         c.saveLayer(None, skia.Paint(ImageFilter=skia.ImageFilters.Blur(sig, sig, skia.TileMode.kDecal, None)))
-        self._draw_rig(c, a, m, st, self.char_paint)
+        self._draw_rig(c, a, m, st, self._actor_paint(a))
         c.restore()
 
     def _render_scene(self, c: skia.Canvas, t: float, frame_index: int, hide: set[str] | None = None) -> None:
@@ -592,6 +665,7 @@ class ShotRenderer:
                 c.restore()
             else:
                 self._draw_actor(c, a, t, cam)
+        self._draw_props(c, cam)       # bàn trước người ngồi: che đầu gối như bàn thật
         if self.work_near:
             if self.static and self.plate_near is not None:
                 c.drawImage(self.plate_near, 0, 0)

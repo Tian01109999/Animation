@@ -57,6 +57,13 @@ class Line(BaseModel):
     visemes: list[tuple[float, str]] | None = None
 
 
+class ShotProp(BaseModel):
+    """Đạo cụ trong cảnh (render/furniture.py): bàn (+ chai/cốc trên mặt bàn) hoặc 1 chai/cốc đứng riêng."""
+    kind: str
+    items: list[str] = Field(default_factory=list)   # chỉ với bàn: vật đặt trên mặt bàn, trái -> phải
+    slot: str | None = None                           # null = tự đặt (giữa hai người / trước mặt người ngồi)
+
+
 class Shot(BaseModel):
     id: str
     location: str
@@ -73,6 +80,7 @@ class Shot(BaseModel):
     duration: float | None = None
     effects: list[str] = Field(default_factory=list)   # tên trong SHOT_EFFECTS
     transition: Transition = "cut"                     # chuyển cảnh VÀO shot này
+    props: list[ShotProp] = Field(default_factory=list)   # bàn / chai / cốc vẽ trong cảnh
 
 
 class CharacterDef(BaseModel):

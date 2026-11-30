@@ -20,6 +20,16 @@ def _seat_list() -> str:
     return " | ".join(SEATS) + " | none"
 
 
+def _table_list() -> str:
+    from ..render.furniture import NAMES_VI, TABLES
+    return ", ".join(f"{k} ({NAMES_VI.get(k, k)})" for k in TABLES)
+
+
+def _item_list() -> str:
+    from ..render.furniture import ITEMS, NAMES_VI
+    return ", ".join(f"{k} ({NAMES_VI.get(k, k)})" for k in ITEMS)
+
+
 def _sound_section() -> str:
     """Mục âm thanh của prompt, lấy từ thư viện nhạc/hiệu ứng (catalog) để AI chọn đúng ngữ cảnh."""
     from ..audio import library
@@ -94,7 +104,8 @@ Nếu lời đã ngắn thì subtitle = nguyên văn.
 5. Qua vai / sau lưng: view="back" cho nhân vật đang đối diện mối đe doạ (cửa kính, lối kệ tối, hành lang).
 6. CCTV: overlay cctv + effects ["cctv"]; ma/thực thể "chỉ thấy trên camera"; số người tăng 1→2 gây rợn.
 7. Infographic: timeline / map_card / info_card, 3-5 s, min_duration 3.5-4.5.
-8. Khung đen chỉ có phụ đề: location = "insert:black_frame_text" nếu có trong kho, characters [], 1.5-2.5 s.
+8. KHÔNG dùng khung đen / khung trống. Câu chỉ có lời kể mà không có ảnh chèn hợp: giữ nguyên bối cảnh + nhân vật \
++ framing của shot trước (nối tiếp cảnh), camera static.
 Chu kỳ điển hình: 1 → 2 → 4 → 5 → 2 → 6 → 4 … Giờ giấc truyền bằng time_card hoặc timestamp CCTV.
 
 ### 2.2 Hiệu ứng & chuyển cảnh
@@ -138,6 +149,13 @@ asset có back_view=true. Mặc định "front".
 (quán vỉa hè → plastic_stool; nhà → wooden_chair/sofa/armchair; văn phòng → office_chair; bệnh viện → visitor_chair \
 hoặc wheelchair; thời xưa/chùa → carved_chair; ngoài trời làng quê → bench/log_stump). "none" nếu bối cảnh đã \
 có chỗ ngồi (sofa, ghế băng vẽ sẵn) hoặc ngồi bệt. Không ngồi thì để null.
+- props (của shot): bàn + chai lọ / cốc vẽ trong cảnh — bàn: {_table_list()}; vật: {_item_list()}. \
+Dùng khi người NGỒI ăn uống / nói chuyện / làm việc quanh bàn (quán ăn, nhậu, cà phê, bữa cơm, phòng thẩm vấn, \
+văn phòng) hoặc lời kể nhắc rõ đồ vật (chai rượu, lọ thuốc, cốc nước). Mỗi shot tối đa 1 bàn, items ≤ 4 vật hợp \
+cảnh (quán nhậu → plastic_table + beer_bottle/beer_glass; cà phê → round_cafe_table + paper_cup/mug; bữa cơm nhà → \
+dining_table/low_tray_table + teapot/tea_cup/soy_sauce; thẩm vấn → metal_table + water_glass; văn phòng → \
+office_desk + mug; bệnh viện → medicine_bottle/water_bottle). slot = null để app tự đặt giữa hai người ngồi đối diện \
+hoặc trước mặt người ngồi. Giữ cùng bàn + đồ vật qua các shot liên tiếp ở cùng bối cảnh. Không có thì [].
 
 ## 4. Lớp chữ (overlays) — đặc trưng của phong cách
 - nametag: LẦN ĐẦU mỗi nhân vật xuất hiện trong khung hình (nếu lần đầu là shot wide xa thì đặt ở shot \

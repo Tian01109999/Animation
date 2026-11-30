@@ -107,10 +107,13 @@ def new_project(name: str, script_text: str = "") -> Project:
 def load_storyboard(pr: Project) -> Storyboard:
     if not pr.storyboard.exists():
         raise PipelineError(f"Chưa có storyboard.json trong {pr.dir} — chạy bước 'Tách kịch bản' trước.")
+    from .script.blank_shots import fill_blank_shots
     try:
-        return Storyboard.model_validate_json(pr.storyboard.read_text(encoding="utf-8"))
+        sb = Storyboard.model_validate_json(pr.storyboard.read_text(encoding="utf-8"))
     except ValueError as e:
         raise PipelineError(f"storyboard.json không hợp lệ: {e}") from e
+    fill_blank_shots(sb)      # storyboard cũ dùng khung đen trống (đã bỏ khỏi kho) -> nối tiếp cảnh trước
+    return sb
 
 
 def save_storyboard(pr: Project, sb: Storyboard, *, timed: bool = False) -> Path:
@@ -124,11 +127,15 @@ def save_storyboard(pr: Project, sb: Storyboard, *, timed: bool = False) -> Path
 
 def load_render_storyboard(pr: Project) -> tuple[Storyboard, bool]:
     """Storyboard cho renderer: bản timed nếu còn khớp storyboard.json, không thì bản gốc. Trả (sb, có_timing)."""
+    from .script.blank_shots import fill_blank_shots       # storyboard cũ: khung đen trống -> nối tiếp cảnh trước
     from .script.lying import normalize as normalize_lying   # storyboard tách từ bản cũ: người nằm vẫn đứng/vắng
     st = _State(pr)
     if pr.timed.exists() and st.get("audio").get("input") == _audio_input_hash(pr):
-        return normalize_lying(Storyboard.model_validate_json(pr.timed.read_text(encoding="utf-8"))), True
-    return normalize_lying(load_storyboard(pr)), False
+        sb, timed = Storyboard.model_validate_json(pr.timed.read_text(encoding="utf-8")), True
+    else:
+        sb, timed = load_storyboard(pr), False
+    fill_blank_shots(sb)
+    return normalize_lying(sb), timed
 
 
 # ======================================================================= state + log
@@ -179,7 +186,9 @@ def _audio_input_hash(pr: Project) -> str:
     library = b"".join(p.read_bytes() for p in (paths.MUSIC / "catalog.json", paths.SFX / "catalog.json",
                                                 paths.LOCAL_SFX / "catalog.json")
                        if p.exists())                                # đổi kho nhạc/hiệu ứng → trộn lại
-    return _sha(sb, script, tts, mix, library, "audio-v5")   # v5: câu bị cắt qua nhiều shot đọc liền một lần
+    from .audio.voice_cast import raw_bytes as cast_bytes   # giọng chọn riêng cho nhân vật (tab Kho assets)
+    cast = cast_bytes(pr.dir)
+    return _sha(sb, script, tts, mix, library, "audio-v5", *([cast] if cast else []))   # v5: câu bị cắt qua nhiều shot đọc liền một lần
 
 
 class _FileLogHandler(logging.Handler):

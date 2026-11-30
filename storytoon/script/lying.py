@@ -80,7 +80,9 @@ def normalize(sb: Storyboard) -> Storyboard:
             if c.action in LYING:
                 if pose:
                     last_pose[(c.id, shot.location)] = pose
-                if c.action in ("sleep", "dead") and c.expression not in ("neutral", "sad", "tired"):
+                if c.action == "dead":
+                    c.expression = "neutral"          # người chết: mặt không biểu cảm
+                elif c.action == "sleep" and c.expression not in ("neutral", "sad", "tired"):
                     c.expression = "neutral"
         present = {c.id for c in shot.characters}
         # 2) + 3) lời kể nhắc người đang nằm / thi thể mà người đó không có trong khung

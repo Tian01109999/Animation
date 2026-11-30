@@ -422,23 +422,6 @@
    },
    "duration": 15.0
   },
-  "scream": {
-   "file": "scream.ogg",
-   "kind": "oneshot",
-   "use": "Tiếng hét thất thanh khi phát hiện xác / gặp ma.",
-   "aliases": [
-    "shriek",
-    "yell"
-   ],
-   "source": {
-    "title": "Demonic Woman Scream.wav",
-    "author": "nick121087",
-    "license": "CC0",
-    "page": "https://freesound.org/people/nick121087/sounds/333832/",
-    "freesound_id": 333832
-   },
-   "duration": 3.0
-  },
   "crying": {
    "file": "crying.ogg",
    "kind": "oneshot",
@@ -1324,22 +1307,6 @@
    },
    "duration": 15.49
   },
-  "man_yell": {
-   "file": "man_yell.ogg",
-   "kind": "oneshot",
-   "use": "Đàn ông hét lên (đau, hoảng, cảnh báo).",
-   "aliases": [
-    "shout",
-    "man_scream"
-   ],
-   "source": {
-    "title": "OpenGameArt: zombie-skeleton-monster-voice-effects — humanYell1.wav, humanYell2.wav",
-    "author": "ArcadeParty",
-    "license": "CC0",
-    "page": "https://opengameart.org/content/zombie-skeleton-monster-voice-effects"
-   },
-   "duration": 1.05
-  },
   "death_cry": {
    "file": "death_cry.ogg",
    "kind": "oneshot",
@@ -1355,22 +1322,6 @@
     "page": "https://opengameart.org/content/zombie-skeleton-monster-voice-effects"
    },
    "duration": 0.6
-  },
-  "horror_scream": {
-   "file": "horror_scream.ogg",
-   "kind": "oneshot",
-   "use": "Tiếng hét kinh hoàng vọng xa.",
-   "aliases": [
-    "distant_scream",
-    "terror_scream"
-   ],
-   "source": {
-    "title": "OpenGameArt: horror-scream1 — scream_horror1_0.mp3",
-    "author": "Vinrax",
-    "license": "CC0",
-    "page": "https://opengameart.org/content/horror-scream1"
-   },
-   "duration": 4.0
   },
   "ghost_groan": {
    "file": "ghost_groan.ogg",
@@ -1887,23 +1838,6 @@
     "author": "Mixkit",
     "license": "Mixkit Free License — use in your projects, no redistribution as standalone sounds",
     "page": "https://mixkit.co/free-sound-effects/applause/"
-   }
-  },
-  "crowd_panic": {
-   "file": "crowd_panic.ogg",
-   "kind": "ambience",
-   "use": "Đám đông hoảng loạn la hét, chạy tán loạn.",
-   "aliases": [
-    "panic",
-    "chaos",
-    "crowd_screaming"
-   ],
-   "duration": 18.72,
-   "source": {
-    "title": "Crowd panic. (Specially created effect)",
-    "author": "BBC Sound Effects",
-    "license": "BBC RemArc licence — personal, educational & research use only, no redistribution",
-    "page": "https://sound-effects.bbcrewind.co.uk/search?q=07005123"
    }
   },
   "car_alarm": {

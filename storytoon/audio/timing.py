@@ -76,10 +76,23 @@ def _tts_cfg(cfg: dict[str, Any] | None) -> dict[str, Any]:
     return dict(cfg.get("tts") or {})
 
 
-def build_voice_map(sb: Storyboard, tcfg: dict[str, Any]) -> dict[str, VoiceSpec]:
+def build_voice_map(sb: Storyboard, tcfg: dict[str, Any], overrides: dict[str, str] | None = None
+                    ) -> dict[str, VoiceSpec]:
     """speaker id -> VoiceSpec. Mặc định dùng ĐÚNG giọng + tốc độ trong cài đặt (người kể / nam / nữ), không tự biến
     đổi. Chỉ khi tts.auto_vary = true mới lệch pitch/rate theo tuổi và khi trùng giọng — với CapCut việc lệch pitch
-    làm bằng resample nên nghe như giọng khác / méo, vì vậy tắt mặc định."""
+    làm bằng resample nên nghe như giọng khác / méo, vì vậy tắt mặc định.
+    `overrides` (giọng chọn riêng trong tab Kho assets, đã lọc hợp lệ): nhân vật đó đọc đúng giọng đã chọn,
+    tốc độ chung, không lệch cao độ."""
+    out = _build_voice_map_auto(sb, tcfg)
+    if overrides:
+        rate = _fmt(_parse_pct(str(tcfg.get("rate", "+0%"))), "%")
+        for c in sb.characters:
+            if overrides.get(c.id):
+                out[c.id] = VoiceSpec(overrides[c.id], rate, "+0Hz")
+    return out
+
+
+def _build_voice_map_auto(sb: Storyboard, tcfg: dict[str, Any]) -> dict[str, VoiceSpec]:
     if not tcfg.get('auto_vary', True):
         base_rate = _parse_pct(str(tcfg.get("rate", "+0%")))
         engine, language = tcfg.get('engine', 'edge'), tcfg.get('language', 'vi')
@@ -436,7 +449,9 @@ def fill_timing(storyboard: Storyboard, project_dir: Path, cfg: dict[str, Any] |
     lip_dir = project_dir / "lipsync"
     audio_dir.mkdir(parents=True, exist_ok=True)
     tcfg = _tts_cfg(cfg)
-    vmap = build_voice_map(storyboard, tcfg)
+    from .voice_cast import active as cast_voices
+    vmap = build_voice_map(storyboard, tcfg, cast_voices(project_dir, tcfg.get('engine', 'edge'),
+                                                         tcfg.get('language', 'vi')))
     engine = tts.get_engine(tcfg.get('engine', 'edge'), language=tcfg.get('language', 'vi'))
 
     jobs: list[tuple[Line, VoiceSpec, Path]] = []

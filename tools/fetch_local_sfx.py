@@ -47,8 +47,6 @@ LICENSES = {
 WANTED: dict[str, tuple[str, str, float, str, list[str], list[tuple]]] = {
     'applause': ('oneshot', 'start', 8, 'Vỗ tay chúc mừng (tiệc cưới, sân khấu, khán giả).', ['clapping', 'cheering'],
                  [('mixkit', 'applause', ('applause', 'clap')), ('bbc', 'applause audience', 3, 30, ('applause',))]),
-    'crowd_panic': ('ambience', 'mid', 20, 'Đám đông hoảng loạn la hét, chạy tán loạn.', ['panic', 'chaos', 'crowd_screaming'],
-                    [('bbc', 'crowd screaming panic', 5, 90, ('scream', 'panic')), ('mixkit', 'crowd', ('scream', 'panic'))]),
     'elevator_ding': ('oneshot', 'start', 3, 'Chuông "ding" thang máy tới tầng.', ['ding', 'lift_bell'],
                       [('mixkit', 'ding', ('elevator', 'lift')), ('bbc', 'lift arrival bell', 0.3, 10, ('lift+bell', 'lift+chime', 'elevator+bell', 'lift+ping', 'lift+ding'))]),
     'furniture_drag': ('oneshot', 'start', 5, 'Kéo lê bàn ghế / sofa trên sàn (chặn cửa).', ['drag', 'push_sofa', 'barricade'],

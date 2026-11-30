@@ -169,7 +169,11 @@ def render_character(asset_id: str, action: str, expression: str, out: Path) -> 
     c.clear(skia.ColorTRANSPARENT)
     base = skia.Matrix.Scale(CHAR_K, CHAR_K)
     base.preTranslate(-l, -tp)
-    rig.draw(c, base, st.pose, st.slots, skia.Paint(AntiAlias=True))
+    paint = skia.Paint(AntiAlias=True)
+    if getattr(anim, "lifeless", False):        # nạn nhân: đen trắng như trong phim
+        from .render.post import lifeless_paint
+        paint = lifeless_paint(paint)
+    rig.draw(c, base, st.pose, st.slots, paint)
     if act.hold:
         _draw_hold(c, rig, base, st.pose, act.hold)
     save_png(surf.makeImageSnapshot(), out)
@@ -226,7 +230,8 @@ def build_layers(sb: Storyboard, project_dir: Path, location: str,
             if d is None or not d.asset_id:
                 continue
             action, expr = str(sel.get("action") or "idle"), str(sel.get("expression") or "neutral")
-            ckey = _key("char", d.asset_id, action, expr, _stamp(Path(CHARACTERS) / d.asset_id))
+            ckey = _key("char", d.asset_id, action, expr, _stamp(Path(CHARACTERS) / d.asset_id),
+                        "bw2" if action == "dead" else "")      # người chết đen trắng: bỏ ảnh cache cũ
             f = folder / f"char_{d.id}_{ckey}.png"
             size = _cached_size(f)
             if size is None:

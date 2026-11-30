@@ -144,6 +144,13 @@
         </div>
         <button type="button" id="change-asset">🔁 Đổi asset</button>
       </div>
+      <div class="voice-row" id="voice-row" hidden>
+        <label class="voice-pick">🎙 Giọng đọc
+          <select id="char-voice"></select></label>
+        <button type="button" id="char-voice-play">▶ Nghe thử</button>
+        <audio id="char-voice-audio" hidden></audio>
+        <div class="muted small" id="char-voice-note"></div>
+      </div>
       <div class="current-img"><img id="current-img" alt="Asset đang gán" hidden></div>
     </div>
   </div>
@@ -154,7 +161,8 @@
 <!-- ============================================================ Xuất phim -->
 <section class="panel" role="tabpanel" data-panel="export" hidden>
   <p class="muted">Chạy lần lượt: <b>Tách kịch bản</b> (bỏ qua nếu đã có storyboard) → <b>Tài sản</b> → <b>Âm thanh</b>
-    → <b>Dựng phim</b>. Bước nào đã xong và không đổi sẽ được dùng lại.</p>
+    → <b>Dựng phim</b>. Âm thanh và Dựng phim được tích sẽ luôn làm lại; Tách kịch bản và Tài sản đã xong và
+    không đổi sẽ được dùng lại.</p>
   <div class="row wrap" id="steps"></div>
   <label class="check"><input type="checkbox" id="force"> Làm lại từ đầu (bỏ cache)</label>
   <div class="card outdir" data-kind="video">

@@ -116,7 +116,7 @@ SFX: dict[str, tuple[str, str, str, float, str, list[str]]] = {
     'school_bell': ('Old school bell 1.ogg', 'oneshot', 'start', 8, 'Chuông trường reo, giờ vào/ra lớp.', ['bell_school']),
     'clock_tick': ('Clock ticking.ogg', 'ambience', 'mid', 15, 'Đồng hồ tích tắc trong căn phòng im lặng, chờ đợi, thời gian trôi.', ['ticking', 'clock']),
     # con người
-    'scream': ('Piercing shriek.ogg', 'oneshot', 'start', 3, 'Tiếng hét thất thanh khi phát hiện xác / gặp ma.', ['shriek', 'yell']),
+    # (đã bỏ tiếng hét 'scream' khỏi kho — không phù hợp)
     'crying': ('Cry of woman.ogg', 'oneshot', 'start', 10, 'Phụ nữ khóc nức nở.', ['cry', 'sobbing', 'weeping']),
     'baby_cry': ('Baby long wanting cry.ogg', 'oneshot', 'start', 8, 'Tiếng trẻ con khóc (đêm khuya, nhà hoang, ma trẻ con).', ['infant_cry']),
     'breathing': ('Heavy breathing 3.ogg', 'oneshot', 'mid', 10, 'Thở dốc vì sợ hãi / sau khi chạy / trốn trong bóng tối.', ['heavy_breathing', 'panting']),
@@ -189,7 +189,7 @@ FREESOUND_Q: dict[str, tuple[str, float, float]] = {
     'police_siren': ('police siren passing', 5, 40), 'alarm': ('security alarm', 3, 30),
     'fire_alarm': ('fire alarm bell', 3, 30), 'alarm_clock': ('alarm clock ringing', 2, 20),
     'school_bell': ('school bell ringing', 2, 20), 'clock_tick': ('clock ticking', 5, 120),
-    'scream': ('woman scream', 0.5, 5), 'crying': ('woman crying sobbing', 3, 40),
+    'crying': ('woman crying sobbing', 3, 40),
     'baby_cry': ('baby crying', 3, 30), 'breathing': ('scared heavy breathing', 3, 30),
     'sigh': ('sigh', 0.5, 4), 'cough': ('cough', 0.5, 5), 'laughter': ('group laughing', 2, 15),
     'evil_laugh': ('evil laugh', 1, 10), 'ghost': ('ghost moan', 2, 15), 'monster_growl': ('monster growl', 1, 10),
@@ -240,13 +240,11 @@ for _k, (_pack, _g, _mode, _kw, _use, _aliases, _kind) in EXTRA_RECIPES.items():
 # âm còn thiếu sau khi dùng Kenney/OpenGameArt: lấy từ Freesound (chỉ CC0)
 SFX.update({
     'applause': ('freesound', 'oneshot', 'start', 8, 'Vỗ tay chúc mừng (tiệc cưới, sân khấu).', ['clapping', 'cheering']),
-    'crowd_panic': ('freesound', 'ambience', 'mid', 20, 'Đám đông hoảng loạn la hét, chạy tán loạn.',
-                    ['panic', 'chaos', 'crowd_screaming']),
     'elevator_ding': ('freesound', 'oneshot', 'start', 3, 'Chuông "ding" thang máy tới tầng.', ['ding', 'lift_bell']),
     'furniture_drag': ('freesound', 'oneshot', 'start', 5, 'Kéo lê bàn ghế / sofa trên sàn (chặn cửa).',
                        ['drag', 'push_sofa', 'barricade']),
 })
-FREESOUND_Q.update({'applause': ('applause clapping', 3, 20), 'crowd_panic': ('crowd panic screaming', 5, 60),
+FREESOUND_Q.update({'applause': ('applause clapping', 3, 20),
                     'elevator_ding': ('elevator ding', 0.5, 4), 'furniture_drag': ('furniture drag floor', 1, 8)})
 NOTE = ('Hiệu ứng: Freesound (CC0), Kenney.nl (CC0), OpenGameArt.org (CC0), Wikimedia Commons (PDSounds.org…), '
         'BBC Sound Effects, Mixkit và âm tổng hợp; xem nguồn và giấy phép từng âm.')

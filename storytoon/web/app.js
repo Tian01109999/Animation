@@ -257,14 +257,70 @@
       r.rows.map(x => `<tr><td>${esc(x.kind)}</td><td>${esc(x.name)}</td><td class="${x.missing ? 'missing' : ''}">${esc(x.asset)}</td></tr>`).join('') + '</tbody>' : '';
     const missing = new Set(r.rows.map((x, i) => x.missing ? i : -1).filter(i => i >= 0));
     if (!r.targets.some(x => x.id === S.target)) S.target = r.targets.length ? r.targets[0].id : null;
-    $('#target-list').innerHTML = r.targets.length ? r.targets.map((x, i) =>
-      `<li data-id="${esc(x.id)}" class="${x.id === S.target ? 'on' : ''} ${missing.has(i) ? 'missing' : ''}">${esc(x.label)}</li>`).join('')
-      : '<li class="empty">Chưa có storyboard. Hãy tách kịch bản trước.</li>';
+    S.targets = r.targets; S.missingTargets = missing;
+    try { S.voiceCast = await api('GET', P() + '/voices'); } catch (e) { S.voiceCast = null; }
+    if (epoch !== S.epoch) return;
+    renderTargets();
     await showCurrent();
   }
+  // Nhân vật có giọng chọn riêng: thêm 🎙 cạnh tên trong danh sách
+  function castOf(target) {
+    if (!S.voiceCast || !target || !target.startsWith('c:')) return null;
+    return S.voiceCast.characters.find(c => c.id === target.slice(2)) || null;
+  }
+  function renderTargets() {
+    const ts = S.targets || [];
+    $('#target-list').innerHTML = ts.length ? ts.map((x, i) => {
+      const c = castOf(x.id);
+      const mic = c && (c.voice || c.stale) ? ' <span class="mic" title="Giọng chọn riêng">🎙</span>' : '';
+      return `<li data-id="${esc(x.id)}" class="${x.id === S.target ? 'on' : ''} ${S.missingTargets.has(i) ? 'missing' : ''}">${esc(x.label)}${mic}</li>`;
+    }).join('') : '<li class="empty">Chưa có storyboard. Hãy tách kịch bản trước.</li>';
+  }
+  function showVoice() {
+    const c = castOf(S.target), row = $('#voice-row');
+    row.hidden = !c;
+    if (!c) return;
+    const vc = S.voiceCast;
+    $('#char-voice').innerHTML = `<option value="">Mặc định (AI chọn) — ${esc(c.auto)}</option>` +
+      vc.choices.map(o => `<option value="${esc(o.value)}" ${o.value === c.voice ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
+    $('#char-voice').disabled = !!Object.keys(S.jobs).length;
+    $('#char-voice-note').textContent = c.stale
+      ? '⚠️ Giọng đã chọn không có trong bộ đọc / ngôn ngữ hiện tại — đang dùng mặc định. Hãy chọn lại.'
+      : c.voice ? 'Giọng chọn riêng — luôn dùng giọng này khi lồng tiếng.'
+        : 'Mặc định: AI chọn theo giới tính / tuổi của nhân vật và giọng nam / nữ trong Cài đặt.';
+  }
+  $('#char-voice').addEventListener('change', async e => {
+    const c = castOf(S.target);
+    if (!c) return;
+    const sel = e.currentTarget;
+    sel.disabled = true;
+    try {
+      const r = await api('POST', P() + '/voices', { character: c.id, voice: sel.value });
+      S.voiceCast = r;
+      toast(r.message);
+    } catch (err) { toast(err.message, true); }
+    sel.disabled = false;
+    renderTargets(); showVoice();
+  });
+  $('#char-voice-play').addEventListener('click', e => busy(e.currentTarget, async () => {
+    const c = castOf(S.target), vc = S.voiceCast;
+    if (!c || !vc) return;
+    let voice = $('#char-voice').value;
+    if (!voice) {   // mặc định: phát giọng gốc AI đang chọn (không kèm lệch cao độ)
+      const auto = vc.choices.find(o => c.auto.startsWith(o.label));
+      voice = auto ? auto.value : '';
+    }
+    if (!voice) throw new Error('Không xác định được giọng để nghe thử.');
+    const r = await api('POST', '/api/voice-preview', { engine: vc.engine, language: vc.language, rate: vc.rate,
+                                                      role: 'male', male: voice });
+    const a = $('#char-voice-audio');
+    a.src = r.url;
+    a.play().catch(() => {});
+  }));
   async function showCurrent() {
     const img = $('#current-img');
     $('#change-asset').disabled = !S.target || !!Object.keys(S.jobs).length;
+    showVoice();
     if (!S.project || !S.target) {
       $('#current-title').textContent = ''; $('#current-label').textContent = 'Chọn project có storyboard và nhân vật / địa điểm cần gán.';
       img.hidden = true; return;

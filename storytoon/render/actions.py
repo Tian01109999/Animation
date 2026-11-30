@@ -77,6 +77,7 @@ def _parse(name: str, data: dict) -> Action:
 
 
 LYING_ACTIONS = frozenset({"lie", "sleep", "dead"})
+LIFELESS_ACTIONS = frozenset({"dead"})   # mặt vô cảm + nhân vật đen trắng
 
 
 def lying_root(rig: Rig, pose_wo_root: dict[str, dict[str, float]]) -> dict[str, float]:
@@ -140,7 +141,9 @@ def solve_arm_ik(rig: Rig, side_name: str, spec: dict) -> dict[str, float]:
     if not all(b in rig.bones for b in (up, low, hand)):
         return {}
     S, E0, W0 = rig.bones[up].pivot, rig.bones[low].pivot, rig.bones[hand].pivot
-    L1 = math.dist(S, E0)
+    # up_scale < 1: cánh tay trên rút ngắn (phối cảnh — khuỷu chĩa về phía người xem, vd. che miệng); action phải
+    # đặt track "<arm>_up.sy" cùng giá trị để hình vẽ khớp với lời giải
+    L1 = math.dist(S, E0) * float(spec.get("up_scale", 1.0))
     L2 = math.dist(E0, W0)
     rx = rig.root_pivot[0]
     side = 1 if S[0] >= rx else -1
@@ -284,8 +287,10 @@ class Animator:
         self.seed = seed_of(shot_id, cis.id)
         self.blinks = blink_times(self.seed, duration)
         self.phase = (self.seed % 1000) / 1000 * math.tau
-        expr = cis.expression
-        if expr == "neutral" and self.action.default_expression:
+        # chết: mặt không biểu cảm (mắt nhắm, mày thường, miệng khép, không chớp, không FX) + vẽ đen trắng
+        self.lifeless = self.action.name in LIFELESS_ACTIONS
+        expr = "neutral" if self.lifeless else cis.expression
+        if expr == "neutral" and self.action.default_expression and not self.lifeless:
             expr = self.action.default_expression
         self.expression = expr
         ex = rig.expressions.get(expr) or rig.expressions.get("neutral") or {}
@@ -295,6 +300,10 @@ class Animator:
         self.rest_mouth = rest if rest in rig.slot_states.get("mouth", []) else "X"
         # FX trên mặt (mồ hôi, nước mắt, gân...) bật theo biểu cảm; slot không có -> bỏ qua
         self.fx_slots = {f"fx_{f}": "on" for f in (ex.get("fx") or []) if f"fx_{f}" in rig.slot_states}
+        if self.lifeless:
+            self.base_eyes, self.base_brows, self.rest_mouth, self.fx_slots = "closed", "neutral", "X", {}
+            self.blinks = []
+            self.lines = []
         self.view = getattr(cis, "view", "front") or "front"
         self.sit_drop = 0.0
         if self.action.sit:
@@ -397,6 +406,7 @@ class Animator:
             pose.setdefault("hip", BonePose()).y += self.sit_drop
         slots = {"eyes": self.eyes(t), "brows": self.base_brows, "mouth": self.mouth(t), "view": self.view}
         slots.update(self.fx_slots)
-        slots.update(self.action.slots)
+        if not self.lifeless:
+            slots.update(self.action.slots)
         dx = self.action.move_x_per_s * t
         return FrameState(pose, slots, dx)

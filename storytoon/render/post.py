@@ -55,6 +55,20 @@ def graded_paint(time_of_day: str, for_character: bool = False, alpha: float = 1
     return p
 
 
+# Nhân vật đã chết: đen trắng (luma Rec.709), hơi tối và giảm tương phản cho "mất sinh khí"
+_LR, _LG, _LB = 0.2126, 0.7152, 0.0722
+_LIFELESS = [_LR * 0.92, _LG * 0.92, _LB * 0.92, 0.0, 0.02] * 3 + [0.0, 0.0, 0.0, 1.0, 0.0]
+
+
+def lifeless_paint(paint: skia.Paint) -> skia.Paint:
+    """Bản sao `paint` (giữ chỉnh màu theo thời điểm) rồi chuyển đen trắng."""
+    p = skia.Paint(paint)
+    gray = skia.ColorFilters.Matrix(_LIFELESS)
+    cf = paint.getColorFilter()
+    p.setColorFilter(skia.ColorFilters.Compose(gray, cf) if cf is not None else gray)
+    return p
+
+
 @lru_cache(maxsize=8)
 def vignette_image(W: int, H: int, strength: float = 0.78, night: bool = False) -> skia.Image:
     """Vignette mạnh kiểu phim: tâm trong suốt, góc tối gần đen."""

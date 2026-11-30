@@ -105,13 +105,20 @@ def shot_hash(shot: Shot, sb: Storyboard, project_dir: Path, width: int, height:
             if lid:
                 d = sb.location(lid)
                 assets[f"cell:{lid}"] = _tree_mtime(LOCATIONS / ((d.asset_id or lid) if d else lid))
+    shot_data = shot.model_dump(mode="json")
+    if not shot_data.get("props"):
+        shot_data.pop("props", None)      # shot không có đạo cụ: hash giữ như trước khi có trường props
+    else:
+        assets["furniture"] = _mtime(Path(__file__).with_name("furniture.py"))
     payload = {
-        "v": RENDER_VERSION, "shot": shot.model_dump(mode="json"), "title": sb.title, "next_transition": next_tr,
+        "v": RENDER_VERSION, "shot": shot_data, "title": sb.title, "next_transition": next_tr,
         "chars": [c.model_dump(mode="json") for c in sb.characters if c.id in cids],
         "loc": (sb.location(loc).model_dump(mode="json") if sb.location(loc) else None),
         "assets": assets, "size": [width, height, fps, n], "enc": encoder,
         "wm": get("render.watermark", "StoryToon"),
     }
+    if any(c.action == "dead" for c in shot.characters):
+        payload["lifeless"] = 1      # người chết: mặt vô cảm + đen trắng (đổi cách vẽ -> dựng lại shot này)
     return hashlib.sha1(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 

@@ -195,6 +195,33 @@ def _clean_sfx(names: list[str]) -> list[str]:
     return out[:2]
 
 
+def _clean_props(shot: Shot) -> list:
+    """Bàn / chai / cốc: đổi về tên chuẩn, bỏ tên lạ; tối đa 1 bàn + 3 vật đứng riêng; không có trên shot chèn."""
+    from ..render import furniture
+
+    if shot.location.startswith("insert:"):
+        return []
+    out, has_table = [], False
+    for p in shot.props:
+        kind = furniture.resolve(p.kind)
+        if kind is None:
+            log.info("Bỏ đạo cụ không có trong kho: %s", p.kind)
+            continue
+        if furniture.is_table(kind):
+            if has_table:
+                continue
+            has_table = True
+            items = [i for i in (furniture.resolve(x) for x in p.items) if i and not furniture.is_table(i)]
+            p.items = items[:furniture.MAX_ITEMS]
+        else:
+            p.items = []
+        p.kind = kind
+        p.slot = p.slot if p.slot in vocab.SLOTS else None
+        out.append(p)
+    tables = [p for p in out if furniture.is_table(p.kind)]
+    return tables + [p for p in out if not furniture.is_table(p.kind)][:3]
+
+
 def _clamp_mood(mood: str | None) -> str | None:
     if not mood:
         return None
@@ -320,6 +347,7 @@ def finalize(
             effects.append("cctv")
         shot.effects = list(dict.fromkeys(e for e in effects if e in vocab.EFFECTS))
 
+        shot.props = _clean_props(shot)
         shot.sfx = _clean_sfx(shot.sfx)
         shot.music_mood = _clamp_mood(shot.music_mood)
         lo, hi = vocab.MIN_DURATION_RANGE
@@ -329,6 +357,9 @@ def finalize(
     for i, shot in enumerate(kept, start=1):
         shot.id = f"s{i:03d}"
     sb.shots = kept
+    # khung đen trống -> nối tiếp cảnh trước (không để cảnh trống trên phim)
+    from .blank_shots import fill_blank_shots
+    fill_blank_shots(sb)
     # người nằm (ngủ / bất tỉnh / thi thể) phải nằm thật trong khung, không đứng / không vắng mặt
     from .lying import normalize as normalize_lying
     normalize_lying(sb)

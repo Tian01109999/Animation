@@ -104,6 +104,13 @@ td.missing { color: var(--warn); }
 .current-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
 .current-title { font-weight: 600; font-size: 17px; }
 .current-head button { white-space: nowrap; flex-shrink: 0; }
+.voice-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 10px; margin: 12px 0 4px;
+  padding: 10px 12px; background: #161c27; border: 1px solid #263042; border-radius: 8px; }
+.voice-row .voice-pick { flex: 1 1 260px; display: flex; flex-direction: column; gap: 4px; margin: 0; }
+.voice-row select { width: 100%; }
+.voice-row button { white-space: nowrap; }
+.voice-row .small { flex-basis: 100%; font-size: 12px; }
+.target-list li .mic { font-size: 12px; opacity: .85; }
 .current-img { display: flex; justify-content: center; background: #121620; border-radius: 8px; min-height: 120px; }
 .current-img img { max-width: 100%; max-height: 400px; object-fit: contain; }
 

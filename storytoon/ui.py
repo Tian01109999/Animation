@@ -236,6 +236,31 @@ def asset_current(p: str, selected: str) -> dict[str, Any]:
     return {"title": title, "label": label, "image": file_url(entry['preview']), "assigned": True}
 
 
+def voice_cast_state(p: str) -> dict[str, Any]:
+    """Giọng đọc của từng nhân vật (tab Kho assets): mặc định do AI + giọng chọn riêng."""
+    from .audio import voice_cast
+    return voice_cast.state(_sb_or_none(p), pipeline.project(p).dir, dict(config.get('tts', {}) or {}))
+
+
+def voice_cast_set(p: str, body: dict[str, Any]) -> dict[str, Any]:
+    from .audio import voice_cast
+    sb = _sb_or_none(p)
+    cid = str(body.get('character', ''))
+    if sb is None or sb.character(cid) is None:
+        raise ApiError('Không có nhân vật này trong storyboard.')
+    tcfg = dict(config.get('tts', {}) or {})
+    voice = str(body.get('voice') or '')
+    try:
+        voice_cast.set_voice(pipeline.project(p).dir, cid, voice or None, tcfg.get('engine', 'edge'),
+                             tcfg.get('language', 'vi'))
+    except ValueError as exc:
+        raise ApiError(str(exc)) from exc
+    name = sb.character(cid).name
+    msg = (f'Đã chọn giọng riêng cho {name}.' if voice else f'{name} dùng giọng mặc định (AI chọn).') + \
+        ' Chạy lại bước Âm thanh để lồng tiếng theo giọng mới.'
+    return {**voice_cast_state(p), "message": msg}
+
+
 def _trait_choices() -> list[dict[str, str]]:
     from . import asset_library
     try:
@@ -669,6 +694,17 @@ def attach(app) -> None:
         return asset_candidates(_project_name(name), target, query, gender, age,
                                 [t for t in tags.split(',') if t], back)
 
+    @api.get('/projects/{name}/voices')
+    def project_voices(name: str):
+        return voice_cast_state(_project_name(name))
+
+    @api.post('/projects/{name}/voices')
+    def project_voices_set(name: str, body: dict):
+        p = _project_name(name)
+        if running_job(name):
+            raise ApiError('Project đang chạy tác vụ; đợi xong rồi đổi giọng.', 409)
+        return voice_cast_set(p, body)
+
     @api.get('/traits')
     def traits():
         return {"traits": _trait_choices()}
@@ -766,11 +802,14 @@ def attach(app) -> None:
     def run(name: str, body: dict):
         p = _project_name(name)
         steps = [s for s in (body.get('steps') or []) if s in pipeline.STEPS]
-        force = bool(body.get('force'))
+        want = steps or list(pipeline.STEPS)
+        # Âm thanh + Dựng phim được tích -> luôn làm lại; Tách kịch bản / Tài sản chỉ làm lại khi "Làm lại từ đầu"
+        forced = [s for s in want if s in ("audio", "render")]
+        if body.get('force'):
+            forced = [s for s in want if s != "breakdown"]
 
         def work(say):
-            res = pipeline.run(p, steps or None, force=[s for s in steps if s != "breakdown"] if force else False,
-                               progress=_progress_to(say))
+            res = pipeline.run(p, steps or None, force=forced, progress=_progress_to(say))
             t = (res or {}).get("timings", {})
             if t:
                 say("Thời gian: " + ", ".join(f"{pipeline.STEP_LABELS[k]} {v:.0f}s" for k, v in t.items()))
