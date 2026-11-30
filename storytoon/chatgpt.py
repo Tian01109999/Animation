@@ -55,9 +55,97 @@ def connected() -> bool:
         return False
 
 
+_account: dict[str, str] | None = None
+_account_lock = threading.Lock()
+PLAN_NAMES = {'free': 'Free', 'go': 'Go', 'plus': 'Plus', 'pro': 'Pro', 'team': 'Team',
+              'business': 'Business', 'enterprise': 'Enterprise', 'edu': 'Edu'}
+
+
+def _read_account(timeout: float = 25.0) -> dict[str, str] | None:
+    """Ask the official Codex app-server (`account/read`) which ChatGPT account is signed in.
+
+    Only the public profile fields (email, plan, workspace) are kept; tokens never leave Codex.
+    """
+    process = subprocess.Popen(command('app-server'), env=environment(), stdin=subprocess.PIPE,
+                               stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True,
+                               encoding='utf-8', errors='replace', creationflags=FLAGS)
+    timer = threading.Timer(timeout, process.kill)
+    timer.start()
+    try:
+        def send(message: dict) -> None:
+            process.stdin.write(json.dumps(message) + '\n')
+            process.stdin.flush()
+        send({'id': 1, 'method': 'initialize', 'params': {'clientInfo': {'name': 'storytoon', 'version': '1'}}})
+        send({'method': 'initialized'})
+        send({'id': 2, 'method': 'account/read', 'params': {'refreshToken': False}})
+        for line in process.stdout:
+            try:
+                message = json.loads(line)
+            except ValueError:
+                continue
+            if message.get('id') != 2:
+                continue
+            account = (message.get('result') or {}).get('account') or {}
+            if account.get('type') != 'chatgpt':
+                return None
+            return {'email': str(account.get('email') or ''),
+                    'plan': str(account.get('planType') or ''),
+                    'workspace': str(account.get('workspaceName') or '')}
+        return None
+    except OSError:
+        return None
+    finally:
+        timer.cancel()
+        try:
+            process.kill()
+            process.wait(timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+
+
+def account() -> dict[str, str] | None:
+    """Signed-in ChatGPT account (cached; first call takes a few seconds)."""
+    global _account
+    with _account_lock:
+        if _account is None:
+            try:
+                _account = _read_account() or {}
+            except (OSError, RuntimeError):
+                return None
+        return _account or None
+
+
+def forget_account() -> None:
+    global _account
+    with _account_lock:
+        _account = None
+
+
+def account_label() -> str:
+    info = account()
+    if not info or not info.get('email'):
+        return ''
+    plan = info.get('plan', '')
+    text = info['email'] + (f' · gói {PLAN_NAMES.get(plan.lower(), plan.title())}' if plan else '')
+    workspace = info.get('workspace', '')
+    if workspace and workspace.lower() not in ('personal', info['email'].lower()):
+        text += f' · {workspace}'
+    return text
+
+
+def header() -> str:
+    if not connected():
+        forget_account()
+        return '🤖 Tài khoản GPT: **chưa đăng nhập** (vào Tài khoản & Cài đặt → Đăng nhập ChatGPT)'
+    label = account_label()
+    return f'🤖 Tài khoản GPT: **{label}**' if label else '🤖 Tài khoản GPT: **đã kết nối**'
+
+
 def status() -> str:
     if connected():
-        return '✅ Đã kết nối ChatGPT qua OAuth. Sẵn sàng phân tích kịch bản.'
+        label = account_label()
+        who = f'\n\nTài khoản: **{label}**' if label else ''
+        return '✅ Đã kết nối ChatGPT qua OAuth. Sẵn sàng phân tích kịch bản.' + who
     if _login is not None and _login.poll() is None:
         message = 'Đang chờ bạn hoàn tất đăng nhập ChatGPT trong trình duyệt…'
         return message + (f'\n\n[Mở trang đăng nhập ChatGPT]({_login_url})' if _login_url else '')
@@ -69,6 +157,7 @@ def start_login() -> str:
     with _login_lock:
         if connected():
             return status()
+        forget_account()
         if _login is None or _login.poll() is not None:
             # Codex owns OAuth state, PKCE, loopback callback, token storage and refresh.
             # Do not read or copy its credential files into application settings.
@@ -96,6 +185,7 @@ def logout() -> str:
         if result.returncode != 0:
             raise RuntimeError('Chưa đăng xuất được ChatGPT. Hãy thử lại.')
         _login, _login_url = None, ''
+    forget_account()
     return 'Đã đăng xuất ChatGPT khỏi app. Bạn có thể đăng nhập tài khoản khác.'
 
 

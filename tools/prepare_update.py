@@ -8,7 +8,9 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
+import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -50,6 +52,36 @@ def previous_paths(dist: Path, skip: str = '') -> set[str]:
     return seen
 
 
+_COMPILE = r'''
+import importlib.util, pathlib, py_compile, sys
+src_root, out_root = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
+for src in sorted((src_root / "storytoon").rglob("*.py")):
+    if "__pycache__" in src.parts:
+        continue
+    rel = src.relative_to(src_root)
+    cache = pathlib.Path(importlib.util.cache_from_source(str(rel)))
+    target = out_root / cache
+    target.parent.mkdir(parents=True, exist_ok=True)
+    py_compile.compile(str(src), cfile=str(target), dfile=rel.as_posix(), doraise=True,
+                       invalidation_mode=py_compile.PycInvalidationMode.CHECKED_HASH)
+    print(cache.as_posix())
+'''
+
+
+def precompiled(stage: Path) -> list[tuple[Path, str]]:
+    """Bytecode for storytoon/ built by the bundled runtime Python (same version the app runs).
+
+    CHECKED_HASH pycs stay valid after unzip even though file timestamps change, so the first
+    launch after an update does not have to recompile every module.
+    """
+    python = ROOT / 'runtime' / 'python' / 'python.exe'
+    if not python.is_file():
+        raise RuntimeError(f'Missing bundled Python: {python}')
+    out = subprocess.run([str(python), '-I', '-X', 'utf8', '-c', _COMPILE, str(ROOT), str(stage)],
+                         capture_output=True, text=True, encoding='utf-8', check=True)
+    return [(stage / rel, rel) for rel in out.stdout.split()]
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--notes', required=True, help='Markdown/text file with the changelog')
@@ -78,6 +110,9 @@ def main() -> None:
             if path.name.lower() in ('auth.json', 'credentials.json', '.env'):
                 raise RuntimeError(f'Account data in package input: {rel}')
             files.append((path, rel))
+    stage_dir = tempfile.TemporaryDirectory(prefix='storytoon-pyc-')
+    compiled = precompiled(Path(stage_dir.name))
+    files.extend(compiled)
     current = {rel for _, rel in files}
     output = ROOT / 'dist' / f'StoryToon-Update-{version}.zip'
     deleted = sorted(p for p in previous_paths(ROOT / 'dist', skip=output.name)
@@ -95,6 +130,8 @@ def main() -> None:
         if bad:
             raise RuntimeError(f'Corrupt archive entry: {bad}')
     temporary.replace(output)
+    stage_dir.cleanup()
+    print(f'precompiled {len(compiled)} modules (__pycache__, checked-hash)')
     with output.open('rb') as stream:
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
     output.with_suffix('.zip.sha256').write_text(f'{digest}  {output.name}\n', encoding='ascii')

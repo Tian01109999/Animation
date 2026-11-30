@@ -14,7 +14,11 @@ from storytoon import chatgpt, pipeline
 from storytoon.script.llm_schema import storyboard_response_schema
 
 bd = importlib.import_module('storytoon.script.breakdown')
-DEMO = Path(__file__).resolve().parents[1] / 'projects/demo/storyboard.json'
+DEMO = SimpleNamespace(read_text=lambda **kwargs: json.dumps({
+    'title': 'Test story', 'characters': [{'id': 'an', 'name': 'An'}],
+    'locations': [{'id': 'street', 'name': 'Street'}],
+    'shots': [{'id': 's1', 'location': 'street', 'narration': 'An walks along the street.'}],
+}))
 
 
 class ChatGPTTests(unittest.TestCase):

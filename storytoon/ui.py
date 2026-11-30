@@ -130,7 +130,7 @@ def _projects_update(value: str | None = None) -> Any:
 
 
 # ======================================================================= tab: tài khoản & cài đặt
-def build_settings_tab(app) -> None:
+def build_settings_tab(app, gpt_header=None) -> None:
     gr.HTML('<p><a href="/account" target="_self">Tài khoản 24Media · Đăng xuất</a></p>')
     gr.Markdown('## ChatGPT · tách kịch bản bằng GPT')
     gr.Markdown('Đăng nhập ChatGPT qua OAuth chính thức của Codex trong trình duyệt. '
@@ -154,13 +154,19 @@ def build_settings_tab(app) -> None:
         message = chatgpt.status()
         return message, gr.update(active=not message.startswith('✅') and time.monotonic() < deadline)
 
+    def refresh_header(*_):
+        return chatgpt.header() if gpt_header is not None else gr.update()
+
+    header_out = [gpt_header] if gpt_header is not None else []
     gpt_login.click(login_gpt, outputs=[gpt_status, gpt_deadline, gpt_timer])
-    gpt_check.click(chatgpt.status, outputs=gpt_status)
+    gpt_check.click(chatgpt.status, outputs=gpt_status).then(refresh_header, outputs=header_out)
     def logout_gpt():
         return chatgpt.logout(),0.0,gr.update(active=False)
-    gpt_logout.click(logout_gpt,outputs=[gpt_status,gpt_deadline,gpt_timer])
+    gpt_logout.click(logout_gpt,outputs=[gpt_status,gpt_deadline,gpt_timer]).then(refresh_header, outputs=header_out)
     app.load(chatgpt.status,outputs=gpt_status)
-    gpt_timer.tick(poll_gpt, inputs=gpt_deadline, outputs=[gpt_status, gpt_timer], concurrency_limit=1)
+    gpt_timer.tick(poll_gpt, inputs=gpt_deadline, outputs=[gpt_status, gpt_timer], concurrency_limit=1).then(
+        lambda m: chatgpt.header() if gpt_header is not None and m.startswith('✅') else gr.update(),
+        inputs=gpt_status, outputs=header_out)
     gr.Markdown('## Kho hình ảnh và lồng tiếng')
     gr.Markdown('Hình ảnh chỉ lấy từ kho. AI chọn nhân vật/bối cảnh có sẵn; không tạo ảnh hoặc phần còn thiếu.')
     from .audio import voices
@@ -399,9 +405,14 @@ def _thumbs(srcs: list[str]) -> list[str]:
         return list(ex.map(_thumb, srcs))
 
 
-def _warm_thumbs() -> None:
-    """Chạy nền lúc mở app: tạo sẵn ảnh thu nhỏ cho mọi asset để bảng 'Đổi asset' mở tức thì."""
+WARM_THUMBS_DELAY = 20.0
+
+
+def _warm_thumbs(delay: float = WARM_THUMBS_DELAY) -> None:
+    """Chạy nền sau khi app đã mở (chờ `delay` giây để không tranh ổ đĩa/CPU với bước khởi động):
+    tạo sẵn ảnh thu nhỏ cho mọi asset để bảng 'Đổi asset' mở tức thì."""
     def run():
+        time.sleep(delay)
         try:
             data = _catalog()
             _thumbs([e['preview'] for k in ("characters", "locations") for e in data[k] if e.get('ready')])
@@ -641,6 +652,8 @@ def build_app() -> gr.Blocks:
     #project-picker .project-trash:hover,#project-picker .project-trash:focus-visible {background:#ef444425;color:#ff9494;outline:1px solid #ef7070}'''
     with gr.Blocks(title="StoryToon") as app:
         gr.Markdown("# 🎬 StoryToon — kịch bản tiếng Việt thành phim hoạt hình 2D")
+        gpt_header = gr.Markdown('🤖 Tài khoản GPT: đang kiểm tra…', elem_id='gpt-account')
+        app.load(chatgpt.header, outputs=gpt_header)
         if not ok:
             gr.Markdown("**Cần cài đặt:** " + " · ".join(todo))
         ps = pipeline.list_projects()
@@ -650,7 +663,7 @@ def build_app() -> gr.Blocks:
         build_project_manager(proj,app)
         with gr.Tabs(selected="settings" if not ok else "script"):
             with gr.Tab("Tài khoản & Cài đặt", id="settings"):
-                build_settings_tab(app)
+                build_settings_tab(app, gpt_header)
             with gr.Tab("Kịch bản", id="script"):
                 build_script_tab(proj, app)
             with gr.Tab("Kho assets", id="assets"):
