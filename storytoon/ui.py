@@ -18,7 +18,7 @@ from urllib.parse import quote
 
 from fastapi import Request  # phải ở cấp module: FastAPI đọc chú thích kiểu dạng chuỗi (annotations)
 
-from . import account, activity, chatgpt, config, errorlog, paths, pipeline
+from . import account, activity, chatgpt, config, errorlog, outputs, paths, pipeline
 from .schema import Storyboard
 
 log = logging.getLogger("storytoon.ui")
@@ -309,7 +309,8 @@ def thumbnail_state(p: str) -> dict[str, Any]:
     out = thumbnail.output_file(pr.dir)
     return {"ok": bool(sug['locations']), "message": "" if sug['locations'] else "Storyboard chưa có bối cảnh nào đã gán asset.",
             "suggest": sug, "choices": thumbnail.choices(), "state": thumbnail.load_state(pr.dir),
-            "saved": file_url(out) if out.exists() else None, "saved_path": str(out)}
+            "saved": file_url(out) if out.exists() else None,
+            "saved_path": str(t if (t := outputs.target('thumb', p)) and t.exists() else out)}
 
 
 def thumbnail_layers(p: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -705,8 +706,55 @@ def attach(app) -> None:
             out = thumbnail.save(pr.dir, str(body.get('image') or ''), body.get('state'))
         except ValueError as exc:
             raise ApiError(str(exc)) from exc
-        return {"url": file_url(out), "path": str(out),
-                "message": f"Đã lưu thumbnail 1280×720 ({out.stat().st_size // 1024} KB): {out}"}
+        where = out
+        try:
+            where = outputs.export('thumb', name, out) or out
+        except OSError as exc:
+            raise ApiError(f'Đã lưu trong project nhưng không chép được ra thư mục đã chọn: {exc}') from exc
+        return {"url": file_url(out), "path": str(where),
+                "message": f"Đã lưu thumbnail 1280×720 ({out.stat().st_size // 1024} KB): {where}"}
+
+    # ---- thư mục lưu phim / thumbnail
+    @api.get('/output-folders')
+    def output_folders():
+        return outputs.state()
+
+    @api.post('/output-folders')
+    def output_folders_save(body: dict):
+        kind = str(body.get('kind', ''))
+        if kind not in outputs.KEYS:
+            raise ApiError('Loại thư mục không hợp lệ.')
+        try:
+            value = outputs.set_folder(kind, str(body.get('path') or ''))
+        except ValueError as exc:
+            raise ApiError(str(exc)) from exc
+        label = outputs.LABELS[kind]
+        msg = (f'Sẽ lưu {label} vào: {value}' if value
+               else f'Dùng mặc định: lưu {label} trong thư mục project.')
+        return {**outputs.state(), "message": msg}
+
+    @api.post('/projects/{name}/output-folders/open')
+    def output_folder_open(name: str, body: dict):
+        kind = str(body.get('kind', ''))
+        if kind not in outputs.KEYS:
+            raise ApiError('Loại thư mục không hợp lệ.')
+        try:
+            return {"path": str(outputs.open_folder(kind, pipeline.project(_project_name(name)).dir))}
+        except OSError as exc:
+            raise ApiError(f'Không mở được thư mục: {exc}') from exc
+
+    @api.post('/projects/{name}/final/export')
+    def final_export(name: str):
+        f = pipeline.project(_project_name(name)).final
+        if not f.exists():
+            raise ApiError('Project chưa có phim. Bấm Chạy tất cả để dựng.')
+        if outputs.folder('video') is None:
+            raise ApiError('Chưa chọn thư mục lưu phim.')
+        try:
+            dst = outputs.export('video', name, f)
+        except OSError as exc:
+            raise ApiError(f'Không chép được phim: {exc}') from exc
+        return {"message": f"Đã lưu phim vào: {dst}"}
 
     # ---- xuất phim
     @api.get('/projects/{name}/final')
@@ -727,6 +775,9 @@ def attach(app) -> None:
             if t:
                 say("Thời gian: " + ", ".join(f"{pipeline.STEP_LABELS[k]} {v:.0f}s" for k, v in t.items()))
             f = pipeline.project(p).final
+            if f.exists() and (not steps or 'render' in steps) and outputs.folder('video') is not None:
+                say(f"Đang lưu phim vào thư mục đã chọn: {outputs.target('video', p)}")
+                say(f"✅ Đã lưu phim: {outputs.export('video', p, f)}")
             return {"final": file_url(f) if f.exists() else None}
         return {"job": start_job('run', p, work).id}
 

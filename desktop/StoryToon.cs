@@ -18,7 +18,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyTitle("StoryToon Desktop")]
 [assembly: System.Reflection.AssemblyProduct("StoryToon")]
 [assembly: System.Reflection.AssemblyDescription("StoryToon - ứng dụng dựng phim hoạt hình 2D")]
-[assembly: System.Reflection.AssemblyVersion("1.2.3.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.4.0")]
 
 static class Program {
     [STAThread] static void Main(string[] args) {
@@ -54,7 +54,7 @@ sealed class StudioWindow : Form {
     string notifiedVersion = "";
     public StudioWindow(string root, string smoke) {
         this.root = root; this.smoke = smoke;
-        Text = "StoryToon v1.2.3 · Xưởng phim hoạt hình"; Width = 1360; Height = 900; MinimumSize = new Size(980, 680);
+        Text = "StoryToon v1.2.4 · Xưởng phim hoạt hình"; Width = 1360; Height = 900; MinimumSize = new Size(980, 680);
         StartPosition = FormStartPosition.CenterScreen; BackColor = Color.FromArgb(20, 25, 34);
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         var bar = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = Color.FromArgb(24, 31, 43) };
@@ -127,7 +127,21 @@ sealed class StudioWindow : Form {
                 Uri uri; if (!Uri.TryCreate(e.Source, UriKind.Absolute, out uri) || uri.GetLeftPart(UriPartial.Authority) != address) return;
                 string message; try { message = e.TryGetWebMessageAsString(); } catch { return; }
                 if (message == "storytoon:restart-after-update") RestartAfterUpdate();
+                else if (message.StartsWith("storytoon:pick-folder|")) {
+                    // storytoon:pick-folder|<id>|<tiêu đề>|<thư mục bắt đầu> -> trả {"type":"folder","id":..,"path":..|null}
+                    string[] parts = message.Split(new[] { '|' }, 4);
+                    if (parts.Length < 4) return;
+                    BeginInvoke((Action)delegate {
+                        string picked = null;
+                        try { picked = FolderPicker.Pick(this, parts[2], parts[3]); } catch { }
+                        if (view == null || view.CoreWebView2 == null) return;
+                        var reply = new Dictionary<string, object> { { "type", "folder" }, { "id", parts[1] }, { "path", picked } };
+                        view.CoreWebView2.PostWebMessageAsJson(new JavaScriptSerializer().Serialize(reply));
+                    });
+                }
             };
+            // trang biết cửa sổ desktop có hộp thoại chọn thư mục (chạy trong trình duyệt thường thì không có)
+            await view.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("window.storytoonHost = { pickFolder: true };");
             view.CoreWebView2.Navigate(address);
             if (smoke == null) { updateTimer.Start(); await CheckUpdates(); }
             if (smoke != null) await SmokeTest();
@@ -243,5 +257,60 @@ static class Native {
         int size = Marshal.SizeOf(limits); IntPtr data = Marshal.AllocHGlobal(size);
         try { Marshal.StructureToPtr(limits, data, false); if (!SetInformationJobObject(job, 9, data, (uint)size)) { CloseHandle(job); throw new Exception("Không đặt được vòng đời bộ xử lý."); } }
         finally { Marshal.FreeHGlobal(data); } return job;
+    }
+}
+
+/// <summary>Hộp thoại chọn thư mục kiểu Windows Vista+ (IFileOpenDialog + FOS_PICKFOLDERS).</summary>
+static class FolderPicker {
+    [ComImport, Guid("DC1C5A9C-E88A-4dde-A5A1-60F82A20AEF7")] class FileOpenDialogCom { }
+    [ComImport, Guid("42f85136-db7e-439c-85f1-e4075d135fc8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IFileDialog {
+        [PreserveSig] int Show(IntPtr parent);
+        void SetFileTypes(uint count, IntPtr specs);
+        void SetFileTypeIndex(uint index);
+        void GetFileTypeIndex(out uint index);
+        void Advise(IntPtr events, out uint cookie);
+        void Unadvise(uint cookie);
+        void SetOptions(uint options);
+        void GetOptions(out uint options);
+        void SetDefaultFolder(IShellItem item);
+        void SetFolder(IShellItem item);
+        void GetFolder(out IShellItem item);
+        void GetCurrentSelection(out IShellItem item);
+        void SetFileName([MarshalAs(UnmanagedType.LPWStr)] string name);
+        void GetFileName([MarshalAs(UnmanagedType.LPWStr)] out string name);
+        void SetTitle([MarshalAs(UnmanagedType.LPWStr)] string title);
+        void SetOkButtonLabel([MarshalAs(UnmanagedType.LPWStr)] string text);
+        void SetFileNameLabel([MarshalAs(UnmanagedType.LPWStr)] string text);
+        void GetResult(out IShellItem item);
+    }
+    [ComImport, Guid("43826D1E-E718-42EE-BC55-A1E261C37BFE"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IShellItem {
+        void BindToHandler(IntPtr bindCtx, ref Guid handler, ref Guid iid, out IntPtr result);
+        void GetParent(out IShellItem parent);
+        void GetDisplayName(uint kind, [MarshalAs(UnmanagedType.LPWStr)] out string name);
+        void GetAttributes(uint mask, out uint attributes);
+        void Compare(IShellItem other, uint hint, out int order);
+    }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
+    static extern void SHCreateItemFromParsingName(string path, IntPtr bindCtx, [In, MarshalAs(UnmanagedType.LPStruct)] Guid iid, out IShellItem item);
+
+    /// <summary>Đường dẫn thư mục đã chọn, hoặc null khi bấm Huỷ.</summary>
+    public static string Pick(IWin32Window owner, string title, string initial) {
+        var dialog = (IFileDialog)new FileOpenDialogCom();
+        try {
+            uint options; dialog.GetOptions(out options);
+            dialog.SetOptions(options | 0x20 | 0x40 | 0x800);   // PICKFOLDERS | FORCEFILESYSTEM | PATHMUSTEXIST
+            if (!string.IsNullOrEmpty(title)) dialog.SetTitle(title);
+            dialog.SetOkButtonLabel("Chọn thư mục này");
+            if (!string.IsNullOrEmpty(initial) && Directory.Exists(initial)) {
+                try { IShellItem start; SHCreateItemFromParsingName(initial, IntPtr.Zero, typeof(IShellItem).GUID, out start); dialog.SetFolder(start); } catch { }
+            }
+            int hr = dialog.Show(owner == null ? IntPtr.Zero : owner.Handle);
+            if (hr != 0) return null;                          // 0x800704C7 = người dùng bấm Huỷ
+            IShellItem result; dialog.GetResult(out result);
+            string path; result.GetDisplayName(0x80058000, out path);   // SIGDN_FILESYSPATH
+            return path;
+        } finally { Marshal.ReleaseComObject(dialog); }
     }
 }

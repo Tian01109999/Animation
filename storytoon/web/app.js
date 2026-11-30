@@ -424,6 +424,67 @@
     watchRun(r.job);
   }));
 
+  $('#final-export').addEventListener('click', e => busy(e.currentTarget, async () => {
+    if (!S.project) throw new Error('Chưa chọn project.');
+    const r = await api('POST', P() + '/final/export');
+    toast(r.message);
+  }));
+
+  // ------------------------------------------------------------------ Thư mục lưu phim / thumbnail
+  const OUTDIR_TITLE = { video: 'Chọn thư mục lưu phim', thumb: 'Chọn thư mục lưu thumbnail' };
+  let folderSeq = 0;
+  const folderWaits = new Map();
+  if (window.chrome && window.chrome.webview) {
+    window.chrome.webview.addEventListener('message', e => {
+      const m = e.data;
+      if (!m || m.type !== 'folder' || !folderWaits.has(m.id)) return;
+      folderWaits.get(m.id)(m.path || null);
+      folderWaits.delete(m.id);
+    });
+  }
+  /** Hộp thoại chọn thư mục của Windows (qua cửa sổ desktop). Ngoài app desktop: nhập đường dẫn. */
+  function pickFolder(title, initial) {
+    if (window.storytoonHost && window.storytoonHost.pickFolder && window.chrome && window.chrome.webview) {
+      const id = 'f' + (++folderSeq);
+      return new Promise(ok => {
+        folderWaits.set(id, ok);
+        window.chrome.webview.postMessage(`storytoon:pick-folder|${id}|${title.replace(/\|/g, ' ')}|${initial || ''}`);
+      });
+    }
+    const typed = window.prompt(title + ' (dán đường dẫn đầy đủ, ví dụ D:\\Video\\StoryToon):', initial || '');
+    return Promise.resolve(typed && typed.trim() ? typed.trim() : null);
+  }
+  function showOutdirs(st) {
+    $$('.outdir').forEach(card => {
+      const v = st[card.dataset.kind] || '';
+      $('.outdir-path', card).value = v;
+      $('.outdir-path', card).title = v || 'Trong thư mục project';
+      $('[data-act=default]', card).disabled = !v;
+    });
+    $('#final-export').hidden = !st.video;
+  }
+  async function loadOutdirs() { showOutdirs(await api('GET', '/api/output-folders')); }
+  $$('.outdir').forEach(card => card.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const kind = card.dataset.kind;
+    busy(b, async () => {
+      if (b.dataset.act === 'open') {
+        if (!S.project) throw new Error('Chưa chọn project.');
+        await api('POST', P() + '/output-folders/open', { kind });
+        return;
+      }
+      let path = '';
+      if (b.dataset.act === 'pick') {
+        path = await pickFolder(OUTDIR_TITLE[kind], $('.outdir-path', card).value);
+        if (path === null) return;                     // bấm Huỷ
+      }
+      const r = await api('POST', '/api/output-folders', { kind, path });
+      showOutdirs(r);
+      toast(r.message);
+    });
+  }));
+
   // ------------------------------------------------------------------ Tài khoản & Cài đặt
   let gptTimer = null;
   async function refreshGpt() {
@@ -966,6 +1027,7 @@
     if (!st.setup_ok && !S.userTab) showTab('settings');   // không giật tab người dùng vừa bấm
     selectProject(first);
     loadSettings().catch(e => toast(e.message, true));
+    loadOutdirs().catch(e => toast(e.message, true));
     refreshGpt().catch(() => { $('#gpt-account').textContent = '🤖 Tài khoản GPT: không kiểm tra được'; });
   }
   init();

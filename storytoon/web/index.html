@@ -157,7 +157,19 @@
     → <b>Dựng phim</b>. Bước nào đã xong và không đổi sẽ được dùng lại.</p>
   <div class="row wrap" id="steps"></div>
   <label class="check"><input type="checkbox" id="force"> Làm lại từ đầu (bỏ cache)</label>
-  <div class="row"><button type="button" class="primary" id="run-all">▶️ Chạy tất cả</button></div>
+  <div class="card outdir" data-kind="video">
+    <div class="label">Thư mục lưu phim</div>
+    <div class="row">
+      <input type="text" class="grow outdir-path" readonly placeholder="Mặc định: trong thư mục project">
+      <button type="button" data-act="pick">📁 Chọn thư mục…</button>
+      <button type="button" data-act="default">Mặc định</button>
+      <button type="button" data-act="open">📂 Mở thư mục</button>
+    </div>
+    <p class="muted small">Dựng xong, phim được lưu thêm vào thư mục này với tên <b>&lt;tên project&gt;.mp4</b>.
+      Áp dụng cho mọi project.</p>
+  </div>
+  <div class="row"><button type="button" class="primary" id="run-all">▶️ Chạy tất cả</button>
+    <button type="button" id="final-export">💾 Lưu phim hiện có vào thư mục</button></div>
   <label>Nhật ký<pre class="log tall" id="export-log"></pre></label>
   <div class="label">Phim hoàn chỉnh (final.mp4)</div>
   <div class="videobox"><video id="final-video" controls preload="metadata" hidden></video>
@@ -214,6 +226,17 @@
         <button type="button" class="primary" id="thumb-save">💾 Lưu thumbnail</button>
       </div>
       <div class="status" id="thumb-saved"></div>
+      <div class="card outdir" data-kind="thumb">
+        <div class="label">Thư mục lưu thumbnail</div>
+        <div class="row">
+          <input type="text" class="grow outdir-path" readonly placeholder="Mặc định: trong thư mục project">
+          <button type="button" data-act="pick">📁 Chọn thư mục…</button>
+          <button type="button" data-act="default">Mặc định</button>
+          <button type="button" data-act="open">📂 Mở thư mục</button>
+        </div>
+        <p class="muted small">Bấm Lưu thumbnail: ảnh được lưu thêm vào thư mục này với tên
+          <b>&lt;tên project&gt;_thumbnail.jpg</b>. Áp dụng cho mọi project.</p>
+      </div>
     </div>
   </div>
 </section>
