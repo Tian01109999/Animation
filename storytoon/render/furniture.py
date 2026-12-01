@@ -1124,6 +1124,163 @@ def _empty_seat(kind):
     return fn
 
 
+# ------------------------------------------------------------------ đạo cụ truyện làng núi (lô 11)
+def incense_bowl(c, y, u, lit=True) -> float:
+    """Bát hương sứ men lam + 3 nén nhang (đang cháy: đầu đỏ + khói)."""
+    w, h = 120 * u, 80 * u
+    c.drawPath(oval(0, y - 4 * u, w * 0.5, 8 * u), fill("#000000", 0.25))
+    body = skia.Path()
+    body.moveTo(-w / 2, y - h)
+    body.cubicTo(-w / 2, y - h * 0.2, -w * 0.3, y, 0, y)
+    body.cubicTo(w * 0.3, y, w / 2, y - h * 0.2, w / 2, y - h)
+    body.close()
+    c.drawPath(body, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeLinear(
+        [skia.Point(-w / 2, 0), skia.Point(w / 2, 0)], [color("#c8ccd0"), color("#f4f4f0"), color("#b0b4ba")], [0, 0.4, 1])))
+    c.drawPath(oval(0, y - h, w / 2, 10 * u), fill("#8a7a60"))                                # tro hương
+    for k in range(3):
+        c.drawLine(-w * 0.3, y - h * (0.35 + k * 0.18), w * 0.3, y - h * (0.35 + k * 0.18), stroke("#3a5a9a", 3 * u, 0.7))
+    for dx in (-18, 0, 18):
+        tx, ty = dx * 1.5 * u, y - h - 170 * u
+        c.drawLine(dx * u, y - h, tx, ty, stroke("#c86a4a", 5 * u))
+        if lit:
+            c.drawCircle(tx, ty, 5 * u, fill("#ff5a2a"))
+    if lit:
+        s = skia.Path()
+        s.moveTo(0, y - h - 180 * u)
+        s.cubicTo(40 * u, y - h - 250 * u, -40 * u, y - h - 320 * u, 15 * u, y - h - 400 * u)
+        p = stroke("#d8d8d8", 6 * u, 0.35)
+        p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 4 * u))
+        c.drawPath(s, p)
+        _soft_glow(c, 0, y - h - 170 * u, 60 * u, "#ff7a3a", 0.5)
+    return w * 1.1
+
+
+def god_statue(c, y, u) -> float:
+    """Tượng thần núi bằng gỗ cỡ nhỏ đặt trên bàn thờ (cao ~ 330u)."""
+    from . import locgen  # noqa: F401  (nạp locgen trước: locgen_batch11 import ngược lại locgen)
+    from .locgen_batch11 import draw_mountain_god
+    draw_mountain_god(c, 0, y, 0.31 * u, lit=False)
+    return 240 * u
+
+
+def kitchen_knife(c, y, u) -> float:
+    """Con dao bếp đặt trên bàn, lưỡi hơi nghiêng lên để thấy bản dao."""
+    c.save()
+    c.rotate(-8, 0, y)
+    L = 300 * u
+    c.drawPath(rrect(-L * 0.5, y - 26 * u, -L * 0.12, y - 4 * u, 6 * u), fill("#4a2e1e"))       # cán gỗ
+    for x in (-L * 0.42, -L * 0.3, -L * 0.2):
+        c.drawCircle(x, y - 15 * u, 3.5 * u, fill("#c8c8c8"))
+    blade = skia.Path()
+    blade.moveTo(-L * 0.12, y - 4 * u)
+    blade.lineTo(L * 0.5, y - 4 * u)
+    blade.quadTo(L * 0.45, y - 40 * u, L * 0.2, y - 48 * u)
+    blade.lineTo(-L * 0.12, y - 48 * u)
+    blade.close()
+    c.drawPath(blade, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeLinear(
+        [skia.Point(0, y - 48 * u), skia.Point(0, y - 4 * u)], [color("#e8ecf0"), color("#9aa2aa")], None)))
+    c.drawLine(-L * 0.1, y - 8 * u, L * 0.46, y - 8 * u, stroke("#ffffff", 2 * u, 0.7))
+    c.restore()
+    return L * 1.05
+
+
+def cigarettes_lighter(c, y, u) -> float:
+    """Bao thuốc lá trơn (không chữ) mở nắp + điếu thuốc + bật lửa nhựa."""
+    w, h = 64 * u, 96 * u
+    x0 = -60 * u
+    c.drawPath(rrect(x0 - w / 2, y - h, x0 + w / 2, y, 4 * u), fill("#e8e2d4"))
+    c.drawRect(_R(x0 - w / 2, y - h * 0.62, x0 + w / 2, y - h * 0.42), fill("#b0302a"))
+    for dx in (-14, 0, 14):
+        c.drawPath(rrect(x0 + dx * u - 5 * u, y - h - 22 * u, x0 + dx * u + 5 * u, y - h + 4 * u, 2 * u),
+                   fill("#d8a060" if dx else "#f4f2ec"))
+    lx = 60 * u
+    c.drawPath(rrect(lx - 20 * u, y - 80 * u, lx + 20 * u, y, 6 * u), fill("#2a6ab0"))           # bật lửa
+    c.drawPath(rrect(lx - 20 * u, y - 96 * u, lx + 20 * u, y - 78 * u, 3 * u), fill("#b8bcc2"))
+    return 200 * u
+
+
+def rope_coil(c, y, u) -> float:
+    """Cuộn dây thừng đay đặt sàn + một đầu dây duỗi ra."""
+    col = "#b08a52"
+    w = 280 * u
+    for k in range(6):
+        yy = y - 12 * u - k * 16 * u
+        ww = w * (0.5 - k * 0.02)
+        c.drawPath(oval(0, yy, ww, 22 * u), stroke(shade(col, -0.08 * (k % 2)), 16 * u))
+        for j in range(10):
+            a = j / 10 * math.tau
+            c.drawLine(math.cos(a) * ww, yy + math.sin(a) * 22 * u - 6 * u, math.cos(a) * ww + 6 * u,
+                       yy + math.sin(a) * 22 * u + 6 * u, stroke(shade(col, -0.3), 2 * u, 0.6))
+    tail = skia.Path()
+    tail.moveTo(w * 0.48, y - 20 * u)
+    tail.cubicTo(w * 0.7, y - 10 * u, w * 0.75, y, w * 0.95, y - 4 * u)
+    c.drawPath(tail, stroke(col, 15 * u))
+    return w * 1.5
+
+
+def folded_blanket(c, y, u) -> float:
+    """Tấm chăn bông cũ gấp đặt sàn (vỏ chăn hoa tím bạc màu)."""
+    w = 460 * u
+    cols = ("#6a5a7a", "#7a6a8a", "#6e5e7e", "#7e6e8e")
+    for k, col in enumerate(cols):
+        t = y - (k + 1) * 34 * u
+        c.drawPath(rrect(-w / 2 + k * 6 * u, t, w / 2 - k * 6 * u, t + 40 * u, 16 * u), fill(col))
+        for j in range(5):
+            c.drawCircle(-w * 0.35 + j * w * 0.17, t + 20 * u, 5 * u, fill("#c8b8d0", 0.45))
+    c.drawLine(-w / 2 + 20 * u, y - 70 * u, w / 2 - 20 * u, y - 70 * u, stroke("#4a3e5a", 3 * u, 0.6))
+    return w * 1.05
+
+
+def cloth_shoes(c, y, u) -> float:
+    """Đôi giày vải đen đế trắng mỏng, đặt song song (nhìn ngang)."""
+    for k, dx in enumerate((-70 * u, 60 * u)):
+        L, h = 250 * u, 72 * u
+        c.save()
+        c.translate(dx, -k * 6 * u)
+        c.drawPath(rrect(-L / 2, y - 12 * u, L / 2, y, 6 * u), fill("#e8e4da"))               # đế
+        up = skia.Path()
+        up.moveTo(-L / 2, y - 12 * u)
+        up.cubicTo(-L / 2, y - h, L * 0.1, y - h, L * 0.3, y - h * 0.55)
+        up.cubicTo(L * 0.45, y - h * 0.4, L / 2, y - h * 0.3, L / 2, y - 12 * u)
+        up.close()
+        c.drawPath(up, fill("#1e1e22" if k else "#26262a"))
+        c.drawPath(oval(-L * 0.18, y - h * 0.82, L * 0.2, 9 * u), fill("#0e0e10"))           # miệng giày
+        c.drawLine(-L * 0.05, y - h * 0.8, L * 0.25, y - h * 0.55, stroke("#3a3a40", 3 * u, 0.7))
+        c.restore()
+    return 380 * u
+
+
+def motorbike(c, y, u) -> float:
+    """Xe máy số dựng chân chống (nhìn ngang, đầu xe bên phải): xe ôm đậu chờ khách."""
+    L = 1050 * u
+    R = 150 * u
+    body = "#2a4a7a"
+    for x in (-L * 0.36, L * 0.36):                                                          # bánh xe
+        c.drawCircle(x, y - R, R, fill("#1a1a1e"))
+        c.drawCircle(x, y - R, R * 0.62, fill("#9aa0a8"))
+        c.drawCircle(x, y - R, R * 0.2, fill("#3a3a40"))
+    c.drawLine(-L * 0.36, y - R, -L * 0.05, y - R * 1.6, stroke("#4a4a50", 20 * u))               # càng sau
+    c.drawLine(L * 0.36, y - R, L * 0.27, y - 560 * u, stroke("#b8bcc2", 22 * u))                  # phuộc trước
+    frame = skia.Path()                                                                      # thân + yếm
+    frame.moveTo(-L * 0.42, y - 300 * u)
+    frame.lineTo(-L * 0.05, y - 330 * u)
+    frame.cubicTo(L * 0.1, y - 250 * u, L * 0.18, y - 240 * u, L * 0.26, y - 440 * u)
+    frame.lineTo(L * 0.32, y - 440 * u)
+    frame.lineTo(L * 0.3, y - 300 * u)
+    frame.cubicTo(L * 0.15, y - 160 * u, -L * 0.1, y - 200 * u, -L * 0.3, y - 230 * u)
+    frame.close()
+    c.drawPath(frame, fill(body))
+    c.drawPath(rrect(-L * 0.08, y - 280 * u, L * 0.08, y - 170 * u, 20 * u), fill("#3a3a40"))       # máy
+    c.drawPath(rrect(-L * 0.42, y - 385 * u, -L * 0.02, y - 330 * u, 26 * u), fill("#1e1e22"))      # yên
+    c.drawPath(rrect(L * 0.2, y - 600 * u, L * 0.4, y - 560 * u, 10 * u), fill("#2a2a2e"))         # ghi đông
+    c.drawPath(oval(L * 0.38, y - 520 * u, 34 * u, 40 * u), fill("#f4f0d8"))                       # đèn pha
+    c.drawLine(-L * 0.25, y - 160 * u, -L * 0.5, y - 150 * u, stroke("#8a8e94", 18 * u))           # ống xả
+    c.drawLine(-L * 0.02, y - 170 * u, -L * 0.08, y, stroke("#3a3a40", 10 * u))                    # chân chống
+    c.drawPath(oval(L * 0.24, y - 640 * u, 70 * u, 50 * u), fill("#c83a2a"))                       # mũ bảo hiểm treo
+    c.drawPath(oval(0, y + 2 * u, L * 0.5, 12 * u), fill("#000000", 0.2))
+    return L * 1.05
+
+
 # ------------------------------------------------------------------ đăng ký
 # bàn: (hàm vẽ, chiều rộng mặc định u)
 TABLES: dict[str, tuple[Callable, float]] = {
@@ -1152,11 +1309,16 @@ ITEMS: dict[str, Callable] = {
     "dog": dog, "cat": cat, "school_backpack": school_backpack,
     "red_plastic_chair": _empty_seat("plastic_chair_red"), "red_plastic_stool": _empty_seat("plastic_stool"),
     "empty_wooden_chair": _empty_seat("wooden_chair"),
+    # truyện làng núi: bát hương, tượng thần nhỏ, dao, thuốc lá; sàn: dây thừng, chăn gấp, giày vải, xe máy
+    "incense_bowl": incense_bowl, "god_statue": god_statue, "kitchen_knife": kitchen_knife,
+    "cigarettes_lighter": cigarettes_lighter, "rope_coil": rope_coil, "folded_blanket": folded_blanket,
+    "cloth_shoes": cloth_shoes, "motorbike": motorbike,
 }
 # đồ to / đặt sàn: không xếp lên mặt bàn (là đạo cụ đứng riêng cạnh nhân vật)
 FLOOR_ITEMS = frozenset({"standing_fan", "bucket", "broom", "umbrella", "sandals", "backpack", "trash_bin",
                          "bamboo_basket", "plastic_basin", "bed", "hospital_bed", "dog", "cat", "school_backpack",
-                         "red_plastic_chair", "red_plastic_stool", "empty_wooden_chair"})
+                         "red_plastic_chair", "red_plastic_stool", "empty_wooden_chair",
+                         "rope_coil", "folded_blanket", "cloth_shoes", "motorbike"})
 TABLE_ITEMS = tuple(k for k in ITEMS if k not in FLOOR_ITEMS)
 NAMES_VI = {
     "dining_table": "bàn ăn gỗ", "white_dining_table": "bàn ăn trắng", "plastic_table": "bàn nhựa đỏ quán vỉa hè",
@@ -1182,6 +1344,10 @@ NAMES_VI = {
     "cat": "con mèo (đặt sàn)", "school_backpack": "ba lô học sinh hồng (đặt sàn)",
     "red_plastic_chair": "ghế nhựa đỏ trống (đặt sàn)", "red_plastic_stool": "ghế đẩu đỏ trống (đặt sàn)",
     "empty_wooden_chair": "ghế gỗ trống (đặt sàn)",
+    "incense_bowl": "bát hương (nhang đang cháy)", "god_statue": "tượng thần núi bằng gỗ (nhỏ, đặt bàn thờ)",
+    "kitchen_knife": "con dao bếp", "cigarettes_lighter": "bao thuốc lá + bật lửa",
+    "rope_coil": "cuộn dây thừng (đặt sàn)", "folded_blanket": "tấm chăn gấp (đặt sàn)",
+    "cloth_shoes": "đôi giày vải đen (đặt sàn)", "motorbike": "xe máy / xe ôm đậu (đặt sàn)",
 }
 ALIASES = {
     "table": "dining_table", "ban": "dining_table", "ban_an": "dining_table", "desk": "office_desk",
@@ -1204,11 +1370,19 @@ ALIASES = {
     "giuong_benh": "hospital_bed", "puppy": "dog", "con_cho": "dog", "kitten": "cat", "con_meo": "cat",
     "schoolbag": "school_backpack", "red_chair": "red_plastic_chair", "ghe_do": "red_plastic_chair",
     "empty_chair": "empty_wooden_chair", "chair_empty": "empty_wooden_chair",
+    "incense": "incense_bowl", "bat_huong": "incense_bowl", "incense_burner": "incense_bowl",
+    "statue": "god_statue", "idol": "god_statue", "tuong": "god_statue", "tuong_than": "god_statue",
+    "knife": "kitchen_knife", "dao": "kitchen_knife", "cigarettes": "cigarettes_lighter",
+    "cigarette": "cigarettes_lighter", "lighter": "cigarettes_lighter", "thuoc_la": "cigarettes_lighter",
+    "rope": "rope_coil", "day_thung": "rope_coil", "blanket": "folded_blanket", "chan": "folded_blanket",
+    "shoes": "cloth_shoes", "giay": "cloth_shoes", "black_shoes": "cloth_shoes", "giay_vai": "cloth_shoes",
+    "motorcycle": "motorbike", "scooter": "motorbike", "xe_may": "motorbike", "xe_om": "motorbike",
 }
 MAX_ITEMS = 6
 _WIDTH = {"bed": 1150, "hospital_bed": 1150, "meal_tray": 440, "standing_fan": 270, "plastic_basin": 280,
           "bamboo_basket": 230, "dog": 340, "cat": 250, "red_plastic_chair": 380, "red_plastic_stool": 340,
-          "empty_wooden_chair": 360, "trash_bin": 170, "backpack": 200, "school_backpack": 190}
+          "empty_wooden_chair": 360, "trash_bin": 170, "backpack": 200, "school_backpack": 190,
+          "rope_coil": 420, "folded_blanket": 480, "cloth_shoes": 400, "motorbike": 1100}
 
 
 def item_width(kind: str) -> float:

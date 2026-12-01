@@ -1,0 +1,85 @@
+{
+ "id": "nha_go_mien_nui_trong__dark",
+ "name": "Trong nhà gỗ miền núi",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Trong nhà gỗ miền núi / Inside a mountain wooden house (ban đêm, tắt đèn / night, lights off)",
+  "description": "Trong nhà gỗ miền núi, ban đêm, tắt đèn. Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging. (night, lights off). trong nhà, nhà gỗ, bếp củi, bếp lửa, bàn thờ, chiếu, mâm cơm, nhà quê, inside wooden house, fire hearth, ancestor altar, mat, low table, ban đêm, tắt đèn, dark",
+  "kind": "house_interior",
+  "tags": [
+   "trong nhà",
+   "nhà gỗ",
+   "bếp củi",
+   "bếp lửa",
+   "bàn thờ",
+   "chiếu",
+   "mâm cơm",
+   "nhà quê",
+   "inside wooden house",
+   "fire hearth",
+   "ancestor altar",
+   "mat",
+   "low table",
+   "ban đêm, tắt đèn",
+   "dark"
+  ],
+  "time_variants": [
+   "nha_go_mien_nui_trong",
+   "nha_go_mien_nui_trong__night",
+   "nha_go_mien_nui_trong__dark"
+  ],
+  "catalog_id": "nha_go_mien_nui_trong",
+  "variant": "dark",
+  "style": "cutout",
+  "layout": "Bếp củi bên phải (slot hearth), chiếu + mâm thấp ở giữa.",
+  "label_en": "Inside a mountain wooden house (night, lights off)",
+  "description_en": "Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Inside a mountain wooden house. Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "nha_go_mien_nui_trong"
+ },
+ "floor_y": 1990,
+ "slots": {
+  "left": {
+   "x": 700,
+   "y": 1980,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1300,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2500,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3500,
+   "y": 1980,
+   "scale": 1.0
+  },
+  "hearth": {
+   "x": 2700,
+   "y": 1990,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Inside a mountain wooden house. Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Inside a mountain wooden house. Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Inside a mountain wooden house. Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

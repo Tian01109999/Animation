@@ -1,0 +1,89 @@
+{
+ "id": "nghia_trang_suon_nui__dusk",
+ "name": "Nghĩa trang trên sườn núi",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "dusk",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Nghĩa trang trên sườn núi / Hillside cemetery (hoàng hôn / dusk)",
+  "description": "Nghĩa trang trên sườn núi, hoàng hôn. Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk. (dusk). nghĩa trang, nghĩa địa, sườn núi, mộ, bia mộ, rừng thông, hillside cemetery, mountain graveyard, graves on slope, pines, hoàng hôn, dusk",
+  "kind": "cemetery",
+  "tags": [
+   "nghĩa trang",
+   "nghĩa địa",
+   "sườn núi",
+   "mộ",
+   "bia mộ",
+   "rừng thông",
+   "hillside cemetery",
+   "mountain graveyard",
+   "graves on slope",
+   "pines",
+   "hoàng hôn",
+   "dusk"
+  ],
+  "time_variants": [
+   "nghia_trang_suon_nui",
+   "nghia_trang_suon_nui__day",
+   "nghia_trang_suon_nui__dusk",
+   "nghia_trang_suon_nui__fog"
+  ],
+  "catalog_id": "nghia_trang_suon_nui",
+  "variant": "dusk",
+  "style": "cutout",
+  "layout": "Chân dốc để trống; slot uphill trên sườn giữa các mộ.",
+  "label_en": "Hillside cemetery (dusk)",
+  "description_en": "Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk.",
+  "time_of_day": "dusk"
+ },
+ "flow_prompt": "Hillside cemetery. Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "nghia_trang_suon_nui"
+ },
+ "floor_y": 1950,
+ "slots": {
+  "far_left": {
+   "x": 700,
+   "y": 1940,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 1250,
+   "y": 1950,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1850,
+   "y": 1940,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2500,
+   "y": 1930,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 2950,
+   "y": 1900,
+   "scale": 0.96
+  },
+  "uphill": {
+   "x": 2300,
+   "y": 1380,
+   "scale": 0.55
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "night": "Hillside cemetery. Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Hillside cemetery. Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dusk": "Hillside cemetery. Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Hillside cemetery. Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

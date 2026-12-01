@@ -1,0 +1,33 @@
+{
+ "id": "black_cloth_shoes",
+ "label": "Đôi giày vải đen để trước bậc cửa ban đêm",
+ "label_en": "Black cloth shoes on the doorstep",
+ "tags": [
+  "giay vai den",
+  "doi giay",
+  "bau cua",
+  "dau hieu",
+  "black cloth shoes",
+  "pair of shoes",
+  "doorstep",
+  "omen",
+  "night"
+ ],
+ "props": [
+  "cloth_shoes",
+  "black_shoes",
+  "shoes"
+ ],
+ "style": "cutout",
+ "image": "black_cloth_shoes.png",
+ "kind": "black_cloth_shoes",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

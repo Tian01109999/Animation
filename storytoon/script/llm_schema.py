@@ -59,7 +59,7 @@ _DESCRIPTIONS: dict[tuple[str, str], str] = {
     ("Shot", "transition"): "chuyển cảnh VÀO shot: cut (mặc định) | fade | blur | white",
     ("CharacterInShot", "view"): "front | back (quay lưng / qua vai, tiền cảnh) | side",
     ("CharacterInShot", "pose"): "tư thế tĩnh tuỳ chọn hoặc null",
-    ("CharacterInShot", "prop"): "đồ cầm tay: flashlight | oil_lamp | null",
+    ("CharacterInShot", "prop"): "đồ cầm tay: flashlight | oil_lamp | cane | knife | cigarette | null",
     ("CharacterDef", "tags"): "trait tiếng Anh khớp kho: glasses, cap, curly, bald, uniform, ghost, long_hair...",
     ("CharacterDef", "asset_id"): "id nhân vật trong kho assets hoặc null",
     ("LocationDef", "asset_id"): "id bối cảnh trong kho assets hoặc null",

@@ -152,8 +152,9 @@ asset có back_view=true. Mặc định "front".
 - prop (đồ cầm tay phải): "flashlight" (đèn pin, có luồng sáng soi về phía nhân vật nhìn) hoặc "oil_lamp" \
 (đèn dầu, có quầng sáng) — dùng khi nhân vật cầm đèn đi trong bóng tối (đêm, nghĩa địa, bến sông, nhà mất điện), \
 kết hợp được với walk/idle/scared/talk. Đứng soi đèn pin → action "hold_flashlight"; nâng đèn dầu soi trước mặt → \
-action "hold_lamp" (hai action này tự vẽ đèn, prop để null). Các trường hợp khác prop = null; chi tiết đồ vật \
-khác dùng shot insert có sẵn nếu phù hợp.
+action "hold_lamp" (hai action này tự vẽ đèn, prop để null). Ngoài ra: "cane" (gậy chống — người già / ông lão \
+đi lại, đứng), "knife" (cầm dao — đe doạ, tấn công, nấu ăn), "cigarette" (điếu thuốc đang hút, có khói). Các trường \
+hợp khác prop = null; chi tiết đồ vật khác dùng shot insert có sẵn nếu phù hợp.
 - seat (chỉ khi action="sit"): ghế vẽ dưới người đang ngồi — {_seat_list()}. Chọn theo bối cảnh \
 (quán vỉa hè → plastic_stool; quán nhậu / đám giỗ / đám cưới quê → plastic_chair_red; nhà → wooden_chair/sofa/armchair; \
 văn phòng → office_chair; bệnh viện → visitor_chair hoặc wheelchair; thời xưa/chùa → carved_chair; ngoài trời làng \
@@ -174,6 +175,9 @@ Bữa cơm: rice_bowl + plate_food + cooking_pot/rice_cooker; nhậu lẩu: gas_
 candle/oil_lamp; phòng học/làm việc: book_stack/notebook_pen/laptop/desktop_computer/desk_lamp; nhà cũ: \
 old_tv/radio/thermos; cơm gia đình ngồi bệt: low_tray_table + meal_tray. Thú cưng trong nhà: dog / cat (đặt sàn). \
 Cận cảnh bữa ăn nhìn từ trên xuống: shot insert:rice_bowl_top (một bát cơm) hoặc insert:meal_tray_top (mâm cơm).
+  Làng quê / tâm linh: bàn thờ → incense_bowl (bát hương) + god_statue (tượng thần nhỏ) + oil_lamp/candle; dao → \
+kitchen_knife; hút thuốc → cigarettes_lighter; đặt sàn: rope_coil (dây thừng), folded_blanket (chăn gấp), \
+cloth_shoes (đôi giày vải đen), motorbike (xe máy / xe ôm đậu chờ khách).
 
 ## 4. Lớp chữ (overlays) — đặc trưng của phong cách
 - nametag: LẦN ĐẦU mỗi nhân vật xuất hiện trong khung hình (nếu lần đầu là shot wide xa thì đặt ở shot \

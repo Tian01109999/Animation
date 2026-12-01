@@ -1765,6 +1765,338 @@
       "signs": [],
       "flow_prompt": "Sampan on the river. A wooden sampan floating mid-river with a woven bamboo canopy at the stern, an oar across the gunwale and a storm lantern on a pole at the bow; far bank with palms; night, dusk, day or fog. People stand or sit IN the boat.",
       "procedural": false
+    },
+    {
+      "id": "lang_mien_nui",
+      "name_vi": "Toàn cảnh làng miền núi",
+      "name_en": "Mountain village panorama",
+      "description_en": "Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village.",
+      "kind": "mountain_village",
+      "time_variants": [
+        "day",
+        "dusk",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Đồi cỏ tiền cảnh để trống cho nhân vật đứng nhìn xuống làng.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Mountain village panorama. Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village.",
+      "procedural": false
+    },
+    {
+      "id": "duong_nui_vao_lang",
+      "name_vi": "Đường núi dẫn vào làng",
+      "name_en": "Mountain road into the village",
+      "description_en": "Dirt mountain road winding up between a rocky cliff and a pine slope toward a far village; wheel ruts, ferns, a blank wooden signpost.",
+      "kind": "mountain_road",
+      "time_variants": [
+        "day",
+        "dusk",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Đường đất uốn từ tiền cảnh lên giữa; far_center = xa trên đường (người đi tới / bóng ma xa).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Mountain road into the village. Dirt mountain road winding up between a rocky cliff and a pine slope toward a far village; wheel ruts, ferns, a blank wooden signpost.",
+      "procedural": false
+    },
+    {
+      "id": "nha_go_mien_nui",
+      "name_vi": "Nhà gỗ miền núi (nhà gia đình Mai)",
+      "name_en": "Mountain family's wooden house",
+      "description_en": "Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard.",
+      "kind": "house_exterior",
+      "time_variants": [
+        "day",
+        "dusk",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Sân đất trước nhà; slot door trước cửa chính.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Mountain family's wooden house. Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard.",
+      "procedural": false
+    },
+    {
+      "id": "nha_go_mien_nui_trong",
+      "name_vi": "Trong nhà gỗ miền núi",
+      "name_en": "Inside a mountain wooden house",
+      "description_en": "Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging.",
+      "kind": "house_interior",
+      "time_variants": [
+        "day",
+        "night",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Bếp củi bên phải (slot hearth), chiếu + mâm thấp ở giữa.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Inside a mountain wooden house. Inside a wooden plank house: central fire hearth with an iron pot and smoke, ancestor shelf with incense bowl and blank photo frames, low table on a mat, barred window, dried corn hanging.",
+      "procedural": false
+    },
+    {
+      "id": "nha_truong_thon",
+      "name_vi": "Nhà trưởng thôn",
+      "name_en": "Village head's house",
+      "description_en": "Inside the village head's wooden house: dark red altar cabinet with ancestor shelf and plain plaque, wall clock, framed certificate (no text), low tea table with a tea set, window.",
+      "kind": "house_interior",
+      "time_variants": [
+        "day",
+        "night"
+      ],
+      "library_variants": true,
+      "layout": "Tủ thờ giữa; bàn trà bên phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Village head's house. Inside the village head's wooden house: dark red altar cabinet with ancestor shelf and plain plaque, wall clock, framed certificate (no text), low tea table with a tea set, window.",
+      "procedural": false
+    },
+    {
+      "id": "nha_ong_ba",
+      "name_vi": "Nhà ông Ba (túp nhà nghèo)",
+      "name_en": "Poor old man's hut",
+      "description_en": "Inside a poor old man's hut: woven bamboo walls, thatched roof, earthen floor, fire hearth with a pot, bamboo sleeping bench with a rolled old blanket, a walking stick leaning on the wall, dried corn.",
+      "kind": "house_interior",
+      "time_variants": [
+        "day",
+        "night",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Chõng tre bên trái (slot bench), bếp củi bên phải.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Poor old man's hut. Inside a poor old man's hut: woven bamboo walls, thatched roof, earthen floor, fire hearth with a pot, bamboo sleeping bench with a rolled old blanket, a walking stick leaning on the wall, dried corn.",
+      "procedural": false
+    },
+    {
+      "id": "mieu_than_nui",
+      "name_vi": "Miếu thần núi (bên ngoài)",
+      "name_en": "Mountain-god shrine, outside",
+      "description_en": "A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders.",
+      "kind": "shrine_exterior",
+      "time_variants": [
+        "day",
+        "dusk",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Sân trước miếu để trống; slot door trên bậc trước cửa miếu.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Mountain-god shrine, outside. A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders.",
+      "procedural": false
+    },
+    {
+      "id": "mieu_than_nui_trong",
+      "name_vi": "Miếu thần núi (bên trong)",
+      "name_en": "Mountain-god shrine, inside",
+      "description_en": "Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner.",
+      "kind": "shrine_interior",
+      "time_variants": [
+        "night",
+        "day",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Bàn thờ + tượng ở giữa; tấm chăn trên chiếu góc phải (slot blanket).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Mountain-god shrine, inside. Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner.",
+      "procedural": false
+    },
+    {
+      "id": "cong_lang_cay_da",
+      "name_vi": "Cổng làng và cây đa cổ thụ",
+      "name_en": "Village gate and ancient banyan",
+      "description_en": "Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains.",
+      "kind": "village_gate",
+      "time_variants": [
+        "day",
+        "dusk",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Gốc đa bên trái, cổng bên phải (slot gate).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Village gate and ancient banyan. Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains.",
+      "procedural": false
+    },
+    {
+      "id": "bai_da_rung",
+      "name_vi": "Bãi đá giữa rừng",
+      "name_en": "Boulder clearing in the forest",
+      "description_en": "Clearing deep in the forest: big mossy boulders, a flat stone slab in the middle like a natural altar, tall dark trunks, dense canopy, ferns, shafts of light (day) or moonlight (night).",
+      "kind": "forest_clearing",
+      "time_variants": [
+        "day",
+        "dusk",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Phiến đá phẳng giữa bãi (slot slab).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Boulder clearing in the forest. Clearing deep in the forest: big mossy boulders, a flat stone slab in the middle like a natural altar, tall dark trunks, dense canopy, ferns, shafts of light (day) or moonlight (night).",
+      "procedural": false
+    },
+    {
+      "id": "phong_nha_nghi",
+      "name_vi": "Phòng nhà nghỉ ở thị trấn",
+      "name_en": "Small-town guesthouse room",
+      "description_en": "Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor.",
+      "kind": "guesthouse_room",
+      "time_variants": [
+        "night",
+        "day",
+        "dark"
+      ],
+      "library_variants": true,
+      "layout": "Giường đôi bên phải (slot bed = ngồi trên giường).",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Small-town guesthouse room. Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor.",
+      "procedural": false
+    },
+    {
+      "id": "nghia_trang_suon_nui",
+      "name_vi": "Nghĩa trang trên sườn núi",
+      "name_en": "Hillside cemetery",
+      "description_en": "Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk.",
+      "kind": "cemetery",
+      "time_variants": [
+        "night",
+        "day",
+        "dusk",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Chân dốc để trống; slot uphill trên sườn giữa các mộ.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Hillside cemetery. Cemetery on a mountain slope: tiled and earth graves on terraces climbing the hill, incense bowls, pines, mountains behind; night with moon and lit incense, fog, day or dusk.",
+      "procedural": false
+    },
+    {
+      "id": "xe_khach_duong_nui",
+      "name_vi": "Xe khách dừng trên đường đèo",
+      "name_en": "Coach stopped on a mountain pass road",
+      "description_en": "A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village.",
+      "kind": "vehicle_on_road",
+      "time_variants": [
+        "day",
+        "dusk",
+        "night",
+        "fog"
+      ],
+      "library_variants": true,
+      "layout": "Lề đường đất phía trước xe để trống; slot door cạnh cửa lên xuống của xe.",
+      "palette": {},
+      "slots": {
+        "center": {
+          "x": 0.5,
+          "y": 0.9,
+          "scale": 1.0
+        }
+      },
+      "signs": [],
+      "flow_prompt": "Coach stopped on a mountain pass road. A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village.",
+      "procedural": false
     }
   ]
 }

@@ -1,0 +1,36 @@
+{
+ "id": "mountain_god_statue",
+ "label": "Tượng thần núi bằng gỗ trên bàn thờ miếu",
+ "label_en": "Wooden mountain-god statue on the altar",
+ "tags": [
+  "tuong than nui",
+  "than nui",
+  "tuong go",
+  "ban tho",
+  "mieu",
+  "mountain god",
+  "wooden statue",
+  "idol",
+  "altar",
+  "shrine",
+  "incense"
+ ],
+ "props": [
+  "god_statue",
+  "statue",
+  "idol",
+  "altar"
+ ],
+ "style": "cutout",
+ "image": "mountain_god_statue.png",
+ "kind": "mountain_god_statue",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

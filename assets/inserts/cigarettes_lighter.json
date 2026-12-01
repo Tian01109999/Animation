@@ -1,0 +1,33 @@
+{
+ "id": "cigarettes_lighter",
+ "label": "Bao thuốc lá, bật lửa đang cháy, gạt tàn có khói",
+ "label_en": "Cigarettes and lighter",
+ "tags": [
+  "thuoc la",
+  "bat lua",
+  "gat tan",
+  "hut thuoc",
+  "cigarettes",
+  "lighter",
+  "flame",
+  "ashtray",
+  "smoking"
+ ],
+ "props": [
+  "cigarettes",
+  "lighter",
+  "cigarettes_lighter"
+ ],
+ "style": "cutout",
+ "image": "cigarettes_lighter.png",
+ "kind": "cigarettes_lighter",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

@@ -1,0 +1,95 @@
+{
+ "id": "mieu_than_nui__night",
+ "name": "Miếu thần núi (bên ngoài)",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "night",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Miếu thần núi (bên ngoài) / Mountain-god shrine, outside (ban đêm / night)",
+  "description": "Miếu thần núi (bên ngoài), ban đêm. A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders. (night). miếu, miếu thần núi, đền, miếu cổ, bậc đá, cây đa, bát hương, linh thiêng, mountain shrine, old shrine, village shrine, stone steps, banyan, mặt tiền, toàn cảnh, bãi đỗ, ban đêm, night",
+  "kind": "shrine_exterior",
+  "tags": [
+   "miếu",
+   "miếu thần núi",
+   "đền",
+   "miếu cổ",
+   "bậc đá",
+   "cây đa",
+   "bát hương",
+   "linh thiêng",
+   "mountain shrine",
+   "old shrine",
+   "village shrine",
+   "stone steps",
+   "banyan",
+   "mặt tiền",
+   "toàn cảnh",
+   "bãi đỗ",
+   "ban đêm",
+   "night"
+  ],
+  "time_variants": [
+   "mieu_than_nui",
+   "mieu_than_nui__dusk",
+   "mieu_than_nui__night",
+   "mieu_than_nui__fog"
+  ],
+  "catalog_id": "mieu_than_nui",
+  "variant": "night",
+  "style": "cutout",
+  "layout": "Sân trước miếu để trống; slot door trên bậc trước cửa miếu.",
+  "label_en": "Mountain-god shrine, outside (night)",
+  "description_en": "A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders.",
+  "time_of_day": "night"
+ },
+ "flow_prompt": "Mountain-god shrine, outside. A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "mieu_than_nui"
+ },
+ "floor_y": 1970,
+ "slots": {
+  "left": {
+   "x": 1150,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1700,
+   "y": 1970,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2900,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "door": {
+   "x": 2200,
+   "y": 1685,
+   "scale": 0.9
+  },
+  "far_left": {
+   "x": 700,
+   "y": 1940,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3300,
+   "y": 1960,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Mountain-god shrine, outside. A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dusk": "Mountain-god shrine, outside. A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Mountain-god shrine, outside. A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Mountain-god shrine, outside. A small old mountain-god shrine on the mountainside: three stone steps, weathered lime walls with moss, faded red wooden doors, plain couplet boards, mossy curved roof, incense bowl in front, ancient banyan, pines and boulders., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

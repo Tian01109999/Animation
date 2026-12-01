@@ -280,8 +280,8 @@ def expand_actions(actions) -> list[str]:
 def _held(prop) -> bool:
     """Đồ cầm tay app tự vẽ trên tay nhân vật (render/handheld.py): đèn pin, đèn dầu. Điện thoại giữ cách cũ
     (đổi sang ảnh chèn màn hình điện thoại nếu kho có)."""
-    from .render.handheld import resolve
-    return resolve(prop) in ("flashlight", "oil_lamp")
+    from .render.handheld import DRAWN, resolve
+    return resolve(prop) in DRAWN
 
 
 def _manual(character, entry) -> bool:

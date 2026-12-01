@@ -1,0 +1,32 @@
+{
+ "id": "white_incense_pellets",
+ "label": "Đĩa viên hương trắng (gây ảo giác), một viên đang cháy âm ỉ",
+ "label_en": "White incense pellets",
+ "tags": [
+  "vien huong trang",
+  "huong",
+  "ao giac",
+  "thuoc me",
+  "white pellets",
+  "incense pellets",
+  "smoulder",
+  "hallucination",
+  "drug"
+ ],
+ "props": [
+  "incense_pellets",
+  "white_pellets"
+ ],
+ "style": "cutout",
+ "image": "white_incense_pellets.png",
+ "kind": "white_incense_pellets",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

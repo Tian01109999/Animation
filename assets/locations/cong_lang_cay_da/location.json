@@ -1,0 +1,88 @@
+{
+ "id": "cong_lang_cay_da",
+ "name": "Cổng làng và cây đa cổ thụ",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Cổng làng và cây đa cổ thụ / Village gate and ancient banyan (ban ngày / day)",
+  "description": "Cổng làng và cây đa cổ thụ, ban ngày. Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains. (day). cổng làng, cây đa, cây đa cổ thụ, gốc đa, đầu làng, village gate, banyan tree, ancient banyan, village entrance, ban ngày, day",
+  "kind": "village_gate",
+  "tags": [
+   "cổng làng",
+   "cây đa",
+   "cây đa cổ thụ",
+   "gốc đa",
+   "đầu làng",
+   "village gate",
+   "banyan tree",
+   "ancient banyan",
+   "village entrance",
+   "ban ngày",
+   "day"
+  ],
+  "time_variants": [
+   "cong_lang_cay_da",
+   "cong_lang_cay_da__dusk",
+   "cong_lang_cay_da__night",
+   "cong_lang_cay_da__fog"
+  ],
+  "catalog_id": "cong_lang_cay_da",
+  "variant": "day",
+  "style": "cutout",
+  "layout": "Gốc đa bên trái, cổng bên phải (slot gate).",
+  "label_en": "Village gate and ancient banyan (day)",
+  "description_en": "Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains.",
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Village gate and ancient banyan. Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "cong_lang_cay_da"
+ },
+ "floor_y": 2050,
+ "slots": {
+  "far_left": {
+   "x": 380,
+   "y": 2030,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 1450,
+   "y": 2040,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 2050,
+   "y": 2050,
+   "scale": 1.0
+  },
+  "gate": {
+   "x": 2800,
+   "y": 1960,
+   "scale": 0.95
+  },
+  "right": {
+   "x": 3400,
+   "y": 2050,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3650,
+   "y": 2040,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Village gate and ancient banyan. Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dusk": "Village gate and ancient banyan. Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Village gate and ancient banyan. Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Village gate and ancient banyan. Village entrance: old lime-washed gate with a curved tiled roof and blank plaque, a huge ancient banyan with aerial roots on a stone platform with an incense bowl, dirt road through the gate, bamboo groves, mountains., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

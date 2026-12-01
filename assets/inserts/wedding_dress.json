@@ -1,0 +1,31 @@
+{
+ "id": "wedding_dress",
+ "label": "Áo cưới trắng treo trong tủ gỗ cũ",
+ "label_en": "Wedding dress in an old wardrobe",
+ "tags": [
+  "ao cuoi",
+  "vay cuoi",
+  "co dau",
+  "tu go",
+  "wedding dress",
+  "bride",
+  "bridal gown",
+  "wardrobe"
+ ],
+ "props": [
+  "wedding_dress",
+  "bridal_gown"
+ ],
+ "style": "cutout",
+ "image": "wedding_dress.png",
+ "kind": "wedding_dress",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

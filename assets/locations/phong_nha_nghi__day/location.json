@@ -1,0 +1,85 @@
+{
+ "id": "phong_nha_nghi__day",
+ "name": "Phòng nhà nghỉ ở thị trấn",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Phòng nhà nghỉ ở thị trấn / Small-town guesthouse room (ban ngày / day)",
+  "description": "Phòng nhà nghỉ ở thị trấn, ban ngày. Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor. (day). nhà nghỉ, phòng nhà nghỉ, khách sạn nhỏ, phòng trọ, thị trấn, giường đôi, tivi, điều hoà, guesthouse room, motel room, small hotel, double bed, ban ngày, day",
+  "kind": "guesthouse_room",
+  "tags": [
+   "nhà nghỉ",
+   "phòng nhà nghỉ",
+   "khách sạn nhỏ",
+   "phòng trọ",
+   "thị trấn",
+   "giường đôi",
+   "tivi",
+   "điều hoà",
+   "guesthouse room",
+   "motel room",
+   "small hotel",
+   "double bed",
+   "ban ngày",
+   "day"
+  ],
+  "time_variants": [
+   "phong_nha_nghi",
+   "phong_nha_nghi__day",
+   "phong_nha_nghi__dark"
+  ],
+  "catalog_id": "phong_nha_nghi",
+  "variant": "day",
+  "style": "cutout",
+  "layout": "Giường đôi bên phải (slot bed = ngồi trên giường).",
+  "label_en": "Small-town guesthouse room (day)",
+  "description_en": "Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor.",
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Small-town guesthouse room. Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "phong_nha_nghi"
+ },
+ "floor_y": 1990,
+ "slots": {
+  "left": {
+   "x": 860,
+   "y": 1980,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1500,
+   "y": 2000,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2050,
+   "y": 1990,
+   "scale": 1.0
+  },
+  "bed": {
+   "x": 2700,
+   "y": 1600,
+   "scale": 1.0,
+   "pose": "sit"
+  },
+  "far_left": {
+   "x": 460,
+   "y": 1980,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "night": "Small-town guesthouse room. Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Small-town guesthouse room. Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Small-town guesthouse room. Small-town guesthouse room: double bed with white sheets and wooden headboard, TV on a cabinet, wall air conditioner, curtained window, bedside lamp, wooden door, tiled floor., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

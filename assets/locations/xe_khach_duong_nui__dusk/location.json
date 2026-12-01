@@ -1,0 +1,91 @@
+{
+ "id": "xe_khach_duong_nui__dusk",
+ "name": "Xe khách dừng trên đường đèo",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "dusk",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Xe khách dừng trên đường đèo / Coach stopped on a mountain pass road (hoàng hôn / dusk)",
+  "description": "Xe khách dừng trên đường đèo, hoàng hôn. A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village. (dusk). xe khách, xe khách dừng, đường đèo, đường núi, xuống xe, về làng, lên thị trấn, coach bus, bus stop, mountain pass road, guardrail, get off the bus, hoàng hôn, dusk",
+  "kind": "vehicle_on_road",
+  "tags": [
+   "xe khách",
+   "xe khách dừng",
+   "đường đèo",
+   "đường núi",
+   "xuống xe",
+   "về làng",
+   "lên thị trấn",
+   "coach bus",
+   "bus stop",
+   "mountain pass road",
+   "guardrail",
+   "get off the bus",
+   "hoàng hôn",
+   "dusk"
+  ],
+  "time_variants": [
+   "xe_khach_duong_nui",
+   "xe_khach_duong_nui__dusk",
+   "xe_khach_duong_nui__night",
+   "xe_khach_duong_nui__fog"
+  ],
+  "catalog_id": "xe_khach_duong_nui",
+  "variant": "dusk",
+  "style": "cutout",
+  "layout": "Lề đường đất phía trước xe để trống; slot door cạnh cửa lên xuống của xe.",
+  "label_en": "Coach stopped on a mountain pass road (dusk)",
+  "description_en": "A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village.",
+  "time_of_day": "dusk"
+ },
+ "flow_prompt": "Coach stopped on a mountain pass road. A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "xe_khach_duong_nui"
+ },
+ "floor_y": 2060,
+ "slots": {
+  "far_left": {
+   "x": 800,
+   "y": 2050,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 1250,
+   "y": 2060,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1900,
+   "y": 2060,
+   "scale": 1.0
+  },
+  "door": {
+   "x": 3260,
+   "y": 2050,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2700,
+   "y": 2060,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3650,
+   "y": 2050,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Coach stopped on a mountain pass road. A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dusk": "Coach stopped on a mountain pass road. A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Coach stopped on a mountain pass road. A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Coach stopped on a mountain pass road. A white coach bus with blue stripes (no text) stopped on a mountain pass road with a guardrail, door open, pines and layered mountains behind, dirt roadside with a blank wooden post; passengers get off here to walk into the village., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

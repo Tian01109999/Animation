@@ -304,9 +304,9 @@ def finalize(
             if ch.action not in vocab.ACTIONS:
                 ch.action = vocab.DEFAULT_ACTION
             if ch.prop:
-                from ..render.handheld import resolve as held
+                from ..render.handheld import DRAWN, resolve as held
                 h = held(ch.prop)
-                ch.prop = h if h in ("flashlight", "oil_lamp") else slugify(ch.prop, "prop")
+                ch.prop = h if h in DRAWN else slugify(ch.prop, "prop")
             ch.seat = _clean_seat(ch.seat, ch.action)
         _clamp_slots(shot.characters)
 

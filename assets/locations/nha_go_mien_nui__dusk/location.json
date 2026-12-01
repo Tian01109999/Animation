@@ -1,0 +1,96 @@
+{
+ "id": "nha_go_mien_nui__dusk",
+ "name": "Nhà gỗ miền núi (nhà gia đình Mai)",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "dusk",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Nhà gỗ miền núi (nhà gia đình Mai) / Mountain family's wooden house (hoàng hôn / dusk)",
+  "description": "Nhà gỗ miền núi (nhà gia đình Mai), hoàng hôn. Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard. (dusk). nhà gỗ, nhà miền núi, nhà sàn, sân nhà, hiên nhà, củi, chum nước, nhà quê, wooden house, mountain house, village house, porch, yard, firewood, mặt tiền, toàn cảnh, bãi đỗ, hoàng hôn, dusk",
+  "kind": "house_exterior",
+  "tags": [
+   "nhà gỗ",
+   "nhà miền núi",
+   "nhà sàn",
+   "sân nhà",
+   "hiên nhà",
+   "củi",
+   "chum nước",
+   "nhà quê",
+   "wooden house",
+   "mountain house",
+   "village house",
+   "porch",
+   "yard",
+   "firewood",
+   "mặt tiền",
+   "toàn cảnh",
+   "bãi đỗ",
+   "hoàng hôn",
+   "dusk"
+  ],
+  "time_variants": [
+   "nha_go_mien_nui",
+   "nha_go_mien_nui__dusk",
+   "nha_go_mien_nui__night",
+   "nha_go_mien_nui__fog"
+  ],
+  "catalog_id": "nha_go_mien_nui",
+  "variant": "dusk",
+  "style": "cutout",
+  "layout": "Sân đất trước nhà; slot door trước cửa chính.",
+  "label_en": "Mountain family's wooden house (dusk)",
+  "description_en": "Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard.",
+  "time_of_day": "dusk"
+ },
+ "flow_prompt": "Mountain family's wooden house. Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "nha_go_mien_nui"
+ },
+ "floor_y": 2020,
+ "slots": {
+  "door": {
+   "x": 2000,
+   "y": 2000,
+   "scale": 1.0
+  },
+  "left": {
+   "x": 1250,
+   "y": 2010,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1950,
+   "y": 2020,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2700,
+   "y": 2010,
+   "scale": 1.0
+  },
+  "far_left": {
+   "x": 600,
+   "y": 2000,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3200,
+   "y": 2010,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Mountain family's wooden house. Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dusk": "Mountain family's wooden house. Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Mountain family's wooden house. Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Mountain family's wooden house. Outside a mountain family's wooden plank house on a stone base: dark tiled roof, open main door, barred windows, stacked firewood, clay water jar, bamboo grove, dirt yard., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

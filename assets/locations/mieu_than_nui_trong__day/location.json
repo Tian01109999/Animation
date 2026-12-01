@@ -1,0 +1,88 @@
+{
+ "id": "mieu_than_nui_trong__day",
+ "name": "Miếu thần núi (bên trong)",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Miếu thần núi (bên trong) / Mountain-god shrine, inside (ban ngày / day)",
+  "description": "Miếu thần núi (bên trong), ban ngày. Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner. (day). trong miếu, bàn thờ, tượng thần, tượng gỗ, thần núi, bát hương, đèn dầu, phướn đỏ, tấm chăn, inside shrine, altar, wooden statue, mountain god, incense bowl, oil lamps, blanket, ban ngày, day",
+  "kind": "shrine_interior",
+  "tags": [
+   "trong miếu",
+   "bàn thờ",
+   "tượng thần",
+   "tượng gỗ",
+   "thần núi",
+   "bát hương",
+   "đèn dầu",
+   "phướn đỏ",
+   "tấm chăn",
+   "inside shrine",
+   "altar",
+   "wooden statue",
+   "mountain god",
+   "incense bowl",
+   "oil lamps",
+   "blanket",
+   "ban ngày",
+   "day"
+  ],
+  "time_variants": [
+   "mieu_than_nui_trong",
+   "mieu_than_nui_trong__day",
+   "mieu_than_nui_trong__dark"
+  ],
+  "catalog_id": "mieu_than_nui_trong",
+  "variant": "day",
+  "style": "cutout",
+  "layout": "Bàn thờ + tượng ở giữa; tấm chăn trên chiếu góc phải (slot blanket).",
+  "label_en": "Mountain-god shrine, inside (day)",
+  "description_en": "Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner.",
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Mountain-god shrine, inside. Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "mieu_than_nui_trong"
+ },
+ "floor_y": 2020,
+ "slots": {
+  "left": {
+   "x": 600,
+   "y": 2000,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1150,
+   "y": 2020,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2750,
+   "y": 2020,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3300,
+   "y": 2000,
+   "scale": 1.0
+  },
+  "blanket": {
+   "x": 3320,
+   "y": 1990,
+   "scale": 1.0
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "night": "Mountain-god shrine, inside. Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "day": "Mountain-god shrine, inside. Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dark": "Mountain-god shrine, inside. Inside the mountain-god shrine: carved wooden mountain-god statue seated in a dark niche, altar table with red cloth, big incense bowl, two oil lamps, water cups, red pillars and plain red banners, stained lime walls, a folded blanket on a mat in the corner., night, almost dark, one lamp glow, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

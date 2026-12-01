@@ -1,0 +1,32 @@
+{
+ "id": "knife_on_table",
+ "label": "Con dao bếp trên bàn gỗ cạnh thớt",
+ "label_en": "Kitchen knife on the table",
+ "tags": [
+  "dao",
+  "con dao",
+  "dao bep",
+  "thot",
+  "knife",
+  "kitchen knife",
+  "blade",
+  "cutting board",
+  "weapon"
+ ],
+ "props": [
+  "kitchen_knife",
+  "knife_table"
+ ],
+ "style": "cutout",
+ "image": "knife_on_table.png",
+ "kind": "knife_on_table",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

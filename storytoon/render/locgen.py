@@ -7900,3 +7900,9 @@ from . import locgen_batch10 as _batch10  # noqa: E402
 
 LIBRARY_SCENES.update(_batch10.LIBRARY_SCENES)
 LIBRARY_TAGS.update(_batch10.LIBRARY_TAGS)
+# lô 11 (làng miền núi, truyện ma dân gian): toàn cảnh làng, đường núi, nhà gỗ (ngoài / trong), nhà trưởng thôn,
+# nhà ông Ba, miếu thần núi (ngoài / trong), cổng làng + cây đa, bãi đá trong rừng, phòng nhà nghỉ, nghĩa trang sườn núi
+from . import locgen_batch11 as _batch11  # noqa: E402
+
+LIBRARY_SCENES.update(_batch11.LIBRARY_SCENES)
+LIBRARY_TAGS.update(_batch11.LIBRARY_TAGS)

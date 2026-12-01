@@ -2296,6 +2296,14 @@ INSERTS.update(_batch10.INSERTS)
 _TAGS.update(_batch10.TAGS)
 _PROPS.update(_batch10.PROPS)
 
+# lô 11 (truyện làng núi): tượng thần núi, bát hương, viên hương trắng, tay bị trói, giày vải đen, dao, thuốc lá,
+# áo cưới
+from . import insertgen_batch11 as _batch11  # noqa: E402
+
+INSERTS.update(_batch11.INSERTS)
+_TAGS.update(_batch11.TAGS)
+_PROPS.update(_batch11.PROPS)
+
 
 if __name__ == "__main__":  # python -m storytoon.render.insertgen [id ...]
     import sys

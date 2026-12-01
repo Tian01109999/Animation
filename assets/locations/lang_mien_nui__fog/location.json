@@ -1,0 +1,87 @@
+{
+ "id": "lang_mien_nui__fog",
+ "name": "Toàn cảnh làng miền núi",
+ "size": [
+  3840,
+  2160
+ ],
+ "time_of_day": "day",
+ "bg": "bg.png",
+ "profile": {
+  "label": "Toàn cảnh làng miền núi / Mountain village panorama (sáng sớm sương mù / foggy morning)",
+  "description": "Toàn cảnh làng miền núi, sáng sớm sương mù. Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village. (foggy morning). làng miền núi, bản làng, làng, núi, ruộng bậc thang, nhà gỗ, khói bếp, toàn cảnh, mountain village, highland village, terraced fields, panorama, wooden houses, sáng sớm sương mù, fog",
+  "kind": "mountain_village",
+  "tags": [
+   "làng miền núi",
+   "bản làng",
+   "làng",
+   "núi",
+   "ruộng bậc thang",
+   "nhà gỗ",
+   "khói bếp",
+   "toàn cảnh",
+   "mountain village",
+   "highland village",
+   "terraced fields",
+   "panorama",
+   "wooden houses",
+   "sáng sớm sương mù",
+   "fog"
+  ],
+  "time_variants": [
+   "lang_mien_nui",
+   "lang_mien_nui__dusk",
+   "lang_mien_nui__night",
+   "lang_mien_nui__fog"
+  ],
+  "catalog_id": "lang_mien_nui",
+  "variant": "fog",
+  "style": "cutout",
+  "layout": "Đồi cỏ tiền cảnh để trống cho nhân vật đứng nhìn xuống làng.",
+  "label_en": "Mountain village panorama (foggy morning)",
+  "description_en": "Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village.",
+  "time_of_day": "day"
+ },
+ "flow_prompt": "Mountain village panorama. Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village., flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.locgen",
+  "catalog_id": "lang_mien_nui"
+ },
+ "floor_y": 1960,
+ "slots": {
+  "far_left": {
+   "x": 700,
+   "y": 1930,
+   "scale": 0.95
+  },
+  "left": {
+   "x": 1150,
+   "y": 1950,
+   "scale": 1.0
+  },
+  "center": {
+   "x": 1920,
+   "y": 1960,
+   "scale": 1.0
+  },
+  "right": {
+   "x": 2700,
+   "y": 1950,
+   "scale": 1.0
+  },
+  "far_right": {
+   "x": 3200,
+   "y": 1930,
+   "scale": 0.95
+  }
+ },
+ "signs": [],
+ "flow_prompts": {
+  "day": "Mountain village panorama. Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village., overcast daytime light, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "dusk": "Mountain village panorama. Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village., dusk, indigo to mauve sky, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "night": "Mountain village panorama. Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village., night, deep navy darkness, few light sources, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9",
+  "fog": "Mountain village panorama. Panorama of a northern mountain village: layered blue-green ridges, terraced rice fields, scattered dark-roofed wooden houses (some on stilts) with kitchen smoke, pines; characters stand on a grassy hilltop in the foreground looking down at the village., hazy early morning, thick beige-grey fog, flat 2D vector illustration, cutout animation background, soft gradients, no outlines, subtle film grain, strong vignette, simple geometric shapes, muted cinematic horror mood, no people, no text, no logos, 16:9"
+ },
+ "sign_texts": []
+}

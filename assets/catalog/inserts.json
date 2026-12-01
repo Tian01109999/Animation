@@ -2909,6 +2909,86 @@
   "hands": false,
   "library": true,
   "params": {}
+ },
+ {
+  "id": "mountain_god_statue",
+  "name_vi": "Tượng thần núi bằng gỗ trên bàn thờ miếu",
+  "name_en": "Wooden mountain-god statue on the altar",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "incense_bowl_close",
+  "name_vi": "Bát hương cận cảnh, ba nén nhang đang cháy",
+  "name_en": "Incense bowl close-up",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "white_incense_pellets",
+  "name_vi": "Đĩa viên hương trắng (gây ảo giác), một viên đang cháy âm ỉ",
+  "name_en": "White incense pellets",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "rope_tied_wrists",
+  "name_vi": "Hai cổ tay bị trói bằng dây thừng",
+  "name_en": "Wrists tied with rope",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "black_cloth_shoes",
+  "name_vi": "Đôi giày vải đen để trước bậc cửa ban đêm",
+  "name_en": "Black cloth shoes on the doorstep",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "knife_on_table",
+  "name_vi": "Con dao bếp trên bàn gỗ cạnh thớt",
+  "name_en": "Kitchen knife on the table",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "cigarettes_lighter",
+  "name_vi": "Bao thuốc lá, bật lửa đang cháy, gạt tàn có khói",
+  "name_en": "Cigarettes and lighter",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "wedding_dress",
+  "name_vi": "Áo cưới trắng treo trong tủ gỗ cũ",
+  "name_en": "Wedding dress in an old wardrobe",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
  }
   ]
 }

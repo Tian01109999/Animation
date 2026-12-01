@@ -1,0 +1,32 @@
+{
+ "id": "rope_tied_wrists",
+ "label": "Hai cổ tay bị trói bằng dây thừng",
+ "label_en": "Wrists tied with rope",
+ "tags": [
+  "day thung",
+  "troi tay",
+  "bi troi",
+  "bat coc",
+  "rope",
+  "tied wrists",
+  "bound hands",
+  "kidnapped",
+  "captive"
+ ],
+ "props": [
+  "rope",
+  "tied_hands"
+ ],
+ "style": "cutout",
+ "image": "rope_tied_wrists.png",
+ "kind": "rope_tied_wrists",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}
