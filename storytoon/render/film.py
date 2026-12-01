@@ -13,6 +13,7 @@ from typing import Callable
 from ..config import get
 from ..paths import ACTIONS, CHARACTERS, LOCATIONS
 from ..schema import Shot, Storyboard
+from . import crowd
 from .encode import concat_videos, pick_encoder
 from .timing import shot_duration
 
@@ -127,6 +128,11 @@ def shot_hash(shot: Shot, sb: Storyboard, project_dir: Path, width: int, height:
                               for ln in sb.shots[j].lines]      # lời kể shot trước / sau quyết định giường
     if any(c.action == "sit" for c in shot.characters):
         payload["seat_v"] = 2        # seat="none" ở chỗ không có ghế vẽ sẵn -> vẽ ghế
+    if shot.framing in crowd.COUNT and not shot.location.startswith("insert:"):
+        ldef = sb.location(shot.location)
+        if crowd.public_location((ldef.asset_id or shot.location) if ldef else shot.location):
+            payload["crowd"] = 1     # nơi công cộng: có người qua đường (NPC trắng) -> dựng lại shot này
+            assets["crowd"] = _mtime(Path(__file__).with_name("crowd.py"))
     return hashlib.sha1(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 

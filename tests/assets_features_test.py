@@ -231,6 +231,8 @@ class FeatureStillTests(unittest.TestCase):
                                         skia.SamplingOptions(skia.FilterMode.kLinear))
             save_png(surf.makeImageSnapshot(), OUT / f"expressions_sheet_{k + 1}.png")
         # khác biệt thật: mỗi biểu cảm mới khác neutral trên ít nhất phần lớn nhân vật
+        # (trừ người qua đường npc_* — trắng không mặt theo thiết kế, render/crowd.py)
+        ids = [i for i in ids if not i.startswith("npc_")]
         for e in NEW_EXPR:
             diff = 0
             for cid in ids:

@@ -33,7 +33,7 @@ from .encode import FrameWriter
 from .location import LocationAsset, Slot, load_location
 from .overlays import OverlaySet, build_overlays
 from .post import PostFX, graded_paint, grade_filter, lifeless_paint
-from . import furniture, handheld, lie_spots, seats
+from . import crowd, furniture, handheld, lie_spots, seats
 from .rig import Rig
 from .skutil import SAMPLING, SAMPLING_FAST, color, save_png
 from .timing import TimedLine, shot_duration, timed_lines
@@ -97,7 +97,8 @@ class ShotRenderer:
     def __init__(self, shot: Shot, sb: Storyboard, project_dir: Path | None, *, width: int = 1920,
                  height: int = 1080, fps: int = 30, n_frames: int | None = None,
                  watermark: str | None = None, grain: float = 0.09, vignette: float = 0.72,
-                 validate_assets: bool = True) -> None:
+                 validate_assets: bool = True, crowd_enabled: bool = True) -> None:
+        """crowd_enabled: tự thêm người qua đường (NPC trắng) ở nơi công cộng."""
         self.shot, self.sb = shot, sb
         if validate_assets:
             from ..asset_library import validate
@@ -178,8 +179,86 @@ class ShotRenderer:
         self.cells = self._prepare_cells() if self.grid else []
         self.uses_surface = self.fx.needs_surface or self.grid or self.split or any(
             l.backdrop for l in self.overlays.layers)
+        self.npcs: list[Actor] = self._make_npcs() if crowd_enabled else []
 
     # ------------------------------------------------------------------ dựng
+    def _make_npcs(self) -> list[Actor]:
+        """Người qua đường trắng không mặt ở nơi công cộng (render/crowd.py): ít người, luôn đứng sau và tránh
+        xa nhân vật chính + đạo cụ để không che ai."""
+        shot = self.shot
+        if self.loc.is_insert or self.os_actors or self.grid or self.split or shot.framing not in crowd.COUNT:
+            return []
+        if not crowd.public_location(self.loc.id):
+            return []
+        ldef = self.sb.location(shot.location)
+        texts = [ln.text for ln in shot.lines] + [shot.subtitle or ""]
+        if ldef:
+            texts += [ldef.name or "", ldef.description or ""]
+            if crowd.is_private_story_place(ldef.name or "", ldef.description or ""):
+                return []
+        if crowd.is_quiet(texts):
+            return []
+        kind = crowd.location_profile(self.loc.id)[0]
+        n = crowd.npc_count(shot.framing, self.tod, kind, len(self.actors))
+        avail = crowd.available_npcs()
+        if not n or not avail:
+            return []
+        standing = [a for a in self.actors if a.slot.clip_bottom is None and a.anim.lie_root is None]
+        if standing:
+            row_y = sum(a.slot.y for a in standing) / len(standing)
+            row_scale = sum(a.slot.scale for a in standing) / len(standing)
+            person_px = sum(a.rig.height * a.k for a in standing) / len(standing)
+        else:
+            s = self.loc.slot("center")
+            row_y, row_scale = s.y, s.scale
+            ref = Rig.load(avail[0])
+            person_px = (ref.height if ref else 1000.0) * s.scale * self.loc.char_px_per_unit
+        # chỉ đặt trong phần khung nhìn thấy suốt shot (giao của khung đầu và cuối)
+        r0, r1 = self.camera(0.0), self.camera(self.duration)
+        lo, hi = max(r0.x, r1.x), min(r0.x + r0.w, r1.x + r1.w)
+        lo, hi = lo + 0.06 * (hi - lo), hi - 0.06 * (hi - lo)
+        blocked: list[tuple[float, float]] = []
+        for a in self.actors:
+            hpx = a.rig.height * a.k
+            if a.anim.lie_root is not None:
+                half = 0.5 * a.anim.lie_root["len"] * a.k
+                cx = a.subject.body_x if a.subject.body_x is not None else a.slot.x
+            else:
+                half = crowd.BODY_HALF * hpx
+                cx = a.slot.x
+            xs = [cx + a.anim.frame(t).dx * a.k * a.flip for t in (0.0, self.duration * 0.5, self.duration)]
+            blocked.append((min(xs) - half, max(xs) + half))
+            if a.bed:
+                blocked.append((a.bed[1] - a.bed[3] / 2, a.bed[1] + a.bed[3] / 2))
+        for _kind, px, _fy, u, _items, width in self.props:
+            half = (width or 300.0 * u) / 2
+            blocked.append((px - half, px + half))
+        # chỗ ngồi / quầy vẽ sẵn trong nền (slot có pose hoặc clip_bottom): không để NPC đứng chồng lên
+        for s in self.loc.slots.values():
+            if s.pose or s.clip_bottom is not None:
+                half = 1.2 * crowd.BODY_HALF * person_px
+                blocked.append((s.x - half, s.x + half))
+        out: list[Actor] = []
+        for i, p in enumerate(crowd.place(shot.id, n, (lo, hi), row_y, row_scale, person_px, blocked, avail)):
+            rig = Rig.load(p.asset)
+            if rig is None:
+                continue
+            rig.upload(self.be)
+            cis = CharacterInShot(id=f"npc_{i}", slot="center", action=p.action, expression="neutral",
+                                  facing=p.facing)
+            slot = Slot(p.x, p.y, p.scale)
+            k = slot.scale * self.loc.char_px_per_unit
+            flip = 1.0 if p.facing == "right" else -1.0
+            anim = Animator(rig, cis, f"{shot.id}:{cis.id}", [], self.duration)
+            rx, ry = rig.root_pivot
+            hx, hy = rig.head_center()
+            subj = Subject(cis.id, slot.x, slot.y, slot.x + (hx - rx) * k * flip, slot.y + (hy - ry) * k,
+                           slot.y + (rig.head_top() - ry) * k, rig.height * k, int(flip))
+            out.append(Actor(cis, rig, anim, slot, k, flip, subj))
+        out.sort(key=lambda a: a.slot.y)
+        return out
+
+
     def _make_actors(self) -> list[Actor]:
         out: list[Actor] = []
         used: dict[str, int] = {}
@@ -766,7 +845,8 @@ class ShotRenderer:
             cam = skia.Matrix.Concat(shake_m, cam)
         if self.fx.active:
             self.fx.pre_chars(c, t)
-        for a in self.scene_actors:
+        # người qua đường vẽ TRƯỚC (đứng sau) nhân vật chính -> không bao giờ che người chính
+        for a in self.npcs + self.scene_actors:
             if hide and a.cis.id in hide:
                 continue
             if shake_m is not None:

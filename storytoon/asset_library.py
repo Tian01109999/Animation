@@ -182,12 +182,14 @@ def _character_entry(file: Path, meta: dict[str, Any]) -> dict[str, Any]:
 
 def catalog(root: Path | None = None) -> dict[str, list[dict[str, Any]]]:
     root = root or paths.ASSETS
-    result = {'characters': [], 'locations': [], 'inserts': []}
+    # 'npcs': người qua đường trắng không mặt (render/crowd.py tự thêm ở nơi công cộng) — KHÔNG dùng để đóng vai
+    result = {'characters': [], 'locations': [], 'inserts': [], 'npcs': []}
     for file in sorted((root / 'characters').glob('*/character.json')):
         try:
-            result['characters'].append(_character_entry(file, json.loads(file.read_text(encoding='utf-8'))))
+            entry = _character_entry(file, json.loads(file.read_text(encoding='utf-8')))
         except (OSError, ValueError, TypeError, KeyError, AttributeError):
             continue
+        result['npcs' if 'npc' in entry.get('tags', []) else 'characters'].append(entry)
     for file in sorted((root / 'locations').glob('*/location.json')):
         try:
             meta = json.loads(file.read_text(encoding='utf-8'))
