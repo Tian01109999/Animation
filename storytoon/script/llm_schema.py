@@ -18,6 +18,7 @@ from . import vocab
 _LLM_EXCLUDED: dict[str, tuple[str, ...]] = {
     "Line": ("audio", "start", "duration", "visemes"),
     "Shot": ("duration",),
+    "CharacterDef": ("asset_manual",),
 }
 # Overlay.data là dict tự do — không hợp structured output chặt (additionalProperties=false). Gửi cho LLM dưới
 # dạng danh sách cặp {key, value} (value = JSON literal hoặc chữ thường); breakdown.parse_storyboard đổi lại dict

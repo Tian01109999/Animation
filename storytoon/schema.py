@@ -92,6 +92,7 @@ class CharacterDef(BaseModel):
     age: Literal["child", "young", "adult", "old"] = "adult"
     voice: str | None = None
     asset_id: str | None = None
+    asset_manual: bool = False                         # người dùng tự chọn asset ở tab Kho assets: giữ nguyên
     tags: list[str] = Field(default_factory=list)      # đặc điểm: glasses, cap, uniform, ghost, pale, long_hair...
     archetype: str | None = None                       # id trong assets/catalog/archetypes.json
 

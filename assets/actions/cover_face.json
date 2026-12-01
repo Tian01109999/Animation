@@ -10,11 +10,12 @@
  "ik": {
   "arm_r": {
    "to": "eyes",
-   "dx": 0.2,
-   "dy": 0.05,
-   "bend": "down",
-   "hand_abs": -100,
+   "dx": 0.14,
+   "dy": 0.0,
+   "bend": "out",
+   "hand_abs": -95,
    "reach": 0.5,
+   "up_scale": 0.55,
    "w": [
     [
      0,
@@ -28,11 +29,12 @@
   },
   "arm_l": {
    "to": "eyes",
-   "dx": 0.2,
-   "dy": 0.05,
-   "bend": "down",
-   "hand_abs": -100,
+   "dx": 0.14,
+   "dy": 0.0,
+   "bend": "out",
+   "hand_abs": -95,
    "reach": 0.5,
+   "up_scale": 0.55,
    "w": [
     [
      0,
@@ -46,6 +48,26 @@
   }
  },
  "tracks": {
+  "arm_r_up.sy": [
+   [
+    0,
+    1
+   ],
+   [
+    0.35,
+    0.55
+   ]
+  ],
+  "arm_l_up.sy": [
+   [
+    0,
+    1
+   ],
+   [
+    0.35,
+    0.55
+   ]
+  ],
   "head": [
    [
     0,

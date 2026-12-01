@@ -206,7 +206,8 @@ def assets_overview(p: str, fresh: bool = False) -> dict[str, Any]:
     for c in sb.characters:
         entry = chars.get(c.asset_id)
         rows.append({"kind": "Nhân vật", "name": f"{c.name} · {c.gender}/{c.age}",
-                     "asset": asset_library.caption(entry) if entry else "Chưa gán", "missing": entry is None})
+                     "asset": (asset_library.caption(entry) + (" · tự chọn" if c.asset_manual else "")) if entry
+                     else "Chưa gán", "missing": entry is None})
     for loc in sb.locations:
         entry = locs.get(loc.asset_id)
         rows.append({"kind": "Bối cảnh", "name": loc.name,
@@ -281,17 +282,26 @@ def asset_candidates(p: str, selected: str, query: str = '', gender: str = '', a
     style = _style(sb)
     people = category == 'characters'
     if people:
+        # chọn thủ công: hiện TOÀN BỘ nhân vật trong kho (cùng phong cách); bộ lọc giới tính / độ tuổi chỉ do
+        # người dùng bật. Asset khớp giới tính + độ tuổi đứng trước, xếp theo độ phù hợp.
         actions = _actions_of(sb, definition.id)
-        entries = [e for e in entries if asset_library._compatible(definition, e, actions) and e.get('style') == style]
-        entries = sorted(entries, key=lambda e: -asset_library.score_character(definition, e))
+        fits = {e['id'] for e in entries
+                if asset_library._compatible(
+                    definition.model_copy(update={'asset_manual': False}), e, actions)}
+        entries = [e for e in entries if e.get('ready') and e.get('style') == style]
+        entries = sorted(entries, key=lambda e: (e['id'] not in fits, -asset_library.score_character(definition, e)))
     else:
         entries = [e for e in entries if e.get('ready') and e.get('style') == style]
     entries = asset_library.filter_entries(entries, query=query or '', gender=(gender or None) if people else None,
                                            age=(age or None) if people else None,
                                            tags=tuple(tags or ()) if people else (), back_view=bool(back) and people)
     thumbs = _thumbs([e['preview'] for e in entries])
-    items = [{"id": e['id'], "caption": asset_library.caption(e) if people else e.get('label', e['id']),
-              "thumb": file_url(t)} for e, t in zip(entries, thumbs)]
+    def cap(e):
+        if not people:
+            return e.get('label', e['id'])
+        text = asset_library.caption(e)
+        return text if e['id'] in fits else text + ' · khác giới tính/độ tuổi'
+    items = [{"id": e['id'], "caption": cap(e), "thumb": file_url(t)} for e, t in zip(entries, thumbs)]
     return {"people": people, "items": items, "current": definition.asset_id}
 
 
@@ -311,8 +321,12 @@ def asset_assign(p: str, selected: str, asset: str) -> str:
         entry = next((e for e in _catalog()[category] if e['id'] == asset and e.get('ready')), None)
         if entry is None or entry.get('style') != _style(sb):
             raise ApiError('Asset không còn trong kho hoặc khác phong cách; chưa lưu. Hãy làm mới kho.')
-        if category == 'characters' and not asset_library._compatible(definition, entry, _actions_of(sb, definition.id)):
-            raise ApiError('Asset không phù hợp giới tính, độ tuổi hoặc động tác của nhân vật; chưa lưu.')
+        if category == 'characters':
+            # người dùng tự chọn: mọi giới tính / độ tuổi đều được, app giữ nguyên lựa chọn này khi gán lại
+            manual = definition.model_copy(update={'asset_id': asset, 'asset_manual': True})
+            if not asset_library._compatible(manual, entry, _actions_of(sb, definition.id)):
+                raise ApiError('Asset không có đủ động tác nhân vật cần; chưa lưu.')
+            definition.asset_manual = True
         definition.asset_id = asset
         pipeline.save_storyboard(pr, sb)
     return f'Đã gán “{entry["label"]}” cho “{definition.name}” và lưu storyboard.json. Asset dùng chung trong kho không bị sửa.'
@@ -721,6 +735,14 @@ def attach(app) -> None:
         p = _project_name(name)
 
         def work(say):
+            with _ASSIGN_LOCK:      # bấm "AI gán" = để AI chọn lại cả nhân vật người dùng đã tự chọn
+                pr = pipeline.project(p)
+                if pr.storyboard.exists():
+                    sb = pipeline.load_storyboard(pr)
+                    if any(c.asset_manual for c in sb.characters):
+                        for c in sb.characters:
+                            c.asset_manual = False
+                        pipeline.save_storyboard(pr, sb)
             pipeline.run(p, ['assets'], force=['assets'], progress=_progress_to(say))
             return {}
         return {"job": start_job('assets', p, work).id}

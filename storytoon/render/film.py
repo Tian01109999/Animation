@@ -112,7 +112,7 @@ def shot_hash(shot: Shot, sb: Storyboard, project_dir: Path, width: int, height:
         assets["furniture"] = _mtime(Path(__file__).with_name("furniture.py"))
     payload = {
         "v": RENDER_VERSION, "shot": shot_data, "title": sb.title, "next_transition": next_tr,
-        "chars": [c.model_dump(mode="json") for c in sb.characters if c.id in cids],
+        "chars": [c.model_dump(mode="json", exclude={"asset_manual"}) for c in sb.characters if c.id in cids],
         "loc": (sb.location(loc).model_dump(mode="json") if sb.location(loc) else None),
         "assets": assets, "size": [width, height, fps, n], "enc": encoder,
         "wm": get("render.watermark", "StoryToon"),

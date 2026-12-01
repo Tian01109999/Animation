@@ -257,6 +257,8 @@ def ai_assign(sb):
     loc_map = {loc.get('id'): loc.get('asset_id') for loc in data.get('locations', [])}
     # Only copy casting decisions. Never replace narrative text with an AI rewrite.
     for character in sb.characters:
+        if character.asset_manual and character.asset_id:
+            continue      # asset người dùng tự chọn: AI không đổi
         character.asset_id = char_map.get(character.id, character.asset_id)
     for location in sb.locations:
         location.asset_id = loc_map.get(location.id, location.asset_id)
@@ -280,8 +282,17 @@ def _held(prop) -> bool:
     return resolve(prop) in ("flashlight", "oil_lamp")
 
 
+def _manual(character, entry) -> bool:
+    """Người dùng tự chọn asset này ở tab Kho assets: bỏ qua ràng buộc giới tính / độ tuổi."""
+    return bool(getattr(character, 'asset_manual', False)) and entry.get('id') == character.asset_id
+
+
 def _compatible(character, entry, actions):
-    if not entry.get('ready') or entry.get('gender') != character.gender:
+    if not entry.get('ready'):
+        return False
+    if _manual(character, entry):
+        return set(actions) <= set(expand_actions(entry.get('actions', ['idle', 'talk'])))
+    if entry.get('gender') != character.gender:
         return False
     actual, requested = entry.get('age', 'adult'), character.age
     # child and old are strict; young/adult may stand in for each other
@@ -342,7 +353,7 @@ def assign(sb, *, root: Path | None = None) -> list[str]:
             candidates = [e for e in candidates if e.get('has_back_view')] or candidates
         fresh = [e for e in candidates if e['id'] not in used]
         selected = next((e for e in candidates if e['id'] == character.asset_id), None)
-        if selected is not None and selected['id'] in used and fresh:
+        if selected is not None and selected['id'] in used and fresh and not character.asset_manual:
             notes.append(f"{character.name}: asset {selected['label']} đã dùng cho {used[selected['id']]}, chọn asset khác.")
             selected = None
         if selected is None and candidates:
