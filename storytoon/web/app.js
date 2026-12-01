@@ -135,25 +135,45 @@
     const name = li.dataset.name;
     if (e.target.closest('.project-trash')) { askDelete(name); toggleMenu(false); return; }
     toggleMenu(false);
-    selectProject(name);
+    changeProject(name);
   });
 
-  let pendingDelete = null;
-  function askDelete(name) {
-    pendingDelete = name;
-    $('#confirm-text').innerHTML = md(`**Xóa project “${name}” khỏi máy?** Toàn bộ kịch bản, âm thanh và video trong project sẽ bị xóa. Thao tác không thể hoàn tác.`);
+  // Hộp xác nhận dùng chung: xóa project, chuyển project khi kịch bản chưa lưu.
+  let pendingConfirm = null;
+  function askConfirm(text, yesLabel, onYes) {
+    pendingConfirm = onYes;
+    $('#confirm-text').innerHTML = md(text);
+    $('#confirm-yes').textContent = yesLabel;
     $('#confirm').hidden = false;
     $('#confirm-no').focus();
   }
-  $('#confirm-no').addEventListener('click', () => { $('#confirm').hidden = true; pendingDelete = null; });
+  function askDelete(name) {
+    askConfirm(`**Xóa project “${name}” khỏi máy?** Toàn bộ kịch bản, âm thanh và video trong project sẽ bị xóa. Thao tác không thể hoàn tác.`,
+      'Xóa vĩnh viễn project', async () => {
+        const r = await api('DELETE', '/api/projects/' + encodeURIComponent(name));
+        S.projects = r.projects;
+        toast(`Đã xóa project “${name}” khỏi máy.`);
+        if (name === S.project) selectProject(S.projects[0] || null); else renderProjects();
+      });
+  }
+  $('#confirm-no').addEventListener('click', () => { $('#confirm').hidden = true; pendingConfirm = null; });
   $('#confirm-yes').addEventListener('click', () => busy($('#confirm-yes'), async () => {
-    const name = pendingDelete;
-    const r = await api('DELETE', '/api/projects/' + encodeURIComponent(name));
-    $('#confirm').hidden = true; pendingDelete = null;
-    S.projects = r.projects;
-    toast(`Đã xóa project “${name}” khỏi máy.`);
-    if (name === S.project) selectProject(S.projects[0] || null); else renderProjects();
+    const action = pendingConfirm;
+    pendingConfirm = null;
+    $('#confirm').hidden = true;
+    if (action) await action();
   }));
+
+  function scriptUnsaved() {
+    return !!S.project && S.scriptSaved !== null && $('#script-text').value !== S.scriptSaved;
+  }
+  // Chuyển project: kịch bản đang sửa chưa lưu -> hỏi trước, vì nội dung chưa lưu sẽ mất.
+  function changeProject(name, after) {
+    const go = () => { selectProject(name); if (after) after(); };
+    if ((name || null) === S.project || !scriptUnsaved()) { go(); return; }
+    askConfirm(`**Kịch bản của project “${S.project}” chưa được lưu.** Chuyển sang project khác thì các thay đổi chưa lưu sẽ **mất**. Bấm Hủy rồi bấm 💾 Lưu kịch bản nếu muốn giữ lại.`,
+      'Bỏ thay đổi và chuyển project', async () => go());
+  }
 
   $('#new-project-form').addEventListener('submit', e => {
     e.preventDefault();
@@ -163,8 +183,7 @@
       input.value = '';
       S.projects = r.projects;
       toast(`Đã tạo project ${r.name}.`);
-      selectProject(r.name);
-      showTab('script');
+      changeProject(r.name, () => showTab('script'));
     });
   });
 
@@ -234,13 +253,21 @@
       });
     } finally { S.starting = false; }
   }
-  $('#script-save').addEventListener('click', e => startBreakdown(e.currentTarget));
+  async function saveScript(btn) {
+    if (!S.project) { toast('Chưa chọn project.', true); return; }
+    if (Object.keys(S.jobs).length || S.starting) return;
+    const text = $('#script-text').value;
+    S.starting = true;
+    try {
+      await busy(btn, async () => {
+        await api('PUT', P() + '/script', { text });
+        S.scriptSaved = text;
+        toast('Đã lưu kịch bản.');
+      });
+    } finally { S.starting = false; }
+  }
+  $('#script-save').addEventListener('click', e => saveScript(e.currentTarget));
   $('#script-break').addEventListener('click', e => startBreakdown(e.currentTarget));
-  $('#script-text').addEventListener('blur', () => {
-    // Rời ô nhập: kịch bản đổi → tự lưu và cập nhật phân cảnh.
-    if (S.project && S.scriptSaved !== null && $('#script-text').value !== S.scriptSaved && !Object.keys(S.jobs).length)
-      startBreakdown(null);
-  });
 
   // ------------------------------------------------------------------ Kho assets
   async function loadAssets(fresh = false) {

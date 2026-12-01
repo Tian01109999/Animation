@@ -105,14 +105,14 @@
 
 <!-- ============================================================ Kịch bản -->
 <section class="panel" role="tabpanel" data-panel="script">
-  <p class="muted">Kịch bản tự lưu và cập nhật phân cảnh khi rời ô nhập. Không cần sửa JSON; bản phân cảnh được lưu
-    tự động.</p>
+  <p class="muted">Bấm Lưu kịch bản để lưu nội dung. Bấm Cập nhật phân cảnh để lưu nội dung hiện tại và tạo lại
+    phân cảnh. Chỉ thực hiện khi bạn bấm nút; rời ô nhập không tự lưu hay cập nhật.</p>
   <label>Kịch bản (tiếng Việt)
     <textarea id="script-text" rows="18" spellcheck="false"
       placeholder="Dán kịch bản vào đây. Mỗi chương bắt đầu bằng 'Chương N'…"></textarea>
   </label>
   <div class="row">
-    <button type="button" id="script-save">💾 Lưu kịch bản và cập nhật phân cảnh</button>
+    <button type="button" id="script-save">💾 Lưu kịch bản</button>
     <button type="button" class="primary" id="script-break">🔄 Cập nhật phân cảnh</button>
   </div>
   <label>Tiến độ<pre class="log" id="script-log"></pre></label>
@@ -283,7 +283,7 @@
   </div>
 </div>
 
-<!-- ============================================================ Xác nhận xóa project -->
+<!-- ============================================ Xác nhận (xóa project / chuyển project khi kịch bản chưa lưu) -->
 <div class="modal" id="confirm" hidden>
   <div class="modal-box" role="alertdialog" aria-modal="true">
     <div class="md" id="confirm-text"></div>
