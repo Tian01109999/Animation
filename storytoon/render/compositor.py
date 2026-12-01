@@ -60,6 +60,8 @@ class Actor:
     over_shoulder: bool = False
     hair: str | None = None    # màu tóc (gáy khi view=back không có ảnh sau lưng); None = trọc/không rõ
     seat: str | None = None    # ghế vẽ dưới nhân vật đang ngồi (render/seats.py)
+    # giường vẽ dưới người nằm khi bối cảnh không có chỗ nằm: (kind, x giữa, y sàn, dài px, u px, đầu ở bên +1/-1)
+    bed: tuple | None = None
 
     def base_matrix(self, dx_units: float) -> skia.Matrix:
         rx, ry = self.rig.root_pivot
@@ -177,9 +179,10 @@ class ShotRenderer:
                 raise FileNotFoundError(f"Shot {self.shot.id}: không đọc được asset nhân vật {cis.id}")
             slot = self.loc.slot(cis.slot)
             act = load_action(cis.action or "idle")
-            lie_mode, fit_len = "flat", None
+            lie_mode, fit_len, bed_kind, bed = "flat", None, None, None
             if act.lie:
                 slot, lie_mode, fit_len = self._lying_slot(cis, act.name, slot)
+                bed_kind = self._bed_kind
             n = used.get(cis.slot, 0)
             used[cis.slot] = n + 1
             if n:  # hai nhân vật cùng slot -> xếp lệch nhau
@@ -202,6 +205,15 @@ class ShotRenderer:
                     k = min(k, 0.94 * fit_len / max(1.0, lr["len"]))
                 # tâm đầu sau khi xoay nằm: (x, y) -> (rx + (y - ry) + X, ry - (x - rx) + Y)
                 lx, ly = rx + (hy - ry) + lr["x"], ry - (hx - rx) + lr["y"]
+                if bed_kind:  # bối cảnh không có chỗ nằm: vẽ giường, nâng người lên mặt nệm
+                    u = rig.height * k / 1000.0
+                    head_dir = 1 if (lx - rx) * flip > 0 else -1
+                    body = lr["len"] * k
+                    head_x = slot.x + (lx - rx) * k * flip
+                    # thân chạy từ đỉnh đầu (~0.1 thân phía ngoài tâm đầu) về phía chân -> tâm giường theo thân thật
+                    cx = head_x + head_dir * 0.1 * body - head_dir * body / 2
+                    bed = (bed_kind, cx, slot.y, body * 1.22, u, head_dir, lr["thick"] * k)
+                    slot = Slot(slot.x, slot.y - furniture.BED_TOP[bed_kind] * u, slot.scale, None, slot.pose)
                 subj = Subject(cis.id, slot.x, slot.y, slot.x + (lx - rx) * k * flip, slot.y + (ly - ry) * k,
                                slot.y - lr["thick"] * k, lr["thick"] * k, int(flip), lying=True, body_x=slot.x)
             else:
@@ -209,7 +221,8 @@ class ShotRenderer:
                                slot.y + (rig.head_top() - ry) * k, rig.height * k, int(flip))
             hair = _hair_color(definition.asset_id if definition and definition.asset_id else cis.id) \
                 if cis.view == "back" else None
-            out.append(Actor(cis, rig, anim, slot, k, flip, subj, hair=hair, seat=_seat_for(cis, anim, slot)))
+            out.append(Actor(cis, rig, anim, slot, k, flip, subj, hair=hair,
+                             seat=_seat_for(cis, anim, slot, cis.slot in self.loc.slots), bed=bed))
         out.sort(key=lambda a: a.slot.y)  # xa (y nhỏ) vẽ trước
         return out
 
@@ -223,6 +236,7 @@ class ShotRenderer:
         people = [a for a in self.scene_actors if a.anim.lie_root is None]
         ref_h = (sum(a.rig.height * a.k for a in people) / len(people)) if people else None
         solo = 0                                  # số vật đứng riêng đã đặt (xen kẽ phải / trái nhóm người)
+        cursor: dict | None = None                # vị trí trống kế tiếp mỗi bên nhóm người
         for p in self.shot.props:
             kind = furniture.resolve(p.kind)
             if kind is None:
@@ -250,12 +264,14 @@ class ShotRenderer:
                 # vật đứng riêng (quạt, xô, ba lô, chai...): cạnh nhóm người, lần lượt phải / trái, không đè người
                 ps = sorted(people, key=lambda q: q.slot.x)
                 h = ref_h
-                k = solo
+                if cursor is None:   # mép phải / trái của nhóm người (tính cả bàn rộng nếu có ở giữa)
+                    cursor = {1: ps[-1].slot.x + 0.28 * h, -1: ps[0].slot.x - 0.28 * h}
+                side = 1 if solo % 2 == 0 else -1
                 solo += 1
-                edge = ps[-1] if k % 2 == 0 else ps[0]
-                side = 1 if k % 2 == 0 else -1
-                x = edge.slot.x + side * (0.42 + 0.3 * (k // 2)) * h
-                y = edge.slot.y
+                w = furniture.item_width(kind) * h / 1000.0
+                x = cursor[side] + side * w / 2
+                cursor[side] += side * (w + 0.06 * h)
+                y = (ps[-1] if side > 0 else ps[0]).slot.y
             elif pair:
                 a, b, h = pair
                 x, y = (a.slot.x + b.slot.x) / 2, (a.slot.y + b.slot.y) / 2
@@ -286,13 +302,23 @@ class ShotRenderer:
         c.restore()
         c.restore()
 
-    def _lying_slot(self, cis: CharacterInShot, action: str, slot: Slot) -> tuple[Slot, str, float | None]:
-        """Chỗ nằm: (slot, lie_mode, chiều dài chỗ nằm px | None).
+    def _context_text(self) -> str:
+        """Lời kể shot này + shot liền trước / sau (bệnh tình thường được kể ở shot trước)."""
+        shots = self.sb.shots
+        idx = next((i for i, s in enumerate(shots) if s.id == self.shot.id), None)
+        near = [shots[j] for j in ((idx - 1, idx + 1) if idx is not None else ()) if 0 <= j < len(shots)]
+        return " ".join(ln.text for s in near for ln in s.lines)
 
-        Lời kể / mô tả tư thế nói giường-sofa (hoặc đang ngủ) -> chỗ nằm vẽ sẵn của bối cảnh (lie_spots);
-        bối cảnh chỉ có giường nhìn từ cuối giường (slot 'bed' có clip_bottom) -> người thẳng sau mép chăn,
-        nhắm mắt ("upright"). Còn lại nằm sàn tại slot của nhân vật (bỏ clip_bottom: không nằm sau quầy)."""
-        text = " ".join([cis.pose or ""] + [ln.text for ln in self.shot.lines])
+    def _lying_slot(self, cis: CharacterInShot, action: str, slot: Slot) -> tuple[Slot, str, float | None]:
+        """Chỗ nằm: (slot, lie_mode, chiều dài chỗ nằm px | None). Đặt self._bed_kind khi cần vẽ thêm giường.
+
+        Lời kể / mô tả tư thế nói giường-sofa, đang ngủ, hoặc bệnh / hấp hối -> chỗ nằm vẽ sẵn của bối cảnh
+        (lie_spots); bối cảnh chỉ có giường nhìn từ cuối giường (slot 'bed' có clip_bottom) -> người thẳng sau
+        mép chăn, nhắm mắt ("upright"); bối cảnh không có chỗ nằm -> vẽ thêm giường (giường bệnh viện nếu là
+        bệnh viện). Còn lại nằm sàn tại slot của nhân vật (bỏ clip_bottom: không nằm sau quầy)."""
+        self._bed_kind = None
+        own = " ".join([cis.pose or ""] + [ln.text for ln in self.shot.lines])
+        text = own if lie_spots.FLOOR_WORDS.search(own) else own + " " + self._context_text()
         if lie_spots.wants_bed(action, text):
             spot = lie_spots.spot_for(self.loc.id)
             if spot:
@@ -300,6 +326,7 @@ class ShotRenderer:
             for name, s in self.loc.slots.items():
                 if s.clip_bottom is not None and ("bed" in name or "giuong" in name):
                     return s, "upright", None
+            self._bed_kind = lie_spots.bed_kind(text, self.loc.id)
         return Slot(slot.x, slot.y, slot.scale, None, slot.pose), "flat", None
 
     def _mark_over_shoulder(self) -> None:
@@ -590,6 +617,8 @@ class ShotRenderer:
     def _draw_actor(self, c: skia.Canvas, a: Actor, t: float, cam: skia.Matrix) -> None:
         st = a.anim.frame(t)
         base = skia.Matrix.Concat(cam, a.base_matrix(st.dx))
+        if a.bed:                                  # giường dưới người nằm (bối cảnh không có chỗ nằm)
+            self._draw_bed(c, a, cam, blanket=False)
         c.save()
         c.concat(cam)
         if a.slot.clip_bottom is not None:
@@ -623,6 +652,21 @@ class ShotRenderer:
             _draw_hold(c, a.rig, base, st.pose, held)
         if self.badges:
             self._draw_badges(c, a, base, st)
+        c.restore()
+        if a.bed:                                  # chăn đắp từ chân tới ngực
+            self._draw_bed(c, a, cam, blanket=True)
+
+    def _draw_bed(self, c: skia.Canvas, a: Actor, cam: skia.Matrix, blanket: bool) -> None:
+        kind, x, floor, length, u, head_dir, thick = a.bed
+        c.save()
+        c.resetMatrix()
+        c.concat(cam)
+        c.saveLayer(None, self.char_paint)
+        if blanket:
+            furniture.draw_blanket(c, kind, x, floor, u, length, head_dir, thick)
+        else:
+            furniture.draw_bed(c, kind, x, floor, u, length, head_dir)
+        c.restore()
         c.restore()
 
     def _draw_over_shoulder(self, c: skia.Canvas, a: Actor, t: float, r: Rect, base_m: skia.Matrix | None) -> None:
@@ -749,16 +793,23 @@ def _draw_hold(c: skia.Canvas, rig: Rig, base: skia.Matrix, pose, kind: str) -> 
     handheld.draw_held(c, rig, base, pose, kind)
 
 
-def _seat_for(cis: CharacterInShot, anim: Animator, slot: Slot) -> str | None:
-    """Ghế cho nhân vật đang ngồi: seat chỉ định > tự động (trừ slot bối cảnh đã có chỗ ngồi) > không."""
+def _seat_for(cis: CharacterInShot, anim: Animator, slot: Slot, slot_exists: bool = True) -> str | None:
+    """Ghế cho nhân vật đang ngồi: seat chỉ định > tự động (trừ slot bối cảnh đã có chỗ ngồi) > không.
+    `slot_exists` = bối cảnh thật sự có slot tên đó (tên "sofa" mà bối cảnh không có -> không coi là ghế vẽ sẵn)."""
     if not anim.action.sit:
         return None
+    baked = slot.pose == "sit" or slot.clip_bottom is not None or (
+        slot_exists and not seats.wants_auto_seat(cis.slot, None))
     raw = getattr(cis, "seat", None)
     if raw:
-        return seats.resolve(raw)
-    if slot.pose == "sit" or not seats.wants_auto_seat(cis.slot, slot.clip_bottom):
-        return None
-    return seats.DEFAULT_SEAT
+        kind = seats.resolve(raw)
+        if kind:
+            return kind
+        if baked:
+            return None          # "none" + bối cảnh có chỗ ngồi vẽ sẵn ở slot này
+        # "none" / tên lạ nhưng slot KHÔNG có ghế vẽ sẵn -> vẫn vẽ ghế (không để ngồi lơ lửng)
+        return seats.DEFAULT_SEAT
+    return None if baked else seats.DEFAULT_SEAT
 
 
 @lru_cache(maxsize=64)

@@ -33,10 +33,27 @@ def spot_for(location_id: str | None) -> dict[str, float] | None:
     return LIE_SPOTS.get(location_id.split("__", 1)[0])
 
 
+# chết / nằm vì bệnh -> nằm giường (không nằm sàn)
+ILL_WORDS = re.compile(r"bệnh|ốm|đau yếu|hấp hối|trăng trối|lâm chung|nằm viện|nhập viện|cấp cứu|hồi sức|ung thư|"
+                       r"\bsốt\b|kiệt sức|thoi thóp|truyền dịch|thở máy|qua đời|mất (?:vì|do|trong)|sick|ill|hospital",
+                       re.I)
+HOSPITAL_WORDS = re.compile(r"bệnh viện|phòng bệnh|nằm viện|nhập viện|cấp cứu|hồi sức|\bicu\b|truyền dịch|thở máy|"
+                            r"bác sĩ|y tá|hospital|ward", re.I)
+HOSPITAL_LOCS = ("benh_vien", "phong_benh", "giuong_benh", "icu", "cap_cuu", "hoi_suc", "chay_than", "y_te")
+
+
 def wants_bed(action: str, text: str) -> bool:
-    """Nằm trên giường/sofa? Lời kể nói rõ thì theo lời kể; 'ngủ' mặc định trên giường; còn lại nằm sàn."""
+    """Nằm trên giường/sofa? Lời kể nói rõ thì theo lời kể; ngủ / bệnh / hấp hối mặc định trên giường; còn lại sàn."""
     if FLOOR_WORDS.search(text or ""):
         return False
-    if BED_WORDS.search(text or ""):
+    if BED_WORDS.search(text or "") or ILL_WORDS.search(text or ""):
         return True
     return action == "sleep"
+
+
+def bed_kind(text: str, location_id: str | None) -> str:
+    """Giường vẽ thêm khi bối cảnh không có chỗ nằm: giường bệnh viện hay giường gỗ ở nhà."""
+    lid = (location_id or "").lower()
+    if any(w in lid for w in HOSPITAL_LOCS) or HOSPITAL_WORDS.search(text or ""):
+        return "hospital_bed"
+    return "bed"

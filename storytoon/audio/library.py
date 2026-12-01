@@ -97,13 +97,52 @@ def sfx(name: str) -> SoundInfo | None:
                      tuple(entry.get('aliases') or ()))
 
 
+# Âm thanh có GIỌNG NGƯỜI một giới: chỉ phát khi trong cảnh có nhân vật đúng giới đó (tránh nữ hét bằng giọng nam).
+VOICE_GENDER: dict[str, str] = {'death_cry': 'male', 'man_yell': 'male', 'crying': 'female'}
+_GENDER_VI = {'male': 'GIỌNG NAM — chỉ dùng khi người phát ra tiếng là nam',
+              'female': 'GIỌNG NỮ — chỉ dùng khi người phát ra tiếng là nữ'}
+
+
 def sfx_guide() -> dict[str, str]:
-    """{tên: mô tả (+ 'âm nền' nếu lặp suốt cảnh)} — dùng trong prompt cho AI."""
+    """{tên: mô tả (+ 'âm nền' nếu lặp suốt cảnh, + giới của giọng)} — dùng trong prompt cho AI."""
     out = {}
     for k, v in sorted(_sounds().items()):
         use = v.get('use', '')
-        out[k] = use + (' [âm nền, lặp suốt các shot liên tiếp]' if v.get('kind') == 'ambience' else '')
+        out[k] = use + (' [âm nền, lặp suốt các shot liên tiếp]' if v.get('kind') == 'ambience' else '') + \
+            (f' [{_GENDER_VI[VOICE_GENDER[k]]}]' if k in VOICE_GENDER else '')
     return out
+
+
+def _shot_genders(sb, i: int) -> set[str]:
+    """Giới của người trong shot i (nhân vật trong khung, rồi người nói); shot trống người -> shot gần nhất."""
+    def genders(shot) -> set[str]:
+        ids = [c.id for c in shot.characters] or [ln.speaker for ln in shot.lines]
+        return {d.gender for d in (sb.character(x) for x in ids) if d is not None}
+    shots = sb.shots
+    for k in (0, -1, 1, -2, 2):
+        j = i + k
+        if 0 <= j < len(shots):
+            g = genders(shots[j])
+            if g:
+                return g
+    return set()
+
+
+def fix_vocal_sfx(sb) -> list[tuple[str, str]]:
+    """Bỏ âm giọng người sai giới (vd. death_cry giọng nam ở cảnh chỉ có nữ). Sửa tại chỗ; trả [(shot id, tên)]."""
+    removed = []
+    for i, shot in enumerate(sb.shots):
+        keep = []
+        for name in shot.sfx:
+            g = VOICE_GENDER.get(known_sfx(name) or name)
+            if g:
+                have = _shot_genders(sb, i)
+                if have and g not in have:
+                    removed.append((shot.id, name))
+                    continue
+            keep.append(name)
+        shot.sfx = keep
+    return removed
 
 
 def known_sfx(name: str) -> str | None:

@@ -366,6 +366,9 @@ def finalize(
     # khung đen trống -> nối tiếp cảnh trước (không để cảnh trống trên phim)
     from .blank_shots import fill_blank_shots
     fill_blank_shots(sb)
+    # âm giọng người đúng giới với nhân vật trong cảnh
+    from ..audio.library import fix_vocal_sfx
+    fix_vocal_sfx(sb)
     # người nằm (ngủ / bất tỉnh / thi thể) phải nằm thật trong khung, không đứng / không vắng mặt
     from .lying import normalize as normalize_lying
     normalize_lying(sb)

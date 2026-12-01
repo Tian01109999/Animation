@@ -113,6 +113,8 @@ def load_storyboard(pr: Project) -> Storyboard:
     except ValueError as e:
         raise PipelineError(f"storyboard.json không hợp lệ: {e}") from e
     fill_blank_shots(sb)      # storyboard cũ dùng khung đen trống (đã bỏ khỏi kho) -> nối tiếp cảnh trước
+    from .audio.library import fix_vocal_sfx
+    fix_vocal_sfx(sb)         # âm giọng người sai giới (nữ hét bằng giọng nam) -> bỏ
     return sb
 
 
@@ -188,7 +190,8 @@ def _audio_input_hash(pr: Project) -> str:
                        if p.exists())                                # đổi kho nhạc/hiệu ứng → trộn lại
     from .audio.voice_cast import raw_bytes as cast_bytes   # giọng chọn riêng cho nhân vật (tab Kho assets)
     cast = cast_bytes(pr.dir)
-    return _sha(sb, script, tts, mix, library, "audio-v5", *([cast] if cast else []))   # v5: câu bị cắt qua nhiều shot đọc liền một lần
+    # v6: bỏ âm giọng người sai giới (fix_vocal_sfx) -> trộn lại âm thanh của project cũ
+    return _sha(sb, script, tts, mix, library, "audio-v6", *([cast] if cast else []))   # v5: câu bị cắt qua nhiều shot đọc liền một lần
 
 
 class _FileLogHandler(logging.Handler):

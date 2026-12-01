@@ -1,0 +1,30 @@
+{
+ "id": "rice_bowl_top",
+ "label": "Bát cơm + đôi đũa nhìn từ trên xuống",
+ "label_en": "Rice bowl from above",
+ "tags": [
+  "bat com",
+  "rice bowl",
+  "top view",
+  "chopsticks",
+  "meal",
+  "eating"
+ ],
+ "props": [
+  "rice_bowl",
+  "bowl",
+  "chopsticks"
+ ],
+ "style": "cutout",
+ "image": "rice_bowl_top.png",
+ "kind": "rice_bowl_top",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

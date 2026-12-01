@@ -119,6 +119,13 @@ def shot_hash(shot: Shot, sb: Storyboard, project_dir: Path, width: int, height:
     }
     if any(c.action == "dead" for c in shot.characters):
         payload["lifeless"] = 1      # người chết: mặt vô cảm + đen trắng (đổi cách vẽ -> dựng lại shot này)
+    if any(c.action in ("lie", "sleep", "dead") for c in shot.characters):
+        payload["lie_v"] = 2         # nằm bệnh / ngủ không có chỗ nằm -> vẽ giường (bệnh viện) + chăn
+        near = (idx - 1, idx + 1) if idx is not None else ()
+        payload["lie_ctx"] = [ln.text for j in near if 0 <= j < len(sb.shots)
+                              for ln in sb.shots[j].lines]      # lời kể shot trước / sau quyết định giường
+    if any(c.action == "sit" for c in shot.characters):
+        payload["seat_v"] = 2        # seat="none" ở chỗ không có ghế vẽ sẵn -> vẽ ghế
     return hashlib.sha1(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 

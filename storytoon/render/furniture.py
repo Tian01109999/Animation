@@ -897,6 +897,233 @@ def plastic_basin(c, y, u) -> float:
     return w
 
 
+# ------------------------------------------------------------------ GIƯỜNG (đặt dưới người nằm / đứng riêng)
+BED_TOP = {"bed": 260.0, "hospital_bed": 330.0}      # mặt nệm cách sàn (u)
+
+
+def draw_bed(c, kind, x, floor, u, L, head_dir=-1) -> None:
+    """Giường nhìn ngang dài L (px) tâm x; head_dir = +1 đầu giường bên phải, -1 bên trái."""
+    top = floor - BED_TOP.get(kind, 260.0) * u
+    hx = x + head_dir * L / 2                 # đầu giường
+    fx = x - head_dir * L / 2                 # chân giường
+    l, r = min(hx, fx), max(hx, fx)
+    _shadow(c, l - 20 * u, r + 20 * u, floor, u, 0.25)
+    if kind == "hospital_bed":
+        metal, dark = "#b8bec6", "#7a828c"
+        c.drawLine(hx - head_dir * 40 * u, top - 520 * u, hx - head_dir * 40 * u, floor, stroke("#9aa0a8", 7 * u))  # cọc truyền
+        c.drawLine(hx - head_dir * 40 * u, top - 520 * u, hx - head_dir * 110 * u, top - 520 * u, stroke("#9aa0a8", 5 * u))
+        bx = hx - head_dir * 110 * u
+        c.drawPath(rrect(bx - 26 * u, top - 510 * u, bx + 26 * u, top - 420 * u, 12 * u), fill("#e6f2f6", 0.85))
+        c.drawLine(bx, top - 420 * u, x, top - 40 * u, stroke("#cfe2ea", 3 * u, 0.8))
+        for px_ in (l + 50 * u, r - 50 * u):                                              # chân + bánh xe
+            c.drawRect(_R(px_ - 9 * u, top + 70 * u, px_ + 9 * u, floor - 34 * u), fill(dark))
+            c.drawCircle(px_, floor - 18 * u, 18 * u, fill("#2e3036"))
+            c.drawCircle(px_, floor - 18 * u, 7 * u, fill("#8a9098"))
+        c.drawPath(rrect(l, top + 50 * u, r, top + 86 * u, 8 * u), fill(metal))                 # khung
+        c.drawLine(l + 40 * u, floor - 120 * u, r - 40 * u, floor - 120 * u, stroke(dark, 8 * u))
+        c.drawPath(rrect(min(hx, hx - head_dir * 22 * u), top - 230 * u, max(hx, hx - head_dir * 22 * u),
+                         top + 86 * u, 8 * u), fill(metal))                                  # thành đầu giường
+        c.drawPath(rrect(min(fx, fx + head_dir * 22 * u), top - 120 * u, max(fx, fx + head_dir * 22 * u), top + 86 * u,
+                         8 * u), fill(metal))
+        c.drawPath(rrect(l + 18 * u, top, r - 18 * u, top + 56 * u, 18 * u), fill("#f4f6f6"))   # nệm + ga trắng
+        c.drawLine(l + 30 * u, top + 30 * u, r - 30 * u, top + 30 * u, stroke("#9ac8d8", 6 * u, 0.6))
+        rail_l, rail_r = sorted((hx - head_dir * 60 * u, x))                                 # thanh chắn nửa trên
+        for yy in (top - 70 * u, top - 20 * u):
+            c.drawLine(rail_l, yy, rail_r, yy, stroke(dark, 7 * u, 0.85))
+        for xx in (rail_l, (rail_l + rail_r) / 2, rail_r):
+            c.drawLine(xx, top - 70 * u, xx, top + 50 * u, stroke(dark, 6 * u, 0.85))
+    else:
+        wood, sheet = "#7a4a2a", "#efe9dc"
+        for px_ in (l + 30 * u, r - 30 * u):
+            c.drawRect(_R(px_ - 16 * u, top + 90 * u, px_ + 16 * u, floor), fill(shade(wood, -0.2)))
+        c.drawPath(rrect(l, top + 60 * u, r, top + 130 * u, 8 * u), fill(wood))                 # thành giường
+        c.drawPath(rrect(l, top + 60 * u, r, top + 72 * u, 5 * u), fill(shade(wood, 0.2)))
+        c.drawPath(rrect(min(hx, hx - head_dir * 34 * u), top - 330 * u, max(hx, hx - head_dir * 34 * u), floor,
+                         10 * u), fill(wood))                                                # đầu giường cao
+        c.drawPath(rrect(min(hx, hx - head_dir * 34 * u) - 6 * u, top - 346 * u,
+                         max(hx, hx - head_dir * 34 * u) + 6 * u, top - 318 * u, 8 * u), fill(shade(wood, 0.15)))
+        c.drawPath(rrect(min(fx, fx + head_dir * 30 * u), top - 120 * u, max(fx, fx + head_dir * 30 * u), floor,
+                         10 * u), fill(wood))                                                # chân giường thấp
+        c.drawPath(rrect(l + 20 * u, top, r - 20 * u, top + 66 * u, 22 * u), fill(sheet))     # nệm
+        c.drawLine(l + 30 * u, top + 44 * u, r - 30 * u, top + 44 * u, stroke("#c8b89a", 5 * u, 0.6))
+    pw = 230 * u                                                                             # gối
+    px0 = hx - head_dir * (40 * u + pw / 2)
+    c.drawPath(rrect(px0 - pw / 2, top - 92 * u, px0 + pw / 2, top + 10 * u, 40 * u), fill("#fbfaf6"))
+    c.drawLine(px0 - pw / 2 + 24 * u, top - 30 * u, px0 + pw / 2 - 24 * u, top - 30 * u, stroke("#d8d2c4", 4 * u))
+
+
+def draw_blanket(c, kind, x, floor, u, L, head_dir, thick) -> None:
+    """Chăn đắp từ chân tới ngực người nằm (vẽ SAU nhân vật)."""
+    top = floor - BED_TOP.get(kind, 260.0) * u
+    col = "#cfe3ee" if kind == "hospital_bed" else "#6a8ac0"
+    foot = x - head_dir * L * 0.47
+    chest = x + head_dir * L * 0.1
+    l, r = min(foot, chest), max(foot, chest)
+    h = max(thick * 1.05, 70 * u)         # phủ kín thân + chân (động tác nằm có chân hơi co)
+    p = skia.Path()                       # gò chăn: cao ở hông, thấp dần về phía chân
+    p.moveTo(foot, top + 70 * u)
+    p.lineTo(foot, top - h * 0.45)
+    p.cubicTo(foot + (chest - foot) * 0.25, top - h * 0.75, foot + (chest - foot) * 0.5, top - h * 1.05,
+              foot + (chest - foot) * 0.75, top - h)
+    p.lineTo(chest, top - h * 0.95)
+    p.lineTo(chest, top + 70 * u)
+    p.close()
+    c.drawPath(p, fill(col))
+    c.drawPath(rrect(l, top + 40 * u, r, top + 70 * u, 12 * u), fill(shade(col, -0.18)))      # mép chăn buông
+    fold_l, fold_r = (chest - 60 * u, chest) if head_dir > 0 else (chest, chest + 60 * u)
+    c.drawPath(rrect(fold_l, top - h * 0.95 - 8 * u, fold_r, top + 66 * u, 22 * u), fill(shade(col, 0.25)))  # mép gập
+    if kind != "hospital_bed":
+        for k in range(1, 5):
+            xx = l + (r - l) * k / 5
+            c.drawLine(xx, top - h + 16 * u, xx - 10 * u, top + 30 * u, stroke(shade(col, -0.12), 4 * u, 0.6))
+
+
+def bed(c, y, u) -> float:
+    draw_bed(c, "bed", 0, y, u, 1150 * u, -1)
+    return 1150 * u
+
+
+def hospital_bed(c, y, u) -> float:
+    draw_bed(c, "hospital_bed", 0, y, u, 1150 * u, -1)
+    return 1150 * u
+
+
+# ------------------------------------------------------------------ MÁY TÍNH, MÂM CƠM
+def desktop_computer(c, y, u) -> float:
+    """Máy tính để bàn: màn hình + bàn phím + chuột + thùng máy."""
+    mw, mh = 230 * u, 150 * u
+    c.drawPath(rrect(110 * u, y - 190 * u, 180 * u, y, 8 * u), fill("#2e3036"))             # thùng máy
+    c.drawCircle(145 * u, y - 165 * u, 6 * u, fill("#5ad0a0"))
+    c.drawLine(122 * u, y - 140 * u, 168 * u, y - 140 * u, stroke("#4a4e56", 3 * u))
+    c.drawPath(oval(-40 * u, y - 6 * u, 70 * u, 8 * u), fill("#3a3d44"))                     # chân màn
+    c.drawRect(_R(-52 * u, y - 60 * u, -28 * u, y - 6 * u), fill("#3a3d44"))
+    c.drawPath(rrect(-40 * u - mw / 2, y - 60 * u - mh, -40 * u + mw / 2, y - 56 * u, 8 * u), fill("#26282e"))
+    scr = _R(-40 * u - mw / 2 + 10 * u, y - 50 * u - mh, -40 * u + mw / 2 - 10 * u, y - 70 * u)
+    c.drawRect(scr, skia.Paint(AntiAlias=True, Shader=skia.GradientShader.MakeLinear(
+        [skia.Point(0, scr.top()), skia.Point(0, scr.bottom())], [color("#5a9ad8"), color("#24467a")], None)))
+    for k in range(3):
+        c.drawPath(rrect(scr.left() + 16 * u, scr.top() + (16 + k * 30) * u, scr.left() + (90 + k * 20) * u,
+                         scr.top() + (28 + k * 30) * u, 3 * u), fill("#ffffff", 0.45))
+    c.drawPath(rrect(-130 * u, y - 12 * u, 50 * u, y, 4 * u), fill("#3a3d44"))              # bàn phím
+    for k in range(8):
+        c.drawLine((-120 + k * 22) * u, y - 9 * u, (-108 + k * 22) * u, y - 9 * u, stroke("#8a9098", 3 * u))
+    c.drawPath(oval(78 * u, y - 7 * u, 14 * u, 7 * u), fill("#3a3d44"))                     # chuột
+    _soft_glow(c, -40 * u, y - 60 * u - mh / 2, 260 * u, "#9ac8f8", 0.16)
+    return 330 * u
+
+
+def meal_tray(c, y, u) -> float:
+    """Mâm cơm gia đình (nhìn ngang hơi cao): mâm nhôm tròn, nồi cơm, bát canh, đĩa rau, đĩa cá, bát mắm, bát đũa."""
+    w = 440 * u
+    c.drawPath(oval(0, y - 6 * u, w / 2, 16 * u), fill("#b8bcc2"))                           # mặt mâm
+    c.drawPath(oval(0, y - 2 * u, w / 2, 12 * u), fill("#9aa0a8"))
+    c.drawPath(rrect(-w / 2, y - 12 * u, w / 2, y - 2 * u, 6 * u), fill("#c8ccd2"))          # vành mâm
+    yy = y - 14 * u
+    for name, dx, s in ((cooking_pot, -150, 0.62), (plate_food, -40, 0.75), (rice_bowl, 70, 0.72),
+                        (rice_bowl, 150, 0.72)):
+        c.save()
+        c.translate(dx * u, 0)
+        name(c, yy, u * s)
+        c.restore()
+    c.save()                                                                                  # bát canh
+    c.translate(-110 * u, 0)
+    _bowl(c, yy + 6 * u, u, 84 * u, 40 * u, "#e8e2d4", "#3a6aa8")
+    c.drawPath(oval(0, yy - 34 * u, 38 * u, 7 * u), fill("#c8a050"))
+    c.drawPath(oval(-10 * u, yy - 36 * u, 14 * u, 4 * u), fill("#5a8a3a"))
+    c.restore()
+    c.drawPath(oval(10 * u, yy - 4 * u, 20 * u, 6 * u), fill("#f2efe8"))                     # chén nước mắm
+    c.drawPath(oval(10 * u, yy - 6 * u, 15 * u, 4 * u), fill("#b8762a"))
+    c.drawCircle(14 * u, yy - 7 * u, 2.5 * u, fill("#d8352a"))
+    return w
+
+
+# ------------------------------------------------------------------ CHÓ, MÈO
+def dog(c, y, u, col="#c8964e") -> float:
+    """Chó vàng ngồi nhìn sang phải (kiểu chó ta)."""
+    u = u * 1.15
+    dark, light = shade(col, -0.25), shade(col, 0.3)
+    c.drawPath(oval(0, y - 4 * u, 120 * u, 12 * u), fill("#000000", 0.2))
+    tail = skia.Path()
+    tail.moveTo(-70 * u, y - 40 * u)
+    tail.cubicTo(-150 * u, y - 60 * u, -150 * u, y - 140 * u, -110 * u, y - 170 * u)
+    c.drawPath(tail, stroke(col, 18 * u))
+    c.drawPath(oval(-20 * u, y - 70 * u, 80 * u, 70 * u), fill(col))                         # thân ngồi
+    c.drawPath(oval(-40 * u, y - 30 * u, 50 * u, 30 * u), fill(dark))                        # đùi sau
+    c.drawPath(rrect(-60 * u, y - 22 * u, -10 * u, y, 10 * u), fill(dark))
+    c.drawPath(poly([(20 * u, y - 130 * u), (70 * u, y - 170 * u), (80 * u, y - 90 * u), (40 * u, y - 60 * u)]),
+               fill(col))                                                                    # cổ
+    for xx in (30 * u, 58 * u):                                                               # chân trước
+        c.drawPath(rrect(xx - 11 * u, y - 100 * u, xx + 11 * u, y, 10 * u), fill(col))
+        c.drawPath(oval(xx + 4 * u, y - 4 * u, 16 * u, 6 * u), fill(light))
+    c.drawPath(oval(78 * u, y - 190 * u, 50 * u, 42 * u), fill(col))                          # đầu
+    c.drawPath(rrect(100 * u, y - 196 * u, 162 * u, y - 160 * u, 18 * u), fill(light))      # mõm
+    c.drawCircle(160 * u, y - 186 * u, 9 * u, fill("#2a2220"))                               # mũi
+    c.drawCircle(98 * u, y - 204 * u, 7 * u, fill("#2a2220"))                                # mắt
+    c.drawCircle(100 * u, y - 206 * u, 2.5 * u, fill("#ffffff"))
+    ear = poly([(52 * u, y - 222 * u), (70 * u, y - 280 * u), (92 * u, y - 226 * u)])
+    c.drawPath(ear, fill(dark))
+    c.drawLine(120 * u, y - 168 * u, 140 * u, y - 166 * u, stroke("#5a3a2a", 3 * u))
+    return 280 * u
+
+
+def cat(c, y, u, col="#8a8f98") -> float:
+    """Mèo xám mướp ngồi, đuôi cuộn, nhìn sang phải (phóng nhẹ cho dễ thấy kiểu hoạt hình)."""
+    u = u * 1.35
+    dark = shade(col, -0.3)
+    c.drawPath(oval(0, y - 3 * u, 70 * u, 8 * u), fill("#000000", 0.2))
+    tail = skia.Path()
+    tail.moveTo(-40 * u, y - 10 * u)
+    tail.cubicTo(-110 * u, y - 10 * u, -100 * u, y + 2 * u, -20 * u, y - 4 * u)
+    c.drawPath(tail, stroke(col, 13 * u))
+    body = skia.Path()
+    body.moveTo(-50 * u, y)
+    body.cubicTo(-60 * u, y - 80 * u, -10 * u, y - 120 * u, 30 * u, y - 110 * u)
+    body.cubicTo(55 * u, y - 80 * u, 50 * u, y - 30 * u, 40 * u, y)
+    body.close()
+    c.drawPath(body, fill(col))
+    for k in range(3):                                                                        # vằn
+        c.drawArc(_R(-40 * u, y - (90 - k * 22) * u, 30 * u, y - (60 - k * 22) * u), 200, 110, False,
+                  stroke(dark, 6 * u, 0.7))
+    c.drawPath(rrect(18 * u, y - 40 * u, 40 * u, y, 10 * u), fill(shade(col, 0.1)))         # chân trước
+    c.drawPath(oval(30 * u, y - 140 * u, 40 * u, 34 * u), fill(col))                          # đầu
+    for ex in (8, 44):                                                                         # tai
+        c.drawPath(poly([((ex - 16) * u, y - 160 * u), (ex * u, y - 196 * u), ((ex + 14) * u, y - 164 * u)]),
+                   fill(col))
+        c.drawPath(poly([((ex - 8) * u, y - 164 * u), (ex * u, y - 184 * u), ((ex + 7) * u, y - 166 * u)]),
+                   fill("#e8a8a8"))
+    for ex in (20, 46):                                                                        # mắt
+        c.drawPath(oval(ex * u, y - 146 * u, 6 * u, 8 * u), fill("#e8d860"))
+        c.drawPath(oval(ex * u, y - 146 * u, 2 * u, 6 * u), fill("#1a1a1e"))
+    c.drawPath(poly([(31 * u, y - 132 * u), (37 * u, y - 132 * u), (34 * u, y - 127 * u)]), fill("#d88a8a"))
+    for s in (-1, 1):
+        c.drawLine(34 * u + s * 8 * u, y - 128 * u, 34 * u + s * 40 * u, y - 132 * u, stroke("#f2efe8", 2 * u, 0.8))
+    return 180 * u
+
+
+def school_backpack(c, y, u) -> float:
+    """Ba lô học sinh hồng có móc khoá."""
+    w, h = 190 * u, 250 * u
+    c.drawArc(_R(-38 * u, y - h - 36 * u, 38 * u, y - h + 26 * u), 180, 180, False, stroke("#b85a7a", 9 * u))
+    c.drawPath(rrect(-w / 2, y - h, w / 2, y, 60 * u), fill("#e58fb0"))
+    c.drawPath(rrect(-w * 0.34, y - h * 0.48, w * 0.34, y - 14 * u, 26 * u), fill("#ee9fbe"))
+    c.drawLine(-w * 0.28, y - h * 0.48 + 18 * u, w * 0.28, y - h * 0.48 + 18 * u, stroke("#ffffff", 4 * u))
+    c.drawCircle(w * 0.3, y - h * 0.35, 14 * u, fill("#f3c94e"))                              # móc khoá
+    c.drawLine(w * 0.3, y - h * 0.35 - 14 * u, w * 0.26, y - h * 0.48 + 16 * u, stroke("#c8ccd2", 2.5 * u))
+    return w
+
+
+# ------------------------------------------------------------------ ghế trống (đặt riêng, không có người ngồi)
+SEAT_TOP = 220.0      # mặt ghế ~0.22 chiều cao người lớn khi ngồi
+
+
+def _empty_seat(kind):
+    def fn(c, y, u) -> float:
+        from . import seats
+        seats.draw_seat(c, kind, 0, y, y - SEAT_TOP * u, 1000 * u)
+        return 380 * u
+    return fn
+
+
 # ------------------------------------------------------------------ đăng ký
 # bàn: (hàm vẽ, chiều rộng mặc định u)
 TABLES: dict[str, tuple[Callable, float]] = {
@@ -920,10 +1147,16 @@ ITEMS: dict[str, Callable] = {
     # dưới sàn
     "standing_fan": standing_fan, "bucket": bucket, "broom": broom, "umbrella": umbrella, "sandals": sandals,
     "backpack": backpack, "trash_bin": trash_bin, "bamboo_basket": bamboo_basket, "plastic_basin": plastic_basin,
+    # máy tính, mâm cơm, giường, thú cưng, ba lô học sinh, ghế trống
+    "desktop_computer": desktop_computer, "meal_tray": meal_tray, "bed": bed, "hospital_bed": hospital_bed,
+    "dog": dog, "cat": cat, "school_backpack": school_backpack,
+    "red_plastic_chair": _empty_seat("plastic_chair_red"), "red_plastic_stool": _empty_seat("plastic_stool"),
+    "empty_wooden_chair": _empty_seat("wooden_chair"),
 }
 # đồ to / đặt sàn: không xếp lên mặt bàn (là đạo cụ đứng riêng cạnh nhân vật)
 FLOOR_ITEMS = frozenset({"standing_fan", "bucket", "broom", "umbrella", "sandals", "backpack", "trash_bin",
-                         "bamboo_basket", "plastic_basin"})
+                         "bamboo_basket", "plastic_basin", "bed", "hospital_bed", "dog", "cat", "school_backpack",
+                         "red_plastic_chair", "red_plastic_stool", "empty_wooden_chair"})
 TABLE_ITEMS = tuple(k for k in ITEMS if k not in FLOOR_ITEMS)
 NAMES_VI = {
     "dining_table": "bàn ăn gỗ", "white_dining_table": "bàn ăn trắng", "plastic_table": "bàn nhựa đỏ quán vỉa hè",
@@ -944,6 +1177,11 @@ NAMES_VI = {
     "standing_fan": "quạt cây (đặt sàn)", "bucket": "xô nhựa (đặt sàn)", "broom": "chổi đót (đặt sàn)",
     "umbrella": "ô dựng (đặt sàn)", "sandals": "đôi dép (đặt sàn)", "backpack": "ba lô (đặt sàn)",
     "trash_bin": "thùng rác (đặt sàn)", "bamboo_basket": "rổ tre (đặt sàn)", "plastic_basin": "chậu nhựa (đặt sàn)",
+    "desktop_computer": "máy tính để bàn", "meal_tray": "mâm cơm gia đình",
+    "bed": "giường gỗ (đặt sàn)", "hospital_bed": "giường bệnh viện (đặt sàn)", "dog": "con chó (đặt sàn)",
+    "cat": "con mèo (đặt sàn)", "school_backpack": "ba lô học sinh hồng (đặt sàn)",
+    "red_plastic_chair": "ghế nhựa đỏ trống (đặt sàn)", "red_plastic_stool": "ghế đẩu đỏ trống (đặt sàn)",
+    "empty_wooden_chair": "ghế gỗ trống (đặt sàn)",
 }
 ALIASES = {
     "table": "dining_table", "ban": "dining_table", "ban_an": "dining_table", "desk": "office_desk",
@@ -961,8 +1199,21 @@ ALIASES = {
     "photo": "photo_frame", "picture_frame": "photo_frame", "pail": "bucket", "slippers": "sandals",
     "flip_flops": "sandals", "bag": "backpack", "trash_can": "trash_bin", "bin": "trash_bin", "basket": "bamboo_basket",
     "basin": "plastic_basin",
+    "computer_desktop": "desktop_computer", "pc": "desktop_computer", "may_tinh": "desktop_computer",
+    "tray": "meal_tray", "mam_com": "meal_tray", "family_meal": "meal_tray", "giuong": "bed",
+    "giuong_benh": "hospital_bed", "puppy": "dog", "con_cho": "dog", "kitten": "cat", "con_meo": "cat",
+    "schoolbag": "school_backpack", "red_chair": "red_plastic_chair", "ghe_do": "red_plastic_chair",
+    "empty_chair": "empty_wooden_chair", "chair_empty": "empty_wooden_chair",
 }
 MAX_ITEMS = 6
+_WIDTH = {"bed": 1150, "hospital_bed": 1150, "meal_tray": 440, "standing_fan": 270, "plastic_basin": 280,
+          "bamboo_basket": 230, "dog": 340, "cat": 250, "red_plastic_chair": 380, "red_plastic_stool": 340,
+          "empty_wooden_chair": 360, "trash_bin": 170, "backpack": 200, "school_backpack": 190}
+
+
+def item_width(kind: str) -> float:
+    """Bề ngang ước lượng (u) của vật đứng riêng — để xếp cạnh nhân vật không chồng lên nhau."""
+    return float(_WIDTH.get(kind, 180))
 
 
 def resolve(name: str | None) -> str | None:

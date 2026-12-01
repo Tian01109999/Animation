@@ -2289,6 +2289,13 @@ INSERTS.update(_batch9.INSERTS)
 _TAGS.update(_batch9.TAGS)
 _PROPS.update(_batch9.PROPS)
 
+# lô 10 (bữa cơm nhìn từ trên xuống): bát cơm + đũa, mâm cơm gia đình trên chiếu
+from . import insertgen_batch10 as _batch10  # noqa: E402
+
+INSERTS.update(_batch10.INSERTS)
+_TAGS.update(_batch10.TAGS)
+_PROPS.update(_batch10.PROPS)
+
 
 if __name__ == "__main__":  # python -m storytoon.render.insertgen [id ...]
     import sys

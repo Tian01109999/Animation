@@ -38,7 +38,9 @@ class SeatLogicTests(unittest.TestCase):
         baked = Slot(100, 1800, pose="sit")
         self.assertEqual(_seat_for(CharacterInShot(id="a", action="sit"), A, free), seats.DEFAULT_SEAT)
         self.assertIsNone(_seat_for(CharacterInShot(id="a", action="sit"), A, baked))
-        self.assertIsNone(_seat_for(CharacterInShot(id="a", action="sit", seat="none"), A, free))
+        # "none" chỉ được tôn trọng khi slot có chỗ ngồi vẽ sẵn; chỗ trống -> vẫn vẽ ghế (không ngồi lơ lửng)
+        self.assertIsNone(_seat_for(CharacterInShot(id="a", action="sit", seat="none"), A, baked))
+        self.assertEqual(_seat_for(CharacterInShot(id="a", action="sit", seat="none"), A, free), seats.DEFAULT_SEAT)
         self.assertEqual(_seat_for(CharacterInShot(id="a", action="sit", seat="sofa"), A, baked), "sofa")
 
     def test_every_seat_draws(self):
@@ -79,7 +81,8 @@ class SeatRenderTests(unittest.TestCase):
                         characters=[CharacterInShot(id="a", slot="center", action="sit", seat=seat)])
             r = ShotRenderer(shot, Storyboard(title="t", characters=chars, locations=locs, shots=[shot]), None,
                              validate_assets=False)
-            self.assertEqual(r.actors[0].seat, None if seat == "none" else seat)
+            # slot "center" của phòng khách không có ghế vẽ sẵn -> "none" vẫn được ghế mặc định
+            self.assertEqual(r.actors[0].seat, seats.DEFAULT_SEAT if seat == "none" else seat)
             r.frame(3)
             frames[seat] = np.asarray(r.target.rgb()).astype(int)
         self.assertGreater(np.abs(frames["none"] - frames["armchair"]).sum(), 10000)

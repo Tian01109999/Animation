@@ -155,9 +155,12 @@ kết hợp được với walk/idle/scared/talk. Đứng soi đèn pin → acti
 action "hold_lamp" (hai action này tự vẽ đèn, prop để null). Các trường hợp khác prop = null; chi tiết đồ vật \
 khác dùng shot insert có sẵn nếu phù hợp.
 - seat (chỉ khi action="sit"): ghế vẽ dưới người đang ngồi — {_seat_list()}. Chọn theo bối cảnh \
-(quán vỉa hè → plastic_stool; nhà → wooden_chair/sofa/armchair; văn phòng → office_chair; bệnh viện → visitor_chair \
-hoặc wheelchair; thời xưa/chùa → carved_chair; ngoài trời làng quê → bench/log_stump). "none" nếu bối cảnh đã \
-có chỗ ngồi (sofa, ghế băng vẽ sẵn) hoặc ngồi bệt. Không ngồi thì để null.
+(quán vỉa hè → plastic_stool; quán nhậu / đám giỗ / đám cưới quê → plastic_chair_red; nhà → wooden_chair/sofa/armchair; \
+văn phòng → office_chair; bệnh viện → visitor_chair hoặc wheelchair; thời xưa/chùa → carved_chair; ngoài trời làng \
+quê → bench/log_stump). "none" CHỈ khi bối cảnh có chỗ ngồi vẽ sẵn ở đúng slot đó (sofa, ghế băng) — nếu không chắc \
+thì chọn một ghế (app không để người ngồi lơ lửng). Không ngồi thì để null.
+- Người ốm / bệnh / hấp hối / chết vì bệnh: action sleep hoặc dead, pose "nằm trên giường" (hoặc "nằm giường bệnh \
+viện") — app tự vẽ giường + chăn nếu bối cảnh không có giường. Chỉ ghi "nằm dưới đất" khi thật sự ngã xuống sàn.
 - props (của shot): bàn + chai lọ / cốc vẽ trong cảnh — bàn: {_table_list()}; vật: {_item_list()}. \
 Dùng khi người NGỒI ăn uống / nói chuyện / làm việc quanh bàn (quán ăn, nhậu, cà phê, bữa cơm, phòng thẩm vấn, \
 văn phòng) hoặc lời kể nhắc rõ đồ vật (chai rượu, lọ thuốc, cốc nước). Mỗi shot tối đa 1 bàn, items ≤ 4 vật hợp \
@@ -168,7 +171,9 @@ hoặc trước mặt người ngồi. Giữ cùng bàn + đồ vật qua các s
   Đồ đặt sàn (kind riêng, items [], tối đa 2/shot, app đặt cạnh nhân vật): {_floor_list()} — dùng cho đời \
 sống trong nhà (phòng trọ nóng → standing_fan; dọn dẹp → broom/bucket; trời mưa → umbrella; chuẩn bị đi → backpack). \
 Bữa cơm: rice_bowl + plate_food + cooking_pot/rice_cooker; nhậu lẩu: gas_stove + cooking_pot; đêm mất điện: \
-candle/oil_lamp; phòng học/làm việc: book_stack/notebook_pen/laptop/desk_lamp; nhà cũ: old_tv/radio/thermos.
+candle/oil_lamp; phòng học/làm việc: book_stack/notebook_pen/laptop/desktop_computer/desk_lamp; nhà cũ: \
+old_tv/radio/thermos; cơm gia đình ngồi bệt: low_tray_table + meal_tray. Thú cưng trong nhà: dog / cat (đặt sàn). \
+Cận cảnh bữa ăn nhìn từ trên xuống: shot insert:rice_bowl_top (một bát cơm) hoặc insert:meal_tray_top (mâm cơm).
 
 ## 4. Lớp chữ (overlays) — đặc trưng của phong cách
 - nametag: LẦN ĐẦU mỗi nhân vật xuất hiện trong khung hình (nếu lần đầu là shot wide xa thì đặt ở shot \

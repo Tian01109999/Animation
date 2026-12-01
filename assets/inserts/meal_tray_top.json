@@ -1,0 +1,33 @@
+{
+ "id": "meal_tray_top",
+ "label": "Mâm cơm gia đình nhìn từ trên xuống (rau, cá kho, canh, nước mắm, bát cơm)",
+ "label_en": "Family meal tray from above",
+ "tags": [
+  "mam com",
+  "family meal",
+  "meal tray",
+  "top view",
+  "dinner",
+  "rice",
+  "soup",
+  "fish",
+  "greens"
+ ],
+ "props": [
+  "meal_tray",
+  "family_meal",
+  "dinner_tray"
+ ],
+ "style": "cutout",
+ "image": "meal_tray_top.png",
+ "kind": "meal_tray_top",
+ "camera_default": "push_in_slow",
+ "text_language": "en",
+ "params": {},
+ "provenance": {
+  "kind": "procedural_library",
+  "generator": "storytoon.render.insertgen",
+  "note": "drawn offline from code; all baked-in text is English and fictional"
+ },
+ "library": true
+}

@@ -101,6 +101,11 @@ def plastic_chair_blue(c, floor, seat, u) -> None:
     plastic_chair(c, floor, seat, u, "#4a86c8")
 
 
+def plastic_chair_red(c, floor, seat, u) -> None:
+    """Ghế nhựa đỏ có tựa (quán nhậu, đám cưới / đám giỗ ở quê)."""
+    plastic_chair(c, floor, seat, u, "#c8352e")
+
+
 def armchair(c, floor, seat, u, col="#6a8a5a") -> None:
     """Upholstered armchair: thick back, rolled arm, short wooden feet."""
     dark, light = shade(col, -0.25), shade(col, 0.15)
@@ -294,7 +299,7 @@ def log_stump(c, floor, seat, u, col="#7a5032") -> None:
 SEATS: dict[str, Callable] = {
     "wooden_chair": wooden_chair, "dining_chair_white": dining_chair_white,
     "plastic_stool": plastic_stool, "plastic_stool_blue": plastic_stool_blue,
-    "plastic_chair": plastic_chair, "plastic_chair_blue": plastic_chair_blue,
+    "plastic_chair": plastic_chair, "plastic_chair_blue": plastic_chair_blue, "plastic_chair_red": plastic_chair_red,
     "armchair": armchair, "sofa": sofa, "office_chair": office_chair,
     "bench": bench, "park_bench": park_bench, "rocking_chair": rocking_chair, "rattan_chair": rattan_chair,
     "visitor_chair": visitor_chair, "folding_chair": folding_chair, "wheelchair": wheelchair,
@@ -303,6 +308,7 @@ SEATS: dict[str, Callable] = {
 SEAT_NAMES_VI = {
     "wooden_chair": "ghế gỗ tựa", "dining_chair_white": "ghế ăn trắng", "plastic_stool": "ghế đẩu nhựa đỏ",
     "plastic_stool_blue": "ghế đẩu nhựa xanh", "plastic_chair": "ghế nhựa tựa trắng", "plastic_chair_blue": "ghế nhựa tựa xanh",
+    "plastic_chair_red": "ghế nhựa tựa đỏ",
     "armchair": "ghế bành bọc nệm", "sofa": "sofa", "office_chair": "ghế văn phòng", "bench": "ghế băng gỗ",
     "park_bench": "ghế công viên", "rocking_chair": "ghế bập bênh", "rattan_chair": "ghế mây",
     "visitor_chair": "ghế chờ bệnh viện", "folding_chair": "ghế xếp", "wheelchair": "xe lăn",
@@ -310,7 +316,8 @@ SEAT_NAMES_VI = {
 }
 ALIASES = {"chair": "wooden_chair", "stool": "plastic_stool", "couch": "sofa", "ghe": "wooden_chair",
            "ghe_dau": "plastic_stool", "ghe_nhua": "plastic_chair", "throne": "carved_chair", "stump": "log_stump",
-           "hospital_chair": "visitor_chair", "waiting_chair": "visitor_chair", "desk_chair": "office_chair"}
+           "hospital_chair": "visitor_chair", "waiting_chair": "visitor_chair", "desk_chair": "office_chair",
+           "red_chair": "plastic_chair_red", "ghe_do": "plastic_chair_red", "ghe_nhua_do": "plastic_chair_red"}
 
 
 def resolve(name: str | None) -> str | None:

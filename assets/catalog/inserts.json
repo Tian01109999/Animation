@@ -2889,6 +2889,26 @@
       "hands": false,
       "library": true,
       "params": {}
-    }
+    },
+ {
+  "id": "rice_bowl_top",
+  "name_vi": "Bát cơm + đôi đũa nhìn từ trên xuống",
+  "name_en": "Rice bowl from above",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ },
+ {
+  "id": "meal_tray_top",
+  "name_vi": "Mâm cơm gia đình nhìn từ trên xuống (rau, cá kho, canh, nước mắm, bát cơm)",
+  "name_en": "Family meal tray from above",
+  "bg": "none",
+  "camera_default": "push_in_slow",
+  "hands": false,
+  "library": true,
+  "params": {}
+ }
   ]
 }
