@@ -8,6 +8,10 @@ from dataclasses import dataclass
 from .actions import ease
 
 FRAMING_W = {"wide": 1.0, "medium": 0.55, "close": 0.30, "extreme_close": 0.20}
+GROUP_MARGIN = 0.15          # trung cảnh nhiều người: khoảng cách tối thiểu từ đầu người ngoài cùng tới mép khung
+# vùng an toàn cho đầu nhân vật chính trong khung (tỉ lệ khung): ngang [SAFE_X, 1-SAFE_X], dọc [SAFE_TOP, SAFE_BOTTOM]
+SAFE_X, SAFE_TOP, SAFE_BOTTOM = 0.12, 0.06, 0.80
+MOVE_STRENGTHS = (1.0, 0.66, 0.33, 0.0)
 
 
 @dataclass
@@ -79,6 +83,14 @@ def base_rect(framing: str, bw: float, bh: float, aspect: float, subjects: list[
             return (s.head_x + s.body_x) / 2 if s.lying and s.body_x is not None else s.head_x
         xs = [mx(s) for s in group]
         cx = (min(xs) + max(xs)) / 2
+        # nhóm đứng xa nhau: mở rộng khung cho đủ cả nhóm (đầu mỗi người cách mép >= GROUP_MARGIN), tối đa toàn cảnh
+        need = (max(xs) - min(xs)) / (1 - 2 * GROUP_MARGIN)
+        if need > w:
+            w = min(bw, need)
+            h = w / aspect
+            if h > bh:
+                h = bh
+                w = h * aspect
         if focus and len(subjects) > 1:
             cx = mx(focus) * 0.75 + (sum(mx(s) for s in subjects) / len(subjects)) * 0.25
         if focus and focus_x_frac is not None:
@@ -94,27 +106,38 @@ def base_rect(framing: str, bw: float, bh: float, aspect: float, subjects: list[
     return clamp_rect(Rect(s.head_x + look - w / 2, s.head_y - h * cy_frac, w, h), bw, bh)
 
 
+def frame_violation(r: Rect, heads: list[tuple[float, float]]) -> float:
+    """Tổng độ lệch (theo tỉ lệ khung) của các đầu nhân vật ra ngoài vùng an toàn; 0 = mọi người trong khung."""
+    out = 0.0
+    for x, y in heads:
+        fx, fy = (x - r.x) / r.w, (y - r.y) / r.h
+        out += max(0.0, SAFE_X - fx) + max(0.0, fx - (1 - SAFE_X))
+        out += max(0.0, SAFE_TOP - fy) + max(0.0, fy - SAFE_BOTTOM)
+    return out
+
+
 def camera_at(move: str, base: Rect, t: float, duration: float, bw: float, bh: float, seed: int,
-              anchor: tuple[float, float] | None = None) -> Rect:
+              anchor: tuple[float, float] | None = None, strength: float = 1.0) -> Rect:
+    """`strength` (0..1): biên độ chuyển động (zoom / lia / rung); app giảm khi chuyển động đẩy nhân vật ra mép."""
     u = ease(t / duration) if duration > 0 else 0.0
     ax, ay = anchor if anchor else (base.cx, base.cy)
     if move in ("zoom_in", "push_in_slow"):
         k = 0.80 if move == "zoom_in" else 0.90
         if move == "push_in_slow":
             u = t / duration if duration > 0 else 0.0  # đẩy tuyến tính, rất chậm
-        r = base.scaled(1.0 + (k - 1.0) * u, ax, ay)
+        r = base.scaled(1.0 + (k - 1.0) * strength * u, ax, ay)
     elif move == "zoom_out":
-        r = base.scaled(0.80 + 0.20 * u, ax, ay)
+        r = base.scaled(1.0 - 0.20 * strength + 0.20 * strength * u, ax, ay)
     elif move in ("pan_left", "pan_right"):
         b = base.scaled(0.9) if base.w >= bw * 0.95 else base
-        d = 0.06 * bw
+        d = 0.06 * bw * strength
         sgn = -1 if move == "pan_left" else 1
         r = b.moved(sgn * d * (u - 0.5) * 2, 0)
     elif move == "shake":
-        b = base.scaled(0.96)
+        b = base.scaled(1.0 - 0.04 * strength)
         rng = random.Random(seed)
         ph = [rng.uniform(0, math.tau) for _ in range(4)]
-        amp = 0.008 * b.w
+        amp = 0.008 * b.w * strength
         dx = amp * (math.sin(t * 23 + ph[0]) * 0.6 + math.sin(t * 37 + ph[1]) * 0.4)
         dy = amp * (math.sin(t * 29 + ph[2]) * 0.6 + math.sin(t * 41 + ph[3]) * 0.4)
         r = b.moved(dx, dy)

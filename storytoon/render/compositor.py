@@ -27,7 +27,7 @@ from ..paths import CHARACTERS
 from ..schema import CharacterInShot, Shot, Storyboard
 from .actions import Animator, load_action, seed_of
 from .backend import FrameTarget, get_backend
-from .camera import Rect, Subject, base_rect, camera_at, clamp_rect
+from .camera import MOVE_STRENGTHS, Rect, Subject, base_rect, camera_at, clamp_rect, frame_violation
 from .effects import ShotEffects
 from .encode import FrameWriter
 from .location import LocationAsset, Slot, load_location
@@ -69,6 +69,14 @@ class Actor:
         m.preScale(self.k * self.flip, self.k)
         m.preTranslate(-rx, -ry)
         return m
+
+    def head_at(self, t: float) -> tuple[float, float]:
+        """Tâm đầu THỰC tại thời điểm t (theo tư thế động tác: ngồi, quỳ, cúi, đi...), toạ độ nền."""
+        st = self.anim.frame(t)
+        bm, _ = self.rig.solve(st.pose)
+        p = self.rig.point(bm, "head", self.rig.head_center())
+        q = self.base_matrix(st.dx).mapXY(*p)
+        return q.x(), q.y()
 
 
 def _cam_matrix(r: Rect, W: int) -> skia.Matrix:
@@ -135,6 +143,9 @@ class ShotRenderer:
                            sum(a.subject.head_y for a in self.scene_actors) / len(self.scene_actors))
         else:
             self.anchor = None
+        self.move_strength = 1.0
+        if not self.loc.is_insert:
+            self._keep_in_frame()
         self.r0 = self.camera(0.0)
         # hiệu ứng + chuyển cảnh (chuyển cảnh của shot sau = phần đuôi shot này)
         idx = next((i for i, s in enumerate(sb.shots) if s.id == shot.id), None)
@@ -221,8 +232,14 @@ class ShotRenderer:
                                slot.y + (rig.head_top() - ry) * k, rig.height * k, int(flip))
             hair = _hair_color(definition.asset_id if definition and definition.asset_id else cis.id) \
                 if cis.view == "back" else None
-            out.append(Actor(cis, rig, anim, slot, k, flip, subj, hair=hair,
-                             seat=_seat_for(cis, anim, slot, cis.slot in self.loc.slots), bed=bed))
+            actor = Actor(cis, rig, anim, slot, k, flip, subj, hair=hair,
+                          seat=_seat_for(cis, anim, slot, cis.slot in self.loc.slots), bed=bed)
+            if anim.lie_root is None:
+                # camera ngắm đầu theo tư thế động tác (ngồi / quỳ / cúi hạ đầu thấp hơn lúc đứng)
+                hx2, hy2 = actor.head_at(min(self.duration * 0.5, 0.6))
+                subj.top_y += hy2 - subj.head_y
+                subj.head_x, subj.head_y = hx2, hy2
+            out.append(actor)
         out.sort(key=lambda a: a.slot.y)  # xa (y nhỏ) vẽ trước
         return out
 
@@ -422,7 +439,46 @@ class ShotRenderer:
 
     def camera(self, t: float) -> Rect:
         bw, bh = self.loc.size
-        return camera_at(self.move, self.base, t, self.duration, bw, bh, self.seed, self.anchor)
+        return camera_at(self.move, self.base, t, self.duration, bw, bh, self.seed, self.anchor,
+                         self.move_strength)
+
+    def _key_actors(self) -> list[Actor]:
+        """Nhân vật camera phải giữ trong khung: người được focus; không có thì cả nhóm (toàn / trung cảnh)
+        hoặc người đầu tiên (cận cảnh) — khớp cách base_rect chọn."""
+        if self.focus is not None:
+            return [self.focus]
+        if not self.scene_actors:
+            return []
+        if self.shot.framing in ("close", "extreme_close"):
+            return [self.scene_actors[0]]
+        return [a for a in self.scene_actors if a.anim.lie_root is None] or self.scene_actors[:1]
+
+    def _keep_in_frame(self) -> None:
+        """Lia / zoom / rung không được đẩy đầu nhân vật chính ra mép khung: giảm dần biên độ chuyển động,
+        cuối cùng đứng yên nếu vẫn lệch. Đi bộ (dịch theo thời gian) được tính theo từng thời điểm."""
+        keys = [a for a in self._key_actors() if a.anim.lie_root is None]
+        if not keys or self.move == "static":
+            return
+        bw, bh = self.loc.size
+        times = [self.duration * i / 6 for i in range(7)]
+        heads = [[a.head_at(t) for a in keys] for t in times]
+
+        def worst(move: str, strength: float) -> float:
+            return max(frame_violation(camera_at(move, self.base, t, self.duration, bw, bh, self.seed,
+                                                 self.anchor, strength), hs) for t, hs in zip(times, heads))
+        cands = [(self.move, s) for s in MOVE_STRENGTHS] + [("static", 0.0)]
+        best, best_v = cands[0], None
+        for move, s in cands:
+            v = worst(move, s)
+            if v <= 1e-6:
+                best = (move, s)
+                break
+            if best_v is None or v < best_v - 1e-6:
+                best, best_v = (move, s), v
+        if best != (self.move, 1.0):
+            log.debug("Shot %s: camera %s -> %s x%.2f để giữ nhân vật trong khung",
+                      self.shot.id, self.move, best[0], best[1])
+        self.move, self.move_strength = best
 
     def _prepare_background(self) -> None:
         """Co + blur + chỉnh màu các lớp nền 1 lần cho cả shot (vùng camera quét qua)."""

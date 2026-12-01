@@ -18,7 +18,8 @@ from .timing import shot_duration
 
 log = logging.getLogger("storytoon.render")
 
-RENDER_VERSION = "4-overlays-effects"
+# đổi khi cách dựng thay đổi cho mọi shot -> render lại toàn bộ (5: góc máy giữ nhân vật trong khung)
+RENDER_VERSION = "5-keep-in-frame"
 
 
 def frame_counts(sb: Storyboard, fps: int) -> list[int]:
