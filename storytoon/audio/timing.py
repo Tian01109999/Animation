@@ -357,11 +357,13 @@ def story_pauses(sb: Storyboard, script_text: str | None) -> tuple[list[float], 
             pauses.append(FILM_LEAD)
             continue
         pi = order[k - 1][0]
+        if continues(order[k - 1][1], order[k][1]):
+            # mảnh tiếp theo của cùng một câu: đọc liền — kể cả khi hình chuyển bối cảnh giữa câu
+            # (vd "Con gái trong làng, trước đêm đi lấy chồng," [làng] → "nhất định phải đến ngôi miếu…" [miếu])
+            pauses.append(PAUSE_CONTINUE)
+            continue
         if si != pi and _is_scene_break(sb.shots[pi], sb.shots[si], sb.shots[pi + 1:si]):
             pauses.append(PAUSE_SCENE)
-            continue
-        if continues(order[k - 1][1], order[k][1]):
-            pauses.append(PAUSE_CONTINUE)              # mảnh tiếp theo của cùng một câu: đọc liền
             continue
         a, b = paras[k - 1], paras[k]
         pauses.append(PAUSE_PARAGRAPH if a and b and b[0] != a[1] else PAUSE_SENTENCE)

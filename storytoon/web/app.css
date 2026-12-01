@@ -20,6 +20,15 @@ h3 { font-size: 16px; }
 .brand h1 { font-size: 24px; color: var(--accent); }
 .brand .sub { color: var(--muted); }
 .gpt-line { background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 14px; }
+.gpt-accounts { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
+.gpt-accounts:empty { display: none; }
+.gpt-accounts li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.gpt-accounts li.on { border-color: var(--accent, #6aa2ff); }
+.gpt-accounts .who { flex: 1 1 260px; }
+.gpt-accounts .state { font-size: 13px; opacity: .85; }
+.gpt-accounts .acts { display: flex; gap: 6px; }
+.gpt-accounts .acts button { padding: 4px 10px; font-size: 13px; }
 .setup-warning { background: #3a2c14; border: 1px solid #6d5222; color: #ffd99a; border-radius: var(--radius); padding: 10px 14px; margin-bottom: 10px; }
 
 /* ---- thanh project */

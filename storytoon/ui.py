@@ -606,21 +606,39 @@ def attach(app) -> None:
     # ---- ChatGPT
     @api.get('/gpt')
     def gpt():
-        return {"connected": chatgpt.connected(), "status": chatgpt.status(), "header": chatgpt.header()}
+        rows = chatgpt.accounts_state()
+        return {"connected": any(r['connected'] for r in rows), "status": chatgpt.status(rows),
+                "header": chatgpt.header(rows), "accounts": rows, "max": chatgpt.MAX_ACCOUNTS}
+
+    def _gpt_call(fn, *args):
+        try:
+            return {"status": fn(*args)}
+        except (OSError, RuntimeError) as exc:
+            raise ApiError(str(exc)) from exc
+
+    def _slot(body: dict | None) -> str | None:
+        s = str((body or {}).get('slot') or '').strip()
+        return s or None
 
     @api.post('/gpt/login')
-    def gpt_login():
-        try:
-            return {"status": chatgpt.start_login()}
-        except (OSError, RuntimeError) as exc:
-            raise ApiError(str(exc)) from exc
+    def gpt_login(body: dict | None = None):
+        return _gpt_call(chatgpt.start_login, _slot(body))
+
+    @api.post('/gpt/add')
+    def gpt_add():
+        return _gpt_call(chatgpt.add_account)
+
+    @api.post('/gpt/active')
+    def gpt_active(body: dict):
+        return _gpt_call(chatgpt.set_active, _slot(body) or '')
+
+    @api.post('/gpt/remove')
+    def gpt_remove(body: dict):
+        return _gpt_call(chatgpt.remove_account, _slot(body) or '')
 
     @api.post('/gpt/logout')
-    def gpt_logout():
-        try:
-            return {"status": chatgpt.logout()}
-        except (OSError, RuntimeError) as exc:
-            raise ApiError(str(exc)) from exc
+    def gpt_logout(body: dict | None = None):
+        return _gpt_call(chatgpt.logout, _slot(body))
 
     # ---- cài đặt
     @api.get('/settings')

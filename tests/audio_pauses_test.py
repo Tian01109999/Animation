@@ -160,6 +160,25 @@ class SplitSentenceTests(unittest.TestCase):
         timing.layout_story(sb, pauses)
         self.assertLessEqual(_gaps(sb)[0], 0.06)
 
+    def test_comma_across_location_change_reads_on(self):
+        """Câu chia qua 2 bối cảnh (làng → miếu): dấu phẩy không thành khoảng lặng 1,2 s của đổi cảnh."""
+        text = ("Con gái trong làng, trước đêm đi lấy chồng, nhất định phải đến ngôi miếu trên núi phía sau làng. "
+                "Người ta nói vậy.")
+        sb = Storyboard(title="t", shots=[
+            Shot(id="s001", location="lang_mien_nui", min_duration=3.0,
+                 lines=[Line(text="Con gái trong làng, trước đêm đi lấy chồng,", duration=1.9)]),
+            Shot(id="s002", location="mieu_than_nui", min_duration=3.0,
+                 lines=[Line(text="nhất định phải đến ngôi miếu trên núi phía sau làng.", duration=2.4)]),
+            Shot(id="s003", location="lang_mien_nui", min_duration=3.0,
+                 lines=[Line(text="Người ta nói vậy.", duration=1.0)])])
+        pauses, _ = timing.story_pauses(sb, text)
+        self.assertEqual(pauses[1], timing.PAUSE_CONTINUE)
+        self.assertEqual(pauses[2], timing.PAUSE_SCENE)          # hết câu + đổi cảnh: vẫn nghỉ như cũ
+        timing.layout_story(sb, pauses)
+        gaps = _gaps(sb)
+        self.assertLessEqual(gaps[0], 0.06)
+        self.assertAlmostEqual(gaps[1], timing.PAUSE_SCENE, delta=0.01)
+
 
 class ErrorLogTests(unittest.TestCase):
     def test_record_and_print_exc_write_details_once(self):

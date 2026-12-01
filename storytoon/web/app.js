@@ -570,16 +570,46 @@
 
   // ------------------------------------------------------------------ Tài khoản & Cài đặt
   let gptTimer = null;
+  function renderGptAccounts(rows) {
+    const ul = $('#gpt-accounts');
+    if (!ul) return;
+    ul.innerHTML = (rows || []).map(a => {
+      const state = a.logging_in ? '⏳ đang chờ đăng nhập…'
+        : !a.connected ? '⚠️ chưa đăng nhập / cần đăng nhập lại'
+        : a.limited ? '⏳ ' + a.limited_text
+        : '✅ sẵn sàng';
+      const who = a.label || (a.connected ? 'đã kết nối' : 'ô trống');
+      return `<li class="${a.active ? 'on' : ''}" data-slot="${esc(a.id)}">
+        <span class="who"><b>#${a.index}</b> ${esc(who)}${a.active ? ' · <b>đang dùng trước</b>' : ''}${a.duplicate ? ' · ⚠️ trùng' : ''}</span>
+        <span class="state">${esc(state)}</span>
+        <span class="acts">
+          ${a.connected && !a.active ? '<button type="button" data-act="active">Dùng trước</button>' : ''}
+          <button type="button" data-act="login">${a.connected ? 'Đăng nhập lại' : 'Đăng nhập'}</button>
+          <button type="button" data-act="remove" class="danger">${a.id === '1' ? 'Đăng xuất' : 'Xoá'}</button>
+        </span></li>`;
+    }).join('');
+  }
   async function refreshGpt() {
     const r = await api('GET', '/api/gpt');
     $('#gpt-status').innerHTML = md(r.status);
     $('#gpt-account').innerHTML = md(r.header);
+    renderGptAccounts(r.accounts);
+    setGptWarning(!!r.connected);
     return r;
   }
+  // Banner "Cần cài đặt" bám theo trạng thái GPT mới nhất (lần kiểm tra lúc mở app có thể lỗi tạm thời)
+  const GPT_TODO = 'Chưa kết nối ChatGPT — bấm Đăng nhập ChatGPT (OAuth).';
+  function setGptWarning(ok) {
+    const w = $('#setup-warning');
+    if (!w) return;
+    S.todo = (S.todo || []).filter(t => !/ChatGPT/.test(t));
+    if (!ok) S.todo.push(GPT_TODO);
+    S.setupOk = !S.todo.length;
+    w.innerHTML = S.todo.length ? '<b>Cần cài đặt:</b> ' + esc(S.todo.join(' · ')) : '';
+    w.hidden = !S.todo.length;
+  }
   function stopGptPoll() { if (gptTimer) { clearInterval(gptTimer); gptTimer = null; } }
-  $('#gpt-login').addEventListener('click', e => busy(e.currentTarget, async () => {
-    const r = await api('POST', '/api/gpt/login');
-    $('#gpt-status').innerHTML = md(r.status);
+  function pollGptLogin() {
     stopGptPoll();
     const deadline = Date.now() + 600000;
     let inflight = false;
@@ -588,13 +618,39 @@
       inflight = true;
       try {
         const s = await refreshGpt();
-        if (s.connected || Date.now() > deadline) stopGptPoll();
+        if (!(s.accounts || []).some(a => a.logging_in) || Date.now() > deadline) stopGptPoll();
       } catch (err) { /* thử lại nhịp sau */ }
       finally { inflight = false; }
     }, 5000);
+  }
+  $('#gpt-add').addEventListener('click', e => busy(e.currentTarget, async () => {
+    const r = await api('POST', '/api/gpt/add');
+    $('#gpt-status').innerHTML = md(r.status);
+    await refreshGpt().catch(() => {});
+    pollGptLogin();
+  }));
+  $('#gpt-accounts').addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const slot = b.closest('li').dataset.slot;
+    const act = b.dataset.act;
+    busy(b, async () => {
+      if (act === 'remove' && !confirm('Đăng xuất tài khoản ChatGPT này khỏi app?')) return;
+      const path = { active: '/api/gpt/active', login: '/api/gpt/login', remove: '/api/gpt/remove' }[act];
+      const r = await api('POST', path, { slot });
+      if (act === 'login') { $('#gpt-status').innerHTML = md(r.status); pollGptLogin(); }
+      else toast(r.status);
+      await refreshGpt();
+    });
+  });
+  $('#gpt-login').addEventListener('click', e => busy(e.currentTarget, async () => {
+    const r = await api('POST', '/api/gpt/login');
+    $('#gpt-status').innerHTML = md(r.status);
+    await refreshGpt().catch(() => {});
+    pollGptLogin();
   }));
   $('#gpt-check').addEventListener('click', e => busy(e.currentTarget, refreshGpt));
-  $('#gpt-logout').addEventListener('click', e => busy(e.currentTarget, async () => {
+  $('#gpt-logout').addEventListener('click', e => busy(e.currentTarget, async () => {   // tài khoản đang dùng
     stopGptPoll();
     const r = await api('POST', '/api/gpt/logout');
     toast(r.status);
@@ -1098,7 +1154,7 @@
     let st;
     try { st = await api('GET', '/api/state'); }
     catch (e) { toast(e.message, true); return; }
-    S.projects = st.projects; S.steps = st.steps; S.setupOk = st.setup_ok;
+    S.projects = st.projects; S.steps = st.steps; S.setupOk = st.setup_ok; S.todo = [...(st.todo || [])];
     if (!st.setup_ok && st.todo.length) {
       const w = $('#setup-warning');
       w.innerHTML = '<b>Cần cài đặt:</b> ' + esc(st.todo.join(' · '));

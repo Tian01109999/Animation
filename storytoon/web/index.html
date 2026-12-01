@@ -58,11 +58,15 @@
     <p class="muted">Đăng nhập ChatGPT qua OAuth chính thức của Codex trong trình duyệt. Studio dùng tài khoản ChatGPT để
       tự phân tích và lưu storyboard. Phiên được Codex lưu trên máy và tự làm mới. Đây không phải tự động thao tác trang
       chatgpt.com.</p>
+    <p class="muted">Có thể đăng nhập nhiều tài khoản ChatGPT: khi tài khoản đang dùng hết lượt, app tự chuyển sang tài
+      khoản kế tiếp trong danh sách.</p>
     <div class="row">
       <button type="button" class="primary" id="gpt-login">🔑 Đăng nhập ChatGPT (OAuth)</button>
+      <button type="button" id="gpt-add">➕ Thêm tài khoản ChatGPT</button>
       <button type="button" id="gpt-check">Kiểm tra ChatGPT</button>
       <button type="button" id="gpt-logout">Đăng xuất GPT</button>
     </div>
+    <ul class="gpt-accounts" id="gpt-accounts"></ul>
     <div class="status md" id="gpt-status">Đang kiểm tra kết nối ChatGPT…</div>
   </div>
 
