@@ -135,7 +135,10 @@ class NormalizeTests(unittest.TestCase):
         added = [c for c in sb.shots[1].characters if c.id == "lan"]
         self.assertEqual(len(added), 1)
         self.assertEqual(added[0].action, "dead")
-        self.assertNotEqual(added[0].slot, "center")
+        # thi thể giữ đúng chỗ nằm ở shot trước (keep_bodies); người đứng trùng chỗ được đổi sang chỗ trống
+        self.assertEqual(added[0].slot, sb.shots[0].characters[0].slot)
+        thu = next(c for c in sb.shots[1].characters if c.id == "thu")
+        self.assertNotEqual(thu.slot, added[0].slot)
         self.assertIn("giường", added[0].pose)
 
     def test_insert_shots_untouched_and_idempotent(self):

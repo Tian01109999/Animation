@@ -15,6 +15,9 @@ def compile_exe(source: str, output: Path, references: list[Path | str]) -> None
             '/out:' + str(output), '/reference:System.dll', '/reference:System.Core.dll',
             '/reference:System.Drawing.dll', '/reference:System.Windows.Forms.dll', '/reference:System.Web.Extensions.dll']
     args += ['/reference:' + str(ref) for ref in references]
+    icon = ROOT / 'desktop' / 'app.ico'
+    if icon.is_file():
+        args.append('/win32icon:' + str(icon))
     subprocess.run([*args, str(ROOT / 'desktop' / source)], check=True)
 
 

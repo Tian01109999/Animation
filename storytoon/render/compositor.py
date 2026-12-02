@@ -33,7 +33,7 @@ from .encode import FrameWriter
 from .location import LocationAsset, Slot, load_location
 from .overlays import OverlaySet, build_overlays
 from .post import PostFX, graded_paint, grade_filter, lifeless_paint
-from . import crowd, furniture, handheld, lie_spots, seats
+from . import contact, crowd, furniture, handheld, lie_pair, lie_spots, seats, together
 from .rig import Rig
 from .skutil import SAMPLING, SAMPLING_FAST, color, save_png
 from .timing import TimedLine, shot_duration, timed_lines
@@ -62,6 +62,7 @@ class Actor:
     seat: str | None = None    # ghế vẽ dưới nhân vật đang ngồi (render/seats.py)
     # giường vẽ dưới người nằm khi bối cảnh không có chỗ nằm: (kind, x giữa, y sàn, dài px, u px, đầu ở bên +1/-1)
     bed: tuple | None = None
+    depth: float = 0.0         # cộng vào slot.y khi xếp thứ tự vẽ (người nằm đè vẽ sau người nằm dưới)
 
     def base_matrix(self, dx_units: float) -> skia.Matrix:
         rx, ry = self.rig.root_pivot
@@ -263,64 +264,162 @@ class ShotRenderer:
         out: list[Actor] = []
         used: dict[str, int] = {}
         for cis in self.shot.characters:
-            definition = self.sb.character(cis.id)
-            rig = Rig.load(definition.asset_id if definition and definition.asset_id else cis.id)
-            if rig is None:
-                raise FileNotFoundError(f"Shot {self.shot.id}: không đọc được asset nhân vật {cis.id}")
-            slot = self.loc.slot(cis.slot)
-            act = load_action(cis.action or "idle")
-            lie_mode, fit_len, bed_kind, bed = "flat", None, None, None
-            if act.lie:
-                slot, lie_mode, fit_len = self._lying_slot(cis, act.name, slot)
-                bed_kind = self._bed_kind
-            n = used.get(cis.slot, 0)
-            used[cis.slot] = n + 1
-            if n:  # hai nhân vật cùng slot -> xếp lệch nhau
-                slot = Slot(slot.x + (1 if n % 2 else -1) * 260 * ((n + 1) // 2) * slot.scale, slot.y, slot.scale,
-                            slot.clip_bottom, slot.pose)
-            k = slot.scale * self.loc.char_px_per_unit
-            flip = 1.0 if cis.facing == "right" else -1.0
-            rx, ry = rig.root_pivot
-            hx, hy = rig.head_center()
-            if lie_mode == "upright" and slot.clip_bottom is not None:
-                # giường nhìn từ cuối giường: hạ người để mép chăn (clip_bottom) cắt ngang ngực -> chỉ thấy đầu, vai
-                chin = rig.head_box[3] if rig.head_box else hy + 0.06 * rig.height
-                chest = chin + 0.09 * rig.height
-                slot = Slot(slot.x, slot.clip_bottom + (ry - chest) * k, slot.scale, slot.clip_bottom, slot.pose)
-            rig.upload(self.be)
-            anim = Animator(rig, cis, self.shot.id, self.tls, self.duration, lie_mode=lie_mode)
-            if anim.lie_root is not None:
-                lr = anim.lie_root
-                if fit_len:   # giường/sofa: người nằm không dài quá chỗ nằm
-                    k = min(k, 0.94 * fit_len / max(1.0, lr["len"]))
-                # tâm đầu sau khi xoay nằm: (x, y) -> (rx + (y - ry) + X, ry - (x - rx) + Y)
-                lx, ly = rx + (hy - ry) + lr["x"], ry - (hx - rx) + lr["y"]
-                if bed_kind:  # bối cảnh không có chỗ nằm: vẽ giường, nâng người lên mặt nệm
-                    u = rig.height * k / 1000.0
-                    head_dir = 1 if (lx - rx) * flip > 0 else -1
-                    body = lr["len"] * k
-                    head_x = slot.x + (lx - rx) * k * flip
-                    # thân chạy từ đỉnh đầu (~0.1 thân phía ngoài tâm đầu) về phía chân -> tâm giường theo thân thật
-                    cx = head_x + head_dir * 0.1 * body - head_dir * body / 2
-                    bed = (bed_kind, cx, slot.y, body * 1.22, u, head_dir, lr["thick"] * k)
-                    slot = Slot(slot.x, slot.y - furniture.BED_TOP[bed_kind] * u, slot.scale, None, slot.pose)
-                subj = Subject(cis.id, slot.x, slot.y, slot.x + (lx - rx) * k * flip, slot.y + (ly - ry) * k,
-                               slot.y - lr["thick"] * k, lr["thick"] * k, int(flip), lying=True, body_x=slot.x)
-            else:
-                subj = Subject(cis.id, slot.x, slot.y, slot.x + (hx - rx) * k * flip, slot.y + (hy - ry) * k,
-                               slot.y + (rig.head_top() - ry) * k, rig.height * k, int(flip))
-            hair = _hair_color(definition.asset_id if definition and definition.asset_id else cis.id) \
-                if cis.view == "back" else None
-            actor = Actor(cis, rig, anim, slot, k, flip, subj, hair=hair,
-                          seat=_seat_for(cis, anim, slot, cis.slot in self.loc.slots), bed=bed)
-            if anim.lie_root is None:
-                # camera ngắm đầu theo tư thế động tác (ngồi / quỳ / cúi hạ đầu thấp hơn lúc đứng)
-                hx2, hy2 = actor.head_at(min(self.duration * 0.5, 0.6))
-                subj.top_y += hy2 - subj.head_y
-                subj.head_x, subj.head_y = hx2, hy2
-            out.append(actor)
-        out.sort(key=lambda a: a.slot.y)  # xa (y nhỏ) vẽ trước
+            out.append(self._build_actor(cis, used))
+        out = self._apply_lie_pairs(out)
+        out = self._apply_walk_groups(out)
+        out = self._apply_contact(out)
+        out.sort(key=lambda a: a.slot.y + a.depth)  # xa (y nhỏ) vẽ trước
         return out
+
+    def _apply_walk_groups(self, actors: list[Actor]) -> list[Actor]:
+        """Cùng nhau đi / chạy (render/together.py): xếp nhóm sát nhau quanh vị trí trung bình cũ, cùng hướng,
+        giữ thứ tự trái → phải như AI đặt; người kế tiếp lùi sau 1 chút để không chung 1 đường chân."""
+        found = together.groups(self.shot, self.sb)
+        if not found:
+            return actors
+        by_id = {a.cis.id: a for a in actors}
+        for ids, facing in found:
+            grp = [by_id[i] for i in ids if i in by_id and by_id[i].slot.clip_bottom is None
+                   and by_id[i].anim.lie_root is None]
+            if len(grp) < 2:
+                continue
+            grp.sort(key=lambda a: a.slot.x)
+            h = sum(a.rig.height * a.k for a in grp) / len(grp)
+            cx = sum(a.slot.x for a in grp) / len(grp)
+            y = sum(a.slot.y for a in grp) / len(grp)
+            scale = sum(a.slot.scale for a in grp) / len(grp)
+            gap = together.GAP * h
+            x0 = cx - gap * (len(grp) - 1) / 2
+            for j, a in enumerate(grp):
+                slot = Slot(x0 + j * gap, y - (j % 2) * together.STAGGER * h, scale, None, None)
+                by_id[a.cis.id] = self._build_actor(a.cis.model_copy(update={"facing": facing}), {}, slot)
+            log.info("Shot %s: %s đi cùng nhau", self.shot.id, ", ".join(a.cis.id for a in grp))
+        return [by_id[a.cis.id] for a in actors]
+
+    def _apply_lie_pairs(self, actors: list[Actor]) -> list[Actor]:
+        """Hai người cùng nằm (render/lie_pair.py): người thứ hai nằm cùng chiều, sát người thứ nhất —
+        'stack' = nằm đè (nâng lên nửa thân, vẽ đè lên), 'beside' = nằm cạnh (lùi 1 lớp phía sau, chung chỗ nằm)."""
+        found = lie_pair.pairs(self.shot, self.sb)
+        if not found:
+            return actors
+        by_id = {a.cis.id: a for a in actors}
+        for base_id, other_id, mode in found:
+            b, o = by_id.get(base_id), by_id.get(other_id)
+            if b is None or o is None or b.anim.lie_root is None or b.slot.clip_bottom is not None:
+                continue        # người dưới không nằm ngang (giường nhìn từ cuối giường) -> giữ nguyên
+            h = o.rig.height * o.k
+            head_side = 1.0 if b.subject.head_x >= b.slot.x else -1.0
+            if mode == "stack":
+                lift = lie_pair.STACK_LIFT * b.anim.lie_root["thick"] * b.k
+                slot = Slot(b.slot.x, b.slot.y - lift, b.slot.scale, None, None)
+                depth = lift + 1.0                       # vẽ sau người dưới dù y nhỏ hơn
+            else:
+                slot = Slot(b.slot.x + head_side * lie_pair.BESIDE_SHIFT * h,
+                            b.slot.y - lie_pair.BESIDE_BACK * h, b.slot.scale, None, None)
+                depth = 0.0                              # y nhỏ hơn -> vẽ trước = nằm phía trong
+            cis = o.cis.model_copy(update={"facing": b.cis.facing, "view": b.cis.view})
+            new = self._build_actor(cis, {}, slot)
+            new.depth = depth
+            by_id[other_id] = new
+            log.info("Shot %s: %s nằm %s %s", self.shot.id, other_id, "đè lên" if mode == "stack" else "cạnh",
+                     base_id)
+        return [by_id[a.cis.id] for a in actors]
+
+    def _apply_contact(self, actors: list[Actor]) -> list[Actor]:
+        """Ôm / đỡ / lay / quỳ bên… (render/contact.py): dời người làm tới sát người bị chạm, quay mặt về họ.
+        Người bị chạm đang nằm -> người làm quỳ ôm (kneel_embrace) ở phía đầu, đứng sau thân người nằm."""
+        found = contact.pairs(self.shot, self.sb)
+        if not found:
+            return actors
+        by_id = {a.cis.id: a for a in actors}
+        for cid, (tid, embrace) in found.items():
+            a, t = by_id.get(cid), by_id.get(tid)
+            if a is None or t is None or a.slot.clip_bottom is not None:
+                continue
+            h = a.rig.height * a.k
+            if t.anim.lie_root is not None:
+                head_x = t.subject.head_x
+                hd = 1.0 if head_x >= t.slot.x else -1.0               # phía đầu người nằm
+                facing = "left" if hd > 0 else "right"                # nhìn về phía thân người nằm
+                on_floor = t.bed is None and t.slot.pose != "lie" and t.slot.clip_bottom is None
+                if on_floor:
+                    x = head_x + hd * contact.LYING_GAP * h
+                    y = t.slot.y - contact.BEHIND * h                 # sau thân -> người nằm vẽ đè lên đầu gối
+                    action = contact.KNEEL_EMBRACE if a.cis.action not in contact.KEEP_ACTIONS else a.cis.action
+                else:                                                 # giường / chõng / sofa: đứng cạnh đầu giường
+                    x = head_x + hd * contact.BED_GAP * h
+                    y = max(t.slot.y, (t.bed[2] if t.bed else t.slot.y)) + 0.002 * h
+                    action = a.cis.action
+            else:
+                side = 1.0 if a.slot.x >= t.slot.x else -1.0          # giữ bên cũ của người làm
+                gap = (contact.HUG_GAP if embrace else contact.NEAR_GAP) * (h + t.rig.height * t.k) / 2
+                x, y = t.slot.x + side * gap, t.slot.y + 0.002 * h
+                facing = "left" if side > 0 else "right"
+                action = contact.EMBRACE if embrace and a.cis.action in contact.REPLACE_FOR_HUG else a.cis.action
+            cis = a.cis.model_copy(update={"facing": facing, "action": action})
+            slot = Slot(x, y, t.slot.scale, None, None)
+            by_id[cid] = self._build_actor(cis, {}, slot)
+            log.info("Shot %s: %s tới sát %s (%s)", self.shot.id, cid, tid, action)
+        return [by_id[a.cis.id] for a in actors]
+
+    def _build_actor(self, cis: CharacterInShot, used: dict[str, int], fixed: Slot | None = None) -> Actor:
+        """Dựng 1 nhân vật tại slot của nó (`used` đếm người cùng slot để xếp lệch) hoặc tại vị trí `fixed`."""
+        definition = self.sb.character(cis.id)
+        rig = Rig.load(definition.asset_id if definition and definition.asset_id else cis.id)
+        if rig is None:
+            raise FileNotFoundError(f"Shot {self.shot.id}: không đọc được asset nhân vật {cis.id}")
+        slot = fixed or self.loc.slot(cis.slot)
+        act = load_action(cis.action or "idle")
+        lie_mode, fit_len, bed_kind, bed = "flat", None, None, None
+        if act.lie and fixed is None:       # vị trí ép sẵn (nằm cạnh / đè người khác): không chọn chỗ nằm, không vẽ giường
+            slot, lie_mode, fit_len = self._lying_slot(cis, act.name, slot)
+            bed_kind = self._bed_kind
+        n = used.get(cis.slot, 0) if fixed is None else 0
+        used[cis.slot] = n + 1
+        if n:  # hai nhân vật cùng slot -> xếp lệch nhau
+            slot = Slot(slot.x + (1 if n % 2 else -1) * 260 * ((n + 1) // 2) * slot.scale, slot.y, slot.scale,
+                        slot.clip_bottom, slot.pose)
+        k = slot.scale * self.loc.char_px_per_unit
+        flip = 1.0 if cis.facing == "right" else -1.0
+        rx, ry = rig.root_pivot
+        hx, hy = rig.head_center()
+        if lie_mode == "upright" and slot.clip_bottom is not None:
+            # giường nhìn từ cuối giường: hạ người để mép chăn (clip_bottom) cắt ngang ngực -> chỉ thấy đầu, vai
+            chin = rig.head_box[3] if rig.head_box else hy + 0.06 * rig.height
+            chest = chin + 0.09 * rig.height
+            slot = Slot(slot.x, slot.clip_bottom + (ry - chest) * k, slot.scale, slot.clip_bottom, slot.pose)
+        rig.upload(self.be)
+        anim = Animator(rig, cis, self.shot.id, self.tls, self.duration, lie_mode=lie_mode)
+        if anim.lie_root is not None:
+            lr = anim.lie_root
+            if fit_len:   # giường/sofa: người nằm không dài quá chỗ nằm
+                k = min(k, 0.94 * fit_len / max(1.0, lr["len"]))
+            # tâm đầu sau khi xoay nằm: (x, y) -> (rx + (y - ry) + X, ry - (x - rx) + Y)
+            lx, ly = rx + (hy - ry) + lr["x"], ry - (hx - rx) + lr["y"]
+            if bed_kind:  # bối cảnh không có chỗ nằm: vẽ giường, nâng người lên mặt nệm
+                u = rig.height * k / 1000.0
+                head_dir = 1 if (lx - rx) * flip > 0 else -1
+                body = lr["len"] * k
+                head_x = slot.x + (lx - rx) * k * flip
+                # thân chạy từ đỉnh đầu (~0.1 thân phía ngoài tâm đầu) về phía chân -> tâm giường theo thân thật
+                cx = head_x + head_dir * 0.1 * body - head_dir * body / 2
+                bed = (bed_kind, cx, slot.y, body * 1.22, u, head_dir, lr["thick"] * k)
+                slot = Slot(slot.x, slot.y - furniture.BED_TOP[bed_kind] * u, slot.scale, None, slot.pose)
+            subj = Subject(cis.id, slot.x, slot.y, slot.x + (lx - rx) * k * flip, slot.y + (ly - ry) * k,
+                           slot.y - lr["thick"] * k, lr["thick"] * k, int(flip), lying=True, body_x=slot.x)
+        else:
+            subj = Subject(cis.id, slot.x, slot.y, slot.x + (hx - rx) * k * flip, slot.y + (hy - ry) * k,
+                           slot.y + (rig.head_top() - ry) * k, rig.height * k, int(flip))
+        hair = _hair_color(definition.asset_id if definition and definition.asset_id else cis.id) \
+            if cis.view == "back" else None
+        actor = Actor(cis, rig, anim, slot, k, flip, subj, hair=hair,
+                      seat=_seat_for(cis, anim, slot, cis.slot in self.loc.slots), bed=bed)
+        if anim.lie_root is None:
+            # camera ngắm đầu theo tư thế động tác (ngồi / quỳ / cúi hạ đầu thấp hơn lúc đứng)
+            hx2, hy2 = actor.head_at(min(self.duration * 0.5, 0.6))
+            subj.top_y += hy2 - subj.head_y
+            subj.head_x, subj.head_y = hx2, hy2
+        return actor
 
     def _make_props(self) -> list[tuple[str, float, float, float, list[str], float | None]]:
         """Đạo cụ (bàn / chai / cốc) -> [(kind, x, floor_y, u, items, width)] trong toạ độ bối cảnh.
@@ -430,6 +529,8 @@ class ShotRenderer:
         `pose='over_shoulder'` ép chế độ này."""
         fronts = [a for a in self.actors if a.cis.view != "back"]
         for a in self.actors:
+            if a.anim.lie_root is not None:
+                continue        # người đang nằm không bao giờ là tiền cảnh qua vai
             if a.cis.pose == "over_shoulder" or (a.cis.view == "back" and self.shot.framing != "wide" and fronts):
                 if len(self.actors) > 1:
                     a.over_shoulder = True

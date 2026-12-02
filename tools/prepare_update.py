@@ -28,6 +28,13 @@ def previous_paths(dist: Path, skip: str = '') -> set[str]:
     carry forward even when the original full release zip is no longer in dist/.
     """
     seen: set[str] = set()
+    # Keep old-client cleanup even when dist/ has been cleared between releases.
+    git = ROOT / 'runtime' / 'devtools' / 'git' / 'cmd' / 'git.exe'
+    if git.is_file() and (ROOT / '.git').exists():
+        deleted = subprocess.run(
+            [str(git), '-c', 'core.quotepath=false', 'log', '--diff-filter=D', '--name-only', '--format=', '--', 'assets', 'storytoon'],
+            cwd=ROOT, capture_output=True, text=True, encoding='utf-8', check=True)
+        seen.update(p for p in deleted.stdout.splitlines() if p.startswith(('storytoon/', 'assets/')))
     for z in dist.glob('*.zip'):
         if z.name == skip:
             continue

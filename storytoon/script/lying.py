@@ -26,6 +26,13 @@ UPRIGHT_WORDS = re.compile(r"ngồi|đứng|tựa|dậy|bước|đi lại", re.I
 RELATION = re.compile(r"(?:bạn trai|bạn gái|người yêu|chồng|vợ|mẹ|bố|cha|con|em gái|em trai|anh trai|chị gái|"
                       r"ông nội|bà nội|của)\s*$", re.I)
 SLOTS = ("center", "left", "right", "far_left", "far_right")
+# xác / người nằm bị di chuyển -> vị trí mới thành mốc
+MOVE_BODY = re.compile(r"khiêng|(?<!\w)bế(?!\w)|cõng|xốc|(?:kéo|lôi|mang|đưa|chuyển|dời|nhấc|lật|đặt|kê)\s+"
+                       r"(?:\S+\s+){0,2}?(?:xác|thi thể|người|lên|xuống|ra|đi|vào)|đỡ (?:\S+\s+)?(?:dậy|lên|ngồi)|"
+                       r"khâm liệm|(?<!\w)liệm(?!\w)|nhập quan|chôn|hạ huyệt|quàn|di chuyển", re.I)
+KEEP_SHOTS = 15                         # giữ thi thể trong khung tối đa chừng này shot sau lần xuất hiện gần nhất
+LOCK_SHOTS = 40                         # quá chừng này shot không thấy người nằm -> cảnh khác, lấy mốc mới
+PRESENCE_FRAMING = ("wide", "medium")   # shot cận không tự thêm thi thể (khung hẹp, dễ che người nói)
 
 
 def classify(text: str, context: str = "") -> str:
@@ -108,4 +115,59 @@ def normalize(sb: Storyboard) -> Storyboard:
             shot.characters.append(CharacterInShot(id=cid, slot=_free_slot(shot), action=action, pose=pose))
             present.add(cid)
             last_pose[(cid, shot.location)] = pose
+    keep_bodies(sb)
+    return sb
+
+
+def keep_bodies(sb: Storyboard) -> Storyboard:
+    """Người nằm (ngủ / bất tỉnh / chết) giữ nguyên chỗ trong cùng bối cảnh khi chưa ai di chuyển:
+      - các shot sau cùng bối cảnh: cùng slot, hướng, góc nhìn, mô tả chỗ nằm như lần đầu (người khác đứng
+        trùng slot đó thì đổi chỗ cho nhau);
+      - thi thể (dead) đã có người chứng kiến, vắng mặt ở shot rộng / vừa cùng bối cảnh trong KEEP_SHOTS shot
+        -> thêm lại đúng chỗ cũ.
+    Lời kể khiêng / bế / kéo xác / liệm… -> vị trí ở shot đó thành mốc mới; nhân vật xuất hiện đứng / ngồi ở bối
+    cảnh đó -> bỏ mốc (đã dậy / còn sống)."""
+    state: dict[tuple[str, str], dict] = {}
+    for i, shot in enumerate(sb.shots):
+        loc = shot.location
+        if loc.startswith("insert:"):
+            continue
+        moved = bool(MOVE_BODY.search(" ".join([_shot_text(shot)] + [c.pose or "" for c in shot.characters])))
+        present = {c.id for c in shot.characters}
+        witnessed = any(c.action not in LYING for c in shot.characters)
+        for c in list(shot.characters):
+            key = (c.id, loc)
+            if c.action not in LYING:
+                state.pop(key, None)
+                continue
+            ref = state.get(key)
+            if ref is None or moved or i - ref["last"] > LOCK_SHOTS:
+                state[key] = {"slot": c.slot, "facing": c.facing, "view": c.view, "pose": c.pose,
+                              "action": c.action, "last": i, "seen": witnessed}
+                continue
+            ref["seen"] = ref["seen"] or witnessed
+            if c.slot != ref["slot"]:
+                other = next((o for o in shot.characters if o is not c and o.slot == ref["slot"]), None)
+                if other is not None:
+                    other.slot = c.slot           # người đứng trùng chỗ xác: đổi sang chỗ AI đã ghi cho xác
+                c.slot = ref["slot"]
+            c.facing, c.view = ref["facing"], ref["view"]
+            if ref["pose"]:
+                c.pose = ref["pose"]
+            ref["last"] = i
+        # shot quay qua vai (có người view=back ở tiền cảnh): khung bị người trước mặt chiếm, không tự thêm xác
+        if moved or not shot.characters or shot.framing not in PRESENCE_FRAMING or \
+                any(c.view == "back" or c.pose == "over_shoulder" for c in shot.characters):
+            continue
+        for (cid, l), ref in state.items():
+            # chỉ thi thể đã có người sống chứng kiến cùng khung (phát hiện xác, khóc bên xác…); shot minh hoạ
+            # lời kể tóm tắt ("Hạnh đã chết…", người chết nằm một mình) không phải xác thật nằm ở đó
+            if l != loc or cid in present or ref["action"] != "dead" or not ref["seen"] \
+                    or i - ref["last"] > KEEP_SHOTS:
+                continue
+            if any(o.slot == ref["slot"] for o in shot.characters):
+                continue
+            shot.characters.append(CharacterInShot(id=cid, slot=ref["slot"], action="dead", expression="neutral",
+                                                   facing=ref["facing"], view=ref["view"], pose=ref["pose"]))
+            present.add(cid)
     return sb

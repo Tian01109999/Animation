@@ -13,7 +13,7 @@ from typing import Callable
 from ..config import get
 from ..paths import ACTIONS, CHARACTERS, LOCATIONS
 from ..schema import Shot, Storyboard
-from . import crowd
+from . import contact, crowd, lie_pair, together
 from .encode import concat_videos, pick_encoder
 from .timing import shot_duration
 
@@ -128,6 +128,23 @@ def shot_hash(shot: Shot, sb: Storyboard, project_dir: Path, width: int, height:
                               for ln in sb.shots[j].lines]      # lời kể shot trước / sau quyết định giường
     if any(c.action == "sit" for c in shot.characters):
         payload["seat_v"] = 2        # seat="none" ở chỗ không có ghế vẽ sẵn -> vẽ ghế
+    lp = lie_pair.pairs(shot, sb)
+    if lp:
+        # hai người nằm đè / nằm cạnh nhau: người thứ hai nằm cùng chiều sát người thứ nhất -> dựng lại shot này
+        payload["lie_pair"] = [lie_pair.VERSION, lp]
+        assets["lie_pair"] = _mtime(Path(__file__).with_name("lie_pair.py"))
+    walk = together.groups(shot, sb)
+    if walk:
+        # cùng nhau đi / chạy: xếp nhóm sát nhau -> dựng lại shot này
+        payload["together"] = [together.VERSION, walk]
+        assets["together"] = _mtime(Path(__file__).with_name("together.py"))
+    touch = contact.pairs(shot, sb)
+    if touch:
+        # ôm / đỡ / quỳ bên xác…: người làm được dời tới sát người kia (+ động tác quỳ ôm / ôm) -> dựng lại shot này
+        payload["contact"] = [contact.VERSION, sorted((k, v[0], v[1]) for k, v in touch.items())]
+        assets["contact"] = _mtime(Path(__file__).with_name("contact.py"))
+        for act in (contact.KNEEL_EMBRACE, contact.EMBRACE):
+            assets[f"action:{act}"] = _mtime(ACTIONS / f"{act}.json")
     if shot.framing in crowd.COUNT and not shot.location.startswith("insert:"):
         ldef = sb.location(shot.location)
         if crowd.public_location((ldef.asset_id or shot.location) if ldef else shot.location):

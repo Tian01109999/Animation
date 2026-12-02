@@ -18,7 +18,7 @@ using Microsoft.Web.WebView2.WinForms;
 [assembly: System.Reflection.AssemblyTitle("StoryToon Desktop")]
 [assembly: System.Reflection.AssemblyProduct("StoryToon")]
 [assembly: System.Reflection.AssemblyDescription("StoryToon - ứng dụng dựng phim hoạt hình 2D")]
-[assembly: System.Reflection.AssemblyVersion("1.2.16.0")]
+[assembly: System.Reflection.AssemblyVersion("1.2.18.0")]
 
 static class Program {
     [STAThread] static void Main(string[] args) {
@@ -54,8 +54,9 @@ sealed class StudioWindow : Form {
     string notifiedVersion = "";
     public StudioWindow(string root, string smoke) {
         this.root = root; this.smoke = smoke;
-        Text = "StoryToon v1.2.16 · Xưởng phim hoạt hình"; Width = 1360; Height = 900; MinimumSize = new Size(980, 680);
+        Text = "StoryToon v1.2.18 · Xưởng phim hoạt hình"; Width = 1360; Height = 900; MinimumSize = new Size(980, 680);
         StartPosition = FormStartPosition.CenterScreen; BackColor = Color.FromArgb(20, 25, 34);
+        WindowState = FormWindowState.Maximized;   // luôn mở phóng to hết màn hình; bấm "Thu nhỏ" về 1360×900 giữa màn hình
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         var bar = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = Color.FromArgb(24, 31, 43) };
         var brand = new Label { Text = "STORYTOON", ForeColor = Color.FromArgb(187, 238, 141), Font = new Font("Segoe UI", 15, FontStyle.Bold), AutoSize = true, Location = new Point(20, 15) };
