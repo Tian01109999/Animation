@@ -130,6 +130,8 @@ def shot_hash(shot: Shot, sb: Storyboard, project_dir: Path, width: int, height:
                               for ln in sb.shots[j].lines]      # lời kể shot trước / sau quyết định giường
     if any(c.action == "sit" for c in shot.characters):
         payload["seat_v"] = 2        # seat="none" ở chỗ không có ghế vẽ sẵn -> vẽ ghế
+    if any(o.kind == "rule_card" for o in shot.overlays):
+        payload["rule_card"] = "hidden"     # thẻ luật vẫn có trong storyboard (chia cảnh) nhưng không vẽ lên hình
     if sb.language and sb.language != "vi":
         # chữ tiếng Thái: font Sarabun + sắp chữ + ngắt dòng theo từ (chỉ khoá này với project không phải tiếng Việt)
         from .skutil import THAI_FONT_FILES

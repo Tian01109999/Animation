@@ -601,7 +601,7 @@ def render_black_title(title: str, subtitle: str | None, W: int, H: int) -> skia
     return s.makeImageSnapshot()
 
 
-# ====================================================================== thẻ luật (sổ tay)
+# ====================================================================== chữ có từ khoá tô đỏ (tờ luật)
 _KW = re.compile(r"(\*[^*]+\*|\[[^\]]+\]|«[^»]+»|\"[^\"]+\"|“[^”]+”)")
 
 
@@ -672,93 +672,6 @@ def _draw_tokens(c: skia.Canvas, ln: list[Token], x: float, y: float, f: skia.Fo
         draw_string(c, wd, x, y, f, fill(hot_col if hot else col, a))
         x += measure(f, wd)
     return x - x0
-
-
-def render_rule_card(rule_text: str, label: str | None, W: int, H: int, *, number: int | None = None,
-                     caption: str | None = None) -> skia.Image:
-    """Thẻ luật kiểu trang sổ tay: giấy kem kẻ dòng xanh, thanh lề đỏ dày + đường lề mảnh, pill đen (chấm đỏ +
-    tam giác cảnh báo + "LUẬT N"), chữ xanh đậm, từ khoá đỏ, dòng phụ IN HOA xám, gạch dưới đỏ ngắn."""
-    size = 0.035 * H
-    fb = font(size, "bold")
-    toks = _rule_tokens(rule_text)
-    w = 0.30 * W
-    bar = 0.0062 * W
-    margin_x = bar + 0.026 * W          # đường lề mảnh
-    tx = margin_x + 0.016 * W
-    padr = 0.022 * W
-    lines = _layout_tokens(toks, fb, w - tx - padr)
-    if len(lines) > 3:                  # luật dài -> nới thẻ rồi thu chữ
-        w = 0.38 * W
-        lines = _layout_tokens(toks, fb, w - tx - padr)
-        if len(lines) > 3:
-            size *= 0.86
-            fb = font(size, "bold")
-            lines = _layout_tokens(toks, fb, w - tx - padr)
-    if number is not None:
-        lab = f"RULE {number}"
-    else:
-        lab = _upper(label or "RULE")
-        m = re.search(r"(\d+)", lab)
-        if m and ("LUẬT" in lab or "RULE" in lab):
-            lab = f"RULE {m.group(1)}"
-    fl = font(0.019 * H, "bold")
-    pill_h = 0.036 * H
-    lh = size * 1.42
-    fc = font(0.0145 * H, "semibold")
-    cap = _upper(caption) if caption else ""
-    pad_t = 0.022 * H
-    body_top = pad_t + pill_h + 0.012 * H
-    h = body_top + lh * len(lines) + (0.012 * H + 0.0145 * H * 1.6 if cap else 0) + 0.034 * H
-    h = max(h, 0.20 * H)
-    sh = 0.016 * H
-    s, c = _surface(w + sh * 2, h + sh * 2)
-    c.translate(sh, sh)
-    rad = 0.012 * H
-    box = rrect(0, 0, w, h, rad)
-    sp = _shadow_paint(0.5, sh * 0.6)
-    c.save()
-    c.translate(sh * 0.15, sh * 0.35)
-    c.drawPath(box, sp)
-    c.restore()
-    grad = skia.GradientShader.MakeLinear([skia.Point(0, 0), skia.Point(0, h)],
-                                          [color(PAPER), color(shade(PAPER, -0.04))])
-    c.drawPath(box, skia.Paint(AntiAlias=True, Shader=grad))
-    c.save()
-    c.clipPath(box, skia.ClipOp.kIntersect, True)
-    # dòng kẻ xanh (chữ đặt trên dòng)
-    lp = stroke(RULE_LINE, max(1.0, 0.0012 * H), 0.85)
-    y = body_top + lh * 0.98
-    while y < h - 0.01 * H:
-        c.drawLine(margin_x - 0.006 * W, y + size * 0.22, w, y + size * 0.22, lp)
-        y += lh
-    # thanh lề đỏ dày + đường lề mảnh
-    c.drawRect(skia.Rect.MakeLTRB(0, 0, bar, h), fill(RED))
-    c.drawLine(margin_x, 0, margin_x, h, stroke(RED, max(1.0, 0.0014 * H), 0.75))
-    c.restore()
-    c.drawPath(box, stroke(shade(PAPER, -0.18), max(1.0, H / 1000), 0.8))
-    # pill đen: chấm đỏ + cảnh báo + nhãn
-    sp_l = 0.0022 * H
-    lw = spaced_width(lab, fl, sp_l)
-    pw = pill_h * 0.5 + 0.016 * H + 0.012 * H + pill_h * 0.62 + 0.01 * H + lw + pill_h * 0.5
-    px, py = tx, pad_t
-    c.drawPath(rrect(px, py, px + pw, py + pill_h, pill_h / 2), fill("#151517"))
-    cx = px + pill_h * 0.5 + 0.008 * H
-    c.drawCircle(cx, py + pill_h / 2, 0.0075 * H, fill(RED))
-    c.drawCircle(cx, py + pill_h / 2, 0.012 * H, fill(RED, 0.3))
-    wx = cx + 0.012 * H + 0.008 * H + pill_h * 0.31
-    warn_icon(c, wx, py + pill_h / 2, pill_h * 0.58)
-    spaced_text(c, lab, wx + pill_h * 0.31 + 0.01 * H, py + pill_h * 0.5 + 0.019 * H * 0.36, fl, "#ffffff", sp_l)
-    # thân
-    y = body_top
-    for ln in lines:
-        y += lh
-        _draw_tokens(c, ln, tx, y - lh * 0.24, fb, INK, RED)
-    y += 0.004 * H
-    if cap:
-        y += 0.012 * H + 0.0145 * H
-        spaced_text(c, cap, tx, y, fc, "#8a8478", 0.0026 * H)
-    c.drawRoundRect(skia.Rect.MakeXYWH(tx, y + 0.012 * H, 0.05 * W, 0.0045 * H), 0.002 * H, 0.002 * H, fill(RED))
-    return s.makeImageSnapshot()
 
 
 # ====================================================================== tờ luật toàn khung
@@ -2645,17 +2558,7 @@ def build_overlays(shot: Shot, sb: Storyboard, tls: list[TimedLine], duration: f
         d = ov.data or {}
         try:
             if ov.kind == "rule_card":
-                img = render_rule_card(ov.title, ov.subtitle, W, H, number=d.get("number"),
-                                       caption=d.get("caption_en") or d.get("caption"))
-                corner = str(d.get("corner") or "tl")
-                x = (W - margin_x - img.width() + 0.016 * H) if corner == "tr" else margin_x - 0.016 * H
-                if corner == "tr":
-                    y = margin_y + (0.06 * H if cctv_present else 0.0)
-                else:
-                    y = stack_y
-                    stack_y += img.height() + 0.006 * H
-                layers.append(Layer(img, 0.3, end - 0.1, 0.35, 0.3, (x, y), kind="rule_card",
-                                    slide=(0.0, -0.06 * H)))
+                continue          # thẻ luật: vẫn giữ trong storyboard (logic chia cảnh) nhưng không hiển thị
             elif ov.kind == "chapter_card":
                 if d.get("style") == "text_on_black":
                     img = render_black_title(ov.title, ov.subtitle, W, H)
