@@ -11,10 +11,11 @@ from typing import Any
 
 from ..schema import CharacterDef, CharacterInShot, LocationDef, Overlay, Shot, Storyboard
 from . import vocab
-from .ids import nfc, slugify
+from .ids import name_key, nfc, slugify
 
 log = logging.getLogger(__name__)
 _NARRATOR_ALIASES = {"", "narrator", "nguoi_ke", "nguoi_ke_chuyen", "dan_truyen", "voice_over", "vo"}
+_THAI_NARRATOR = {"ผู้บรรยาย", "ผู้เล่า", "ผู้เล่าเรื่อง", "คนเล่า", "ฉัน", "ผม", "เสียงบรรยาย"}
 _MOOD_ALIASES = {
     "suspense": "tense", "tension": "tense", "danger": "tense",
     "creepy": "horror", "scary": "horror", "fear": "horror", "dark": "horror", "ghost": "horror",
@@ -53,28 +54,37 @@ class _IdResolver:
     """Ánh xạ id thô (LLM) -> id chuẩn, dựa vào id + tên của những gì đã biết."""
 
     def __init__(self, known: dict[str, str]) -> None:
-        # known: canonical id -> display name
-        self.by_name = {slugify(name): cid for cid, name in known.items() if name}
+        # known: canonical id -> display name. Khoá tên = name_key (tên Thái giữ chữ gốc, không gộp thành "x").
+        self.by_name = {name_key(name): cid for cid, name in known.items() if name and name_key(name)}
         self.known = set(known)
         self.map: dict[str, str] = {}
 
+    def _fresh(self) -> str:
+        n = 1
+        while f"id_{n}" in self.known:
+            n += 1
+        return f"id_{n}"
+
     def define(self, raw_id: str, name: str) -> str:
-        cid = slugify(raw_id or name)
+        cid = slugify(raw_id, "") or slugify(name or "", "")
+        if not cid:
+            # id và tên đều không có chữ Latin (vd tên tiếng Thái): tên đã biết -> id cũ; chưa biết -> id mới riêng
+            cid = self.by_name.get(name_key(name)) or (self.map.get(raw_id) if raw_id else None) or self._fresh()
         if cid not in self.known:
-            cid = self.by_name.get(slugify(name), cid) if name else cid
+            cid = self.by_name.get(name_key(name), cid) if name else cid
         self.map[raw_id] = cid
         self.known.add(cid)
-        if name:
-            self.by_name.setdefault(slugify(name), cid)
+        if name and name_key(name):
+            self.by_name.setdefault(name_key(name), cid)
         return cid
 
     def resolve(self, raw_id: str) -> str:
         if raw_id in self.map:
             return self.map[raw_id]
-        cid = slugify(raw_id)
-        if cid in self.known:
+        cid = slugify(raw_id, "")
+        if cid and cid in self.known:
             return cid
-        return self.by_name.get(cid, cid)
+        return self.by_name.get(name_key(raw_id), cid or slugify(raw_id))
 
 
 def _fill_blank_fields(dst: Any, src: Any, fields: tuple[str, ...]) -> None:
@@ -119,7 +129,11 @@ def merge_part(acc: Storyboard, part: Storyboard) -> Storyboard:
         return chars.resolve(raw) if raw else raw
 
     def res_speaker(raw: str) -> str:
-        return vocab.NARRATOR if slugify(raw, "") in _NARRATOR_ALIASES else chars.resolve(raw)
+        key = slugify(raw, "")
+        if not key and (raw or "").strip():
+            # người nói ghi bằng chữ không Latin (tiếng Thái): bí danh người kể hoặc tên nhân vật
+            return vocab.NARRATOR if raw.strip() in _THAI_NARRATOR else chars.resolve(raw)
+        return vocab.NARRATOR if key in _NARRATOR_ALIASES else chars.resolve(raw)
 
     def res_loc(raw: str) -> str:
         if raw.startswith("insert:"):
@@ -380,8 +394,10 @@ def finalize(
 
 
 def sb_char_by_name(sb: Storyboard, name: str) -> str | None:
-    key = slugify(name, "")
+    key = name_key(name)
+    if not key:
+        return None
     for c in sb.characters:
-        if slugify(c.name, "") == key or c.id == key:
+        if name_key(c.name) == key or c.id == key:
             return c.id
     return None

@@ -90,18 +90,36 @@ def delete_project(name: str) -> None:
         shutil.rmtree(resolved)
 
 
-def new_project(name: str, script_text: str = "") -> Project:
-    """Tạo projects/<slug>/script.txt. Trùng tên -> thêm hậu tố _2, _3..."""
+def new_project(name: str, script_text: str = "", language: str = "vi") -> Project:
+    """Tạo projects/<slug>/script.txt. Trùng tên -> thêm hậu tố _2, _3...
+    `language`: ngôn ngữ cố định của project ("vi" | "th") — lưu ở project.json (chỉ ghi khi khác tiếng Việt)."""
+    from . import lang
     from .script.ids import slugify
 
-    base = slugify(name, fallback="phim")
+    language = lang.norm(language)
+    base = slugify(name, fallback="phim_thai" if language == "th" else "phim")
     slug, i = base, 2
     while (paths.PROJECTS / slug).exists():
         slug, i = f"{base}_{i}", i + 1
     pr = Project(paths.PROJECTS / slug)
     pr.dir.mkdir(parents=True)
-    pr.script.write_text(script_text or f"# {name}\n\n(Viết kịch bản tiếng Việt ở đây)\n", encoding="utf-8")
+    if language != "vi":
+        lang.set_project_language(pr.dir, language)
+    hint = "(เขียนบทภาษาไทยที่นี่)" if language == "th" else "(Viết kịch bản tiếng Việt ở đây)"
+    pr.script.write_text(script_text or f"# {name}\n\n{hint}\n", encoding="utf-8")
     return pr
+
+
+def project_language(pr: Project) -> str:
+    from . import lang
+    return lang.project_language(pr.dir)
+
+
+def _with_lang(pr: Project, sb: Storyboard) -> Storyboard:
+    """Gán ngôn ngữ project vào storyboard đã nạp (None = tiếng Việt: giữ nguyên dữ liệu cũ)."""
+    language = project_language(pr)
+    sb.language = language if language != "vi" else None
+    return sb
 
 
 def load_storyboard(pr: Project) -> Storyboard:
@@ -115,7 +133,7 @@ def load_storyboard(pr: Project) -> Storyboard:
     fill_blank_shots(sb)      # storyboard cũ dùng khung đen trống (đã bỏ khỏi kho) -> nối tiếp cảnh trước
     from .audio.library import fix_vocal_sfx
     fix_vocal_sfx(sb)         # âm giọng người sai giới (nữ hét bằng giọng nam) -> bỏ
-    return sb
+    return _with_lang(pr, sb)
 
 
 def save_storyboard(pr: Project, sb: Storyboard, *, timed: bool = False) -> Path:
@@ -137,7 +155,7 @@ def load_render_storyboard(pr: Project) -> tuple[Storyboard, bool]:
     else:
         sb, timed = load_storyboard(pr), False
     fill_blank_shots(sb)
-    return normalize_lying(sb), timed
+    return _with_lang(pr, normalize_lying(sb)), timed
 
 
 # ======================================================================= state + log
@@ -183,7 +201,18 @@ def _sha(*parts: str | bytes) -> str:
 def _audio_input_hash(pr: Project) -> str:
     sb = pr.storyboard.read_bytes() if pr.storyboard.exists() else b""
     script = pr.script.read_bytes() if pr.script.exists() else b""   # khoảng nghỉ theo đoạn văn
-    tts = json.dumps(config.get("tts", {}), sort_keys=True, ensure_ascii=False)
+    tcfg = dict(config.get("tts", {}) or {})
+    per_lang = tcfg.pop("voices", None)          # giọng riêng từng ngôn ngữ (tts.voices.<lang>)
+    language = project_language(pr)
+    if language != "vi":
+        # project tiếng Thái…: băm cài đặt giọng của đúng ngôn ngữ đó
+        from .audio.voices import role_settings
+        tts = json.dumps({"lang": language, "roles": role_settings({**tcfg, "voices": per_lang or {}}, language),
+                          "engine": tcfg.get("engine")}, sort_keys=True, ensure_ascii=False)
+    else:
+        # tiếng Việt: giữ đúng chuỗi băm cũ khi chưa có cài đặt riêng tts.voices.vi
+        vi = (per_lang or {}).get("vi") if isinstance(per_lang, dict) else None
+        tts = json.dumps({**tcfg, **({"voices": {"vi": vi}} if vi else {})}, sort_keys=True, ensure_ascii=False)
     mix = json.dumps(config.get("audio", {}), sort_keys=True, ensure_ascii=False)
     library = b"".join(p.read_bytes() for p in (paths.MUSIC / "catalog.json", paths.SFX / "catalog.json",
                                                 paths.LOCAL_SFX / "catalog.json")
@@ -244,7 +273,8 @@ def step_breakdown(pr: Project, say: Runner, *, force: bool = False, model: str 
     from .script import BreakdownError, breakdown, storyboard_stats
 
     text = pr.script.read_text(encoding="utf-8")
-    source_hash = _sha(text, 'gpt-script-v2')
+    source_hash = _breakdown_hash(pr, text)
+    language = project_language(pr)
     state = _State(pr)
     if pr.storyboard.exists() and not force and state.get('breakdown').get('input') == source_hash:
         say('Kịch bản không đổi — dùng storyboard.json đã lưu.',1.0)
@@ -269,13 +299,14 @@ def step_breakdown(pr: Project, say: Runner, *, force: bool = False, model: str 
                        existing_locations=_existing_ids(paths.LOCATIONS, "location.json"), model=model,
                        on_progress=lambda i, n, m: say(m, (i - 1) / max(1, n)),
                        generate_text=generator, provider_name=name,
-                       done_parts=list(done_parts), on_part=save_part)
+                       done_parts=list(done_parts), on_part=save_part, language=language)
     except (BreakdownError, RuntimeError) as e:
         kept = (f" Đã lưu {len(done_parts)} đoạn xong — chạy lại sẽ tiếp tục từ đoạn {len(done_parts) + 1}."
                 if done_parts else "")
         raise PipelineError(f"Tách kịch bản thất bại: {e}{kept}") from e
     from .asset_library import assign
     sb.style = 'cutout'
+    sb.language = language if language != "vi" else None
     assign(sb)
     if pr.script.read_text(encoding='utf-8') != text:
         raise PipelineError('Kịch bản vừa thay đổi trong lúc phân tích. Hãy cập nhật phân cảnh lại; bản cũ được giữ.')
@@ -286,6 +317,12 @@ def step_breakdown(pr: Project, say: Runner, *, force: bool = False, model: str 
     ckpt_file.unlink(missing_ok=True)
     say("Đã ghi storyboard.json — " + storyboard_stats(sb).summary(), 1.0)
     return sb
+
+
+def _breakdown_hash(pr: Project, text: str) -> str:
+    """Khoá kịch bản đã tách: tiếng Việt giữ chuỗi cũ; ngôn ngữ khác thêm mã ngôn ngữ (đổi prompt -> tách lại)."""
+    language = project_language(pr)
+    return _sha(text, 'gpt-script-v2') if language == "vi" else _sha(text, 'gpt-script-v2', language)
 
 
 def _breakdown_ckpt(pr: Project) -> Path:
@@ -310,7 +347,7 @@ def breakdown_partial(pr: Project) -> tuple[Storyboard | None, int, int] | None:
     """
     if not pr.script.exists():
         return None
-    saved = _read_ckpt(pr, _sha(pr.script.read_text(encoding='utf-8'), 'gpt-script-v2'))
+    saved = _read_ckpt(pr, _breakdown_hash(pr, pr.script.read_text(encoding='utf-8')))
     parts = saved.get('parts') or []
     if not parts:
         return None
@@ -358,7 +395,7 @@ def step_audio(pr: Project, say: Runner, *, force: bool = False) -> Storyboard:
     h = _audio_input_hash(pr)
     if (not force and st.get("audio").get("input") == h and pr.timed.exists() and pr.soundtrack.exists()):
         say("Âm thanh không đổi — dùng lại.", 1.0)
-        return Storyboard.model_validate_json(pr.timed.read_text(encoding="utf-8"))
+        return _with_lang(pr, Storyboard.model_validate_json(pr.timed.read_text(encoding="utf-8")))
     from .audio.mixer import build_soundtrack
     from .audio.timing import fill_timing, film_duration
 
@@ -375,7 +412,8 @@ def step_audio(pr: Project, say: Runner, *, force: bool = False) -> Storyboard:
     n_lines = sum(len(s.lines) for s in sb.shots)
     say(f"Lồng tiếng {n_lines} câu + khớp khẩu hình…", 0.0)
     script_text = pr.script.read_text(encoding="utf-8") if pr.script.exists() else None
-    fill_timing(sb, pr.dir, progress=lambda m, f: say(m, 0.85 * f), script_text=script_text)
+    fill_timing(sb, pr.dir, progress=lambda m, f: say(m, 0.85 * f), script_text=script_text,
+                language=project_language(pr))
     save_storyboard(pr, sb, timed=True)
     say(f"Trộn nhạc + hiệu ứng ({film_duration(sb):.1f} s)…", 0.9)
     build_soundtrack(sb, pr.dir, pr.soundtrack)

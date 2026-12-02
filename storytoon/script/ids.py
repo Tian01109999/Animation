@@ -25,3 +25,13 @@ def slugify(text: str, fallback: str = "x") -> str:
 
 def nfc(text: str) -> str:
     return unicodedata.normalize("NFC", text)
+
+
+def name_key(name: str) -> str:
+    """Khoá so tên: slug ascii như cũ; tên không có chữ Latin (vd tên tiếng Thái — slugify ra rỗng) dùng chính chữ gốc
+    (NFC, chữ thường, gộp khoảng trắng) để hai tên Thái khác nhau không bị coi là một."""
+    s = slugify(name or "", "")
+    if s:
+        return s
+    raw = " ".join(nfc(name or "").casefold().split())
+    return "~" + raw if raw else ""

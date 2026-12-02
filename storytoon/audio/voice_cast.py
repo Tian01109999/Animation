@@ -38,10 +38,11 @@ def raw_bytes(project_dir: Path) -> bytes:
 
 
 def set_voice(project_dir: Path, character_id: str, voice: str | None, engine: str, language: str) -> None:
-    """voice rỗng/None = về mặc định (AI). Giọng phải có trong danh sách của bộ đọc + ngôn ngữ hiện tại."""
+    """voice rỗng/None = về mặc định (AI). Giọng phải thuộc ngôn ngữ của project (CapCut hoặc Edge đều được;
+    `engine` giữ cho tương thích, không còn giới hạn)."""
     data = load(project_dir)
     if voice:
-        if not voices.valid(voice, engine, language):
+        if not voices.valid_any(voice, language):
             raise ValueError("Giọng này không có trong bộ đọc / ngôn ngữ đang dùng.")
         data[character_id] = voice
     else:
@@ -53,30 +54,34 @@ def set_voice(project_dir: Path, character_id: str, voice: str | None, engine: s
 
 
 def active(project_dir: Path | None, engine: str, language: str) -> dict[str, str]:
-    """Các giọng đã chọn còn dùng được với bộ đọc + ngôn ngữ hiện tại."""
+    """Các giọng đã chọn còn dùng được với ngôn ngữ của project (giọng CapCut hoặc Edge)."""
     if project_dir is None:
         return {}
-    return {cid: v for cid, v in load(project_dir).items() if voices.valid(v, engine, language)}
+    return {cid: v for cid, v in load(project_dir).items() if voices.valid_any(v, language)}
 
 
-def state(sb: Any, project_dir: Path, tcfg: dict[str, Any]) -> dict[str, Any]:
-    """Dữ liệu cho UI: danh sách giọng + với mỗi nhân vật: giọng mặc định (AI) và giọng đã chọn."""
+def state(sb: Any, project_dir: Path, tcfg: dict[str, Any], language: str | None = None) -> dict[str, Any]:
+    """Dữ liệu cho UI: danh sách giọng (mọi bộ đọc của ngôn ngữ project, có nhóm CapCut / Edge) + với mỗi nhân vật:
+    giọng mặc định (AI) và giọng đã chọn."""
     from .timing import build_voice_map
 
-    engine, language = tcfg.get("engine", "edge"), tcfg.get("language", "vi")
-    choices = voices.choices(engine, language)
-    label = dict((v, k) for k, v in choices)
-    auto = build_voice_map(sb, tcfg) if sb is not None else {}
+    engine = tcfg.get("engine", "edge")
+    language = language or tcfg.get("language", "vi")
+    choices = voices.all_choices(language)
+    label = {c["value"]: c["label"] for c in choices}
+    roles = voices.role_settings(tcfg, language)
+    auto = build_voice_map(sb, tcfg, language=language) if sb is not None else {}
     saved = load(project_dir)
     chars = []
     for c in (sb.characters if sb is not None else []):
         chosen = saved.get(c.id)
-        ok = bool(chosen) and voices.valid(chosen, engine, language)
+        ok = bool(chosen) and voices.valid_any(chosen, language)
         spec = auto.get(c.id)
         auto_label = label.get(spec.voice, spec.voice) if spec else ""
         if spec and spec.pitch not in ("+0Hz", "0Hz"):
             auto_label += f" (cao độ {spec.pitch})"
         chars.append({"id": c.id, "name": c.name, "gender": c.gender, "auto": auto_label,
                       "voice": chosen if ok else "", "stale": bool(chosen) and not ok})
-    return {"engine": engine, "language": language, "rate": tcfg.get("rate") or "+0%",
-            "choices": [{"label": k, "value": v} for k, v in choices], "characters": chars}
+    return {"engine": engine, "language": language, "rate": roles["rate"],
+            "choices": [{"label": c["label"], "value": c["value"], "group": c["group"], "engine": c["engine"]}
+                        for c in choices], "characters": chars}

@@ -23,7 +23,8 @@ from typing import Any, Callable
 import skia
 
 from ..schema import Overlay, Shot, Storyboard
-from .skutil import balanced_wrap, circle, color, fill, font, mix, nfc, poly, rrect, shade, stroke, wrap_text
+from .skutil import (balanced_wrap, circle, color, draw_string, fill, font, make_blob, measure, mix, nfc, poly,
+                     rrect, shade, stroke, wrap_text)
 from .timing import TimedLine
 
 log = logging.getLogger("storytoon.render")
@@ -148,9 +149,10 @@ def _shadow_paint(a: float, blur: float) -> skia.Paint:
 
 def outlined_text(c: skia.Canvas, text: str, x: float, y: float, f: skia.Font, col: str = "#ffffff",
                   outline: str = "#000000", ow: float = 6.0, shadow: float = 0.75) -> None:
-    blob = skia.TextBlob.MakeFromString(text, f)
+    blob, dy = make_blob(text, f)        # chữ Thái: Sarabun + sắp chữ, dy bù gốc toạ độ về baseline
     if blob is None:
         return
+    y += dy
     if shadow > 0:
         sp = _shadow_paint(shadow, ow * 1.2)
         sp.setStyle(skia.Paint.kStrokeAndFill_Style)
@@ -174,18 +176,26 @@ def text(c: skia.Canvas, s: str, x: float, y: float, f: skia.Font, col: str, a: 
          align: str = "l") -> float:
     """Vẽ chữ tại baseline y; align l/c/r. Trả về bề rộng."""
     s = nfc(s)
-    w = f.measureText(s)
+    w = measure(f, s)
     if align == "c":
         x -= w / 2
     elif align == "r":
         x -= w
-    c.drawString(s, x, y, f, fill(col, a))
+    draw_string(c, s, x, y, f, fill(col, a))
     return w
 
 
+def _letters(s: str) -> list[str]:
+    """Đơn vị giãn cách: ký tự (chữ Việt dạng dựng sẵn) / cụm chữ gốc + dấu (chữ Thái — không tách dấu)."""
+    if not any("฀" <= ch <= "๿" for ch in s):
+        return list(s)
+    from .. import lang
+    return lang.clusters(s)
+
+
 def spaced_width(s: str, f: skia.Font, sp: float) -> float:
-    s = nfc(s)
-    return sum(f.measureText(ch) for ch in s) + sp * max(0, len(s) - 1)
+    parts = _letters(nfc(s))
+    return sum(measure(f, ch) for ch in parts) + sp * max(0, len(parts) - 1)
 
 
 def spaced_text(c: skia.Canvas, s: str, x: float, y: float, f: skia.Font, col: str, sp: float, a: float = 1.0,
@@ -198,15 +208,15 @@ def spaced_text(c: skia.Canvas, s: str, x: float, y: float, f: skia.Font, col: s
     elif align == "r":
         x -= w
     p = fill(col, a)
-    for ch in s:
-        c.drawString(ch, x, y, f, p)
-        x += f.measureText(ch) + sp
+    for ch in _letters(s):
+        draw_string(c, ch, x, y, f, p)
+        x += measure(f, ch) + sp
     return w
 
 
 def fit_font(s: str, weight: str, size: float, maxw: float, hand: bool = False) -> skia.Font:
     f = hand_font(size, weight) if hand else font(size, weight)
-    w = f.measureText(nfc(s))
+    w = measure(f, nfc(s))
     if w > maxw > 0:
         size *= maxw / w
         f = hand_font(size, weight) if hand else font(size, weight)
@@ -337,11 +347,11 @@ def render_subtitle(text_: str, W: int, H: int) -> tuple[skia.Image, tuple[float
     lh = size * 1.24
     ow = size * 0.14
     pad = ow * 3
-    tw = max(f.measureText(ln) for ln in lines) if lines else 1
+    tw = max(measure(f, ln) for ln in lines) if lines else 1
     w, h = tw + pad * 2, lh * len(lines) + pad * 2
     s, c = _surface(w, h)
     for i, ln in enumerate(lines):
-        lw = f.measureText(ln)
+        lw = measure(f, ln)
         outlined_text(c, ln, (w - lw) / 2, pad + size * 0.98 + i * lh, f, ow=ow, shadow=0.7)
     img = s.makeImageSnapshot()
     # baseline dòng cuối ~89% chiều cao
@@ -355,10 +365,12 @@ def split_subtitle_chunks(text_: str, W: int, H: int) -> list[str]:
     """Chia câu thành các cụm 1 dòng (≈2–8 tiếng), ưu tiên ngắt ở dấu câu, cân độ dài (STYLE_GUIDE §9)."""
     f = font(SUB_SIZE * H, "extrabold")
     maxw = W * 0.84
+    if any("฀" <= ch <= "๿" for ch in text_ or ""):
+        return _split_thai_subtitle(nfc(text_), f, maxw)
     words = nfc(text_).split()
     if not words:
         return []
-    if len(words) <= SUB_MAX_WORDS + 1 and f.measureText(" ".join(words)) <= maxw:
+    if len(words) <= SUB_MAX_WORDS + 1 and measure(f, " ".join(words)) <= maxw:
         return [" ".join(words)]
     n = len(words)
     target = 6.0
@@ -371,7 +383,7 @@ def split_subtitle_chunks(text_: str, W: int, H: int) -> list[str]:
             if best[i] == INF:
                 continue
             chunk = " ".join(words[i:j])
-            if j - i > 1 and f.measureText(chunk) > maxw:
+            if j - i > 1 and measure(f, chunk) > maxw:
                 continue
             ln = j - i
             cost = (ln - target) ** 2
@@ -388,6 +400,53 @@ def split_subtitle_chunks(text_: str, W: int, H: int) -> list[str]:
     while j > 0:
         i = prev[j]
         out.append(" ".join(words[i:j]))
+        j = i
+    return out[::-1]
+
+
+SUB_THAI_FILL = 0.62        # phụ đề Thái: mỗi cụm 1 dòng dài cỡ 62% bề rộng tối đa
+
+
+def _split_thai_subtitle(text_: str, f: skia.Font, maxw: float) -> list[str]:
+    """Tiếng Thái viết liền: chia theo bề rộng thật, mảnh ngắt lấy từ ICU (lang.segments); ưu tiên ngắt ở chỗ văn
+    bản gốc có dấu cách (ranh giới cụm từ / câu), không bao giờ ngắt giữa một từ."""
+    from .. import lang
+    raw = lang.segments(text_)
+    units = [s.strip() for s in raw if s.strip()]
+    if not units:
+        return []
+    whole = lang.join_units(units, text_)
+    if measure(f, whole) <= maxw:
+        return [whole]
+    # sau mảnh i có dấu cách trong văn bản gốc?
+    spaced: list[bool] = []
+    for s in raw:
+        if s.strip():
+            spaced.append(s != s.rstrip())
+        elif spaced:
+            spaced[-1] = True
+    n = len(units)
+    INF = float("inf")
+    best, prev = [INF] * (n + 1), [0] * (n + 1)
+    best[0] = 0.0
+    target = SUB_THAI_FILL * maxw
+    for j in range(1, n + 1):
+        for i in range(j - 1, -1, -1):
+            if best[i] == INF:
+                continue
+            w = measure(f, lang.join_units(units[i:j], text_))
+            if j - i > 1 and w > maxw:
+                break                        # thêm mảnh về bên trái chỉ dài hơn
+            cost = ((w - target) / max(1.0, target)) ** 2 * 40
+            if j < n and not spaced[j - 1]:
+                cost += 25                   # ngắt giữa cụm viết liền (không có dấu cách): chỉ khi bắt buộc
+            if best[i] + cost < best[j]:
+                best[j], prev[j] = best[i] + cost, i
+    out: list[str] = []
+    j = n
+    while j > 0:
+        i = prev[j]
+        out.append(lang.join_units(units[i:j], text_))
         j = i
     return out[::-1]
 
@@ -428,9 +487,10 @@ def render_nametag(name: str, role: str | None, H: int) -> skia.Image:
     name, role = nfc(name), nfc(role or "")
     padx, pady = 0.018 * H, 0.012 * H
     dot = 0.0085 * H
-    tw = max(fn.measureText(name), fr.measureText(role) if role else 0)
+    tw = max(measure(fn, name), measure(fr, role) if role else 0)
     w = padx * 2 + dot * 2 + padx * 0.7 + tw
-    h = pady * 2 + fs * 1.05 + (rs * 1.25 if role else 0)
+    gap = _thai_gap(rs, name, role)          # chữ Thái: đuôi chữ dài + dấu thanh cao -> giãn 2 dòng
+    h = pady * 2 + fs * 1.05 + (rs * 1.25 + gap if role else 0)
     sh = 0.012 * H
     s, c = _surface(w + sh * 2, h + sh * 2)
     box = rrect(sh, sh, sh + w, sh + h, 0.014 * H)
@@ -441,10 +501,15 @@ def render_nametag(name: str, role: str | None, H: int) -> skia.Image:
     c.drawCircle(sh + padx + dot, cy, dot, fill(GREEN_DOT))
     c.drawCircle(sh + padx + dot, cy, dot * 1.9, fill(GREEN_DOT, 0.22))
     tx = sh + padx + dot * 2 + padx * 0.7
-    c.drawString(name, tx, sh + pady + fs * 0.9, fn, fill("#1f1a17"))
+    draw_string(c, name, tx, sh + pady + fs * 0.9, fn, fill("#1f1a17"))
     if role:
-        c.drawString(role, tx, sh + pady + fs * 1.05 + rs * 1.0, fr, fill("#7a736b"))
+        draw_string(c, role, tx, sh + pady + fs * 1.05 + rs * 1.0 + gap, fr, fill("#7a736b"))
     return s.makeImageSnapshot()
+
+
+def _thai_gap(size: float, *texts: str | None) -> float:
+    """Khoảng giãn thêm giữa 2 dòng khi có chữ Thái (0 với tiếng Việt -> hình cũ giữ nguyên)."""
+    return 0.45 * size if any(t and any("฀" <= ch <= "๿" for ch in t) for t in texts) else 0.0
 
 
 # ====================================================================== location / time card
@@ -455,9 +520,10 @@ def render_place_card(title: str, subtitle: str | None, H: int, kind: str = "loc
     title, subtitle = nfc(title), nfc(subtitle or "")
     padx, pady = 0.016 * H, 0.011 * H
     dot = 0.007 * H
-    tw = max(ft.measureText(title), fs.measureText(subtitle) if subtitle else 0)
+    tw = max(measure(ft, title), measure(fs, subtitle) if subtitle else 0)
     w = padx * 2 + dot * 2 + padx * 0.6 + tw
-    h = pady * 2 + ts * 1.05 + (ss * 1.3 if subtitle else 0)
+    gap = _thai_gap(ss, title, subtitle)
+    h = pady * 2 + ts * 1.05 + (ss * 1.3 + gap if subtitle else 0)
     sh = 0.01 * H
     s, c = _surface(w + sh * 2, h + sh * 2)
     box = rrect(sh, sh, sh + w, sh + h, 0.006 * H)
@@ -469,9 +535,9 @@ def render_place_card(title: str, subtitle: str | None, H: int, kind: str = "loc
     c.drawCircle(sh + padx + dot, cy, dot, fill(dcol))
     c.drawCircle(sh + padx + dot, cy, dot * 1.8, fill(dcol, 0.25))
     tx = sh + padx + dot * 2 + padx * 0.6
-    c.drawString(title, tx, sh + pady + ts * 0.88, ft, fill("#ffffff"))
+    draw_string(c, title, tx, sh + pady + ts * 0.88, ft, fill("#ffffff"))
     if subtitle:
-        c.drawString(subtitle, tx, sh + pady + ts * 1.05 + ss * 1.05, fs, fill("#ead9c6"))
+        draw_string(c, subtitle, tx, sh + pady + ts * 1.05 + ss * 1.05 + gap, fs, fill("#ead9c6"))
     return s.makeImageSnapshot()
 
 
@@ -484,9 +550,9 @@ def render_chapter_card(film_title: str, chapter: str, subtitle: str | None, W: 
     title_lines = balanced_wrap(film_title.upper(), f_title, W * 0.62)
     pad = 0.04 * H
     gap = 0.022 * H
-    chw = f_ch.measureText(chapter) + 0.05 * H
+    chw = measure(f_ch, chapter) + 0.05 * H
     chh = 0.062 * H
-    tw = max([f_title.measureText(t) for t in title_lines] + [chw, f_sub.measureText(subtitle) if subtitle else 0])
+    tw = max([measure(f_title, t) for t in title_lines] + [chw, measure(f_sub, subtitle) if subtitle else 0])
     w = max(tw + pad * 2.4, W * 0.42)
     th = len(title_lines) * 0.075 * H * 1.12
     h = pad * 2 + th + gap + chh + (gap + 0.034 * H * 1.2 if subtitle else 0)
@@ -502,7 +568,7 @@ def render_chapter_card(film_title: str, chapter: str, subtitle: str | None, W: 
     c.drawPath(inner, stroke(GOLD, 0.0015 * H, 0.7))
     y = sh + pad
     for t in title_lines:
-        lw = f_title.measureText(t)
+        lw = measure(f_title, t)
         y += 0.075 * H
         outlined_text(c, t, sh + (w - lw) / 2, y, f_title, "#ffffff", "#000000", 0.004 * H, 0.5)
         y += 0.075 * H * 0.12
@@ -510,11 +576,11 @@ def render_chapter_card(film_title: str, chapter: str, subtitle: str | None, W: 
     bx = sh + (w - chw) / 2
     c.drawPath(rrect(bx, y, bx + chw, y + chh, 0.006 * H), fill("#b3261e"))
     c.drawPath(rrect(bx, y, bx + chw, y + chh, 0.006 * H), stroke("#f0c060", 0.0015 * H, 0.8))
-    c.drawString(chapter, bx + (chw - f_ch.measureText(chapter)) / 2, y + chh * 0.5 + 0.038 * H * 0.36, f_ch,
+    draw_string(c, chapter, bx + (chw - measure(f_ch, chapter)) / 2, y + chh * 0.5 + 0.038 * H * 0.36, f_ch,
                  fill("#ffffff"))
     y += chh + gap
     if subtitle:
-        c.drawString(subtitle, sh + (w - f_sub.measureText(subtitle)) / 2, y + 0.034 * H * 0.95, f_sub, fill(YELLOW))
+        draw_string(c, subtitle, sh + (w - measure(f_sub, subtitle)) / 2, y + 0.034 * H * 0.95, f_sub, fill(YELLOW))
     return s.makeImageSnapshot()
 
 
@@ -548,6 +614,24 @@ def _rule_tokens(text_: str) -> list[tuple[str, bool, bool]]:
         hot = bool(_KW.fullmatch(part))
         if hot:
             part = part[1:-1]
+        if any("฀" <= ch <= "๿" for ch in part):
+            # tiếng Thái: mảnh ICU; mảnh viết liền với mảnh trước (không có dấu cách) -> dán liền (glue)
+            from .. import lang
+            gap_before = part[:1].isspace()
+            first = True
+            for s in lang.segments(part):
+                w = s.strip()
+                if not w:
+                    gap_before = True
+                    continue
+                if first:      # như tiếng Việt: từ khoá không dán vào trước; chữ thường dán nếu không có dấu cách
+                    glue = bool(out) and not hot and not gap_before
+                else:
+                    glue = not gap_before
+                out.append((w, hot, glue))
+                gap_before = s != s.rstrip()
+                first = False
+            continue
         for i, w in enumerate(part.split()):
             # dấu câu dính liền từ khoá trước (vd "*không có bóng*." -> "bóng" + "." không có khoảng trắng)
             glue = i == 0 and not hot and bool(out) and not part[0].isspace()
@@ -559,11 +643,11 @@ Token = tuple[str, bool, bool]
 
 
 def _layout_tokens(toks: list[Token], f: skia.Font, maxw: float) -> list[list[Token]]:
-    space = f.measureText(" ")
+    space = measure(f, " ")
     lines: list[list[Token]] = [[]]
     cur = 0.0
     for w, hot, glue in toks:
-        ww = f.measureText(w)
+        ww = measure(f, w)
         gap = 0.0 if (glue or not lines[-1]) else space
         if lines[-1] and not glue and cur + gap + ww > maxw:
             lines.append([])
@@ -574,19 +658,19 @@ def _layout_tokens(toks: list[Token], f: skia.Font, maxw: float) -> list[list[To
 
 
 def _tokens_width(ln: list[Token], f: skia.Font) -> float:
-    space = f.measureText(" ")
-    return sum(f.measureText(w) + (0.0 if (g or i == 0) else space) for i, (w, _, g) in enumerate(ln))
+    space = measure(f, " ")
+    return sum(measure(f, w) + (0.0 if (g or i == 0) else space) for i, (w, _, g) in enumerate(ln))
 
 
 def _draw_tokens(c: skia.Canvas, ln: list[Token], x: float, y: float, f: skia.Font, col: str, hot_col: str,
                  a: float = 1.0) -> float:
-    space = f.measureText(" ")
+    space = measure(f, " ")
     x0 = x
     for i, (wd, hot, glue) in enumerate(ln):
         if i and not glue:
             x += space
-        c.drawString(wd, x, y, f, fill(hot_col if hot else col, a))
-        x += f.measureText(wd)
+        draw_string(c, wd, x, y, f, fill(hot_col if hot else col, a))
+        x += measure(f, wd)
     return x - x0
 
 
@@ -723,7 +807,7 @@ def render_rule_paper(title: str, note: str | None, rules: list[str], W: int, H:
         for i in range(int((ph - top) / lh) - 1):
             ln = " ".join(rng.choice(["do", "not", "open", "the", "door", "after", "anyone", "calls", "your", "name",
                                       "never", "answer", "look", "mirror", "lights", "off"]) for _ in range(rng.randint(4, 8)))
-            c.drawString(ln, tx, yy, fb, fill("#1f3f8a", 0.05))
+            draw_string(c, ln, tx, yy, fb, fill("#1f3f8a", 0.05))
             yy += lh
         c.restore()
     # tiêu đề + ghi chú
@@ -860,7 +944,7 @@ def render_counter_box(label: str, H: int, scale: float = 1.0) -> tuple[skia.Ima
         lines = wrap_text(_upper(label), fl, w - pad * 2 - 0.04 * k, 2)
     y = pad + 0.012 * k
     for ln in lines:
-        c.drawString(ln, pad + 0.04 * k, y, fl, fill("#c9ced4"))
+        draw_string(c, ln, pad + 0.04 * k, y, fl, fill("#c9ced4"))
         y += fl.getSize() * 1.2
     return s.makeImageSnapshot(), {"x": pad, "y": h - pad * 1.1, "size": 0.074 * k, "unit_size": 0.02 * k, "w": w,
                                    "h": h}
@@ -900,8 +984,8 @@ def cctv_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
     m = 0.035 * H
 
     def label_text(c: skia.Canvas, s: str, x: float, y: float, f: skia.Font, p: skia.Paint) -> None:
-        c.drawString(s, x + H * 0.0016, y + H * 0.0016, f, shadow)
-        c.drawString(s, x, y, f, p)
+        draw_string(c, s, x + H * 0.0016, y + H * 0.0016, f, shadow)
+        draw_string(c, s, x, y, f, p)
 
     def draw(layer: Layer, c: skia.Canvas, t: float, a: float) -> None:
         img = layer.images
@@ -947,7 +1031,7 @@ def cctv_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
         if ts0 is not None:
             ts = ts0 + timedelta(seconds=int(t) if tick else 0)
             s = ts.strftime("%d-%m-%Y %H:%M:%S")
-            tw = f_ts.measureText(s)
+            tw = measure(f_ts, s)
             x = (W / 2 if split else W) - m - tw
             label_text(c, s, x, H - m - 0.004 * H, f_ts, fill("#e6e8ea", a))
         # ---- hộp đếm người
@@ -971,8 +1055,8 @@ def cctv_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
                 c.drawImage(ci, 0, 0, LIN, skia.Paint(Alphaf=a))
                 if n is not None:
                     fn = font(bm["size"], "extrabold")
-                    c.drawString(str(n), bm["x"], bm["y"], fn, fill("#ffffff", a))
-                    c.drawString(unit, bm["x"] + fn.measureText(str(n)) + bm["unit_size"] * 0.4, bm["y"],
+                    draw_string(c, str(n), bm["x"], bm["y"], fn, fill("#ffffff", a))
+                    draw_string(c, unit, bm["x"] + measure(fn, str(n)) + bm["unit_size"] * 0.4, bm["y"],
                                  font(bm["unit_size"], "semibold"), fill("#c9ced4", a))
                 if flash:
                     c.drawPath(rrect(1, 1, big_w - 1, bm["h"] - 1, 0.0075 * H * 2.5), stroke("#e0262b", 0.006 * H * 2.5, a))
@@ -985,8 +1069,8 @@ def cctv_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
                 if n is not None:
                     fn = font(meta["size"], "extrabold")
                     sn = str(n)
-                    c.drawString(sn, x + meta["x"], y + meta["y"], fn, fill("#ffffff", a))
-                    c.drawString(unit, x + meta["x"] + fn.measureText(sn) + meta["unit_size"] * 0.4, y + meta["y"],
+                    draw_string(c, sn, x + meta["x"], y + meta["y"], fn, fill("#ffffff", a))
+                    draw_string(c, unit, x + meta["x"] + measure(fn, sn) + meta["unit_size"] * 0.4, y + meta["y"],
                                  font(meta["unit_size"], "semibold"), fill("#c9ced4", a))
                 if flash:
                     c.drawPath(rrect(x + 1, y + 1, x + meta["w"] - 1, y + meta["h"] - 1, 0.0075 * H),
@@ -1008,7 +1092,7 @@ def _avatar_color(name: str) -> str:
 def _status_bar(c: skia.Canvas, l: float, t: float, r: float, s: float, time_s: str, col: str) -> None:
     """Thanh trạng thái: giờ trái, sóng + pin phải. s = bề rộng màn hình."""
     f = font(s * 0.042, "semibold")
-    c.drawString(nfc(time_s), l + s * 0.09, t + s * 0.075, f, fill(col))
+    draw_string(c, nfc(time_s), l + s * 0.09, t + s * 0.075, f, fill(col))
     x = r - s * 0.2
     for i in range(4):
         bh = s * (0.012 + i * 0.006)
@@ -1104,7 +1188,7 @@ def _bubble_image(text_: str, me: bool, maxw: float, H: int, cols: dict[str, str
     f = font(0.021 * H, "regular")
     lines = wrap_text(text_, f, maxw - 0.03 * H)
     lh = 0.021 * H * 1.32
-    tw = max(f.measureText(ln) for ln in lines) if lines else 0
+    tw = max(measure(f, ln) for ln in lines) if lines else 0
     pad_x, pad_y = 0.015 * H, 0.011 * H
     w, h = tw + pad_x * 2, lh * len(lines) + pad_y * 2 - 0.021 * H * 0.3
     s, c = _surface(w, h)
@@ -1117,7 +1201,7 @@ def _bubble_image(text_: str, me: bool, maxw: float, H: int, cols: dict[str, str
     c.drawRRect(rr, fill(cols["bubble_out"] if me else cols["bubble_in"]))
     y = pad_y + 0.021 * H * 0.95
     for ln in lines:
-        c.drawString(ln, pad_x, y, f, fill(cols["text"]))
+        draw_string(c, ln, pad_x, y, f, fill(cols["text"]))
         y += lh
     return s.makeImageSnapshot()
 
@@ -1159,13 +1243,13 @@ def phone_chat_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
         nc.drawPath(rrect(sw * 0.035, sw * 0.04, sw * 0.035 + ic, sw * 0.04 + ic, ic * 0.25), fill("#4fa35a"))
         nc.drawPath(rrect(sw * 0.035 + ic * 0.2, sw * 0.04 + ic * 0.25, sw * 0.035 + ic * 0.8, sw * 0.04 + ic * 0.68,
                           ic * 0.2), fill("#ffffff"))
-        nc.drawString("MESSAGES", sw * 0.035 + ic + sw * 0.03, sw * 0.08, font(sw * 0.032, "semibold"), fill("#b9bcc6"))
+        draw_string(nc, "MESSAGES", sw * 0.035 + ic + sw * 0.03, sw * 0.08, font(sw * 0.032, "semibold"), fill("#b9bcc6"))
         text(nc, "now", nw - sw * 0.04, sw * 0.08, font(sw * 0.03, "regular"), "#9a9da8", align="r")
-        nc.drawString(nfc(str(notif.get("sender") or name)), sw * 0.035, sw * 0.155, font(sw * 0.042, "bold"),
+        draw_string(nc, nfc(str(notif.get("sender") or name)), sw * 0.035, sw * 0.155, font(sw * 0.042, "bold"),
                       fill("#ffffff"))
         tl = wrap_text(str(notif.get("text") or ""), font(sw * 0.038, "regular"), nw - sw * 0.07, 2)
         for i, ln in enumerate(tl[:2]):
-            nc.drawString(ln, sw * 0.035, sw * 0.205 + i * sw * 0.048, font(sw * 0.038, "regular"), fill("#e6e8ee"))
+            draw_string(nc, ln, sw * 0.035, sw * 0.205 + i * sw * 0.048, font(sw * 0.038, "regular"), fill("#e6e8ee"))
         images = {"base": base.makeImageSnapshot(), "notif": ns.makeImageSnapshot()}
         npos = (g["sl"] + (sw - nw) / 2, g["st"] + sw * 0.72)
         if hand:
@@ -1211,8 +1295,8 @@ def phone_chat_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
     c.drawCircle(ax + ar * 0.72, cy + ar * 0.72, ar * 0.22, fill("#3cb44b"))
     c.drawCircle(ax + ar * 0.72, cy + ar * 0.72, ar * 0.22, stroke("#16171b", ar * 0.08))
     fname = fit_font(name, "bold", sw * 0.048, sw * 0.5)
-    c.drawString(name, ax + ar * 1.5, cy - sw * 0.004, fname, fill("#ffffff"))
-    c.drawString(status, ax + ar * 1.5, cy + sw * 0.045, font(sw * 0.033, "regular"), fill("#8f939c"))
+    draw_string(c, name, ax + ar * 1.5, cy - sw * 0.004, fname, fill("#ffffff"))
+    draw_string(c, status, ax + ar * 1.5, cy + sw * 0.045, font(sw * 0.033, "regular"), fill("#8f939c"))
     # icon gọi (chung chung)
     gx = g["sr"] - sw * 0.1
     c.drawCircle(gx, cy, sw * 0.022, stroke("#2e7cf6", sw * 0.008))
@@ -1226,7 +1310,7 @@ def phone_chat_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
     c.drawLine(pcx, pcy - sw * 0.016, pcx, pcy + sw * 0.016, stroke("#9aa0aa", sw * 0.007))
     c.drawPath(rrect(g["sl"] + sw * 0.13, pcy - sw * 0.04, g["sr"] - sw * 0.14, pcy + sw * 0.04, sw * 0.04),
                fill("#24262c"))
-    c.drawString("Message…", g["sl"] + sw * 0.16, pcy + sw * 0.013, font(sw * 0.036, "regular"), fill("#737882"))
+    draw_string(c, "Message…", g["sl"] + sw * 0.16, pcy + sw * 0.013, font(sw * 0.036, "regular"), fill("#737882"))
     sx = g["sr"] - sw * 0.075
     c.drawCircle(sx, pcy, sw * 0.038, fill("#2e7cf6"))
     c.drawPath(poly([(sx - sw * 0.016, pcy - sw * 0.018), (sx + sw * 0.02, pcy), (sx - sw * 0.016, pcy + sw * 0.018),
@@ -1341,19 +1425,19 @@ def phone_bank_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
     wv.quadTo(lx + lr * 0.7, lcy - lr * 0.45, lx + lr, lcy + lr * 0.05)
     wv.quadTo(lx + lr * 1.3, lcy + lr * 0.5, lx + lr * 1.65, lcy - lr * 0.1)
     c.drawPath(wv, stroke("#1e5fd0", lr * 0.22))
-    c.drawString(bank, lx + lr * 2.5, lcy + sw * 0.016, fit_font(bank, "bold", sw * 0.046, sw * 0.65), fill("#ffffff"))
-    c.drawString("Checking account", lx, g["st"] + sw * 0.34, font(sw * 0.036, "semibold"), fill("#dbe8ff"))
+    draw_string(c, bank, lx + lr * 2.5, lcy + sw * 0.016, fit_font(bank, "bold", sw * 0.046, sw * 0.65), fill("#ffffff"))
+    draw_string(c, "Checking account", lx, g["st"] + sw * 0.34, font(sw * 0.036, "semibold"), fill("#dbe8ff"))
     acct = nfc(str(d.get("account_masked") or "•••• •••• 2468"))
-    c.drawString(acct, lx, g["st"] + sw * 0.39, font(sw * 0.036, "regular"), fill("#dbe8ff"))
-    c.drawString("Available balance", lx, g["st"] + sw * 0.49, font(sw * 0.034, "regular"), fill("#e6efff"))
+    draw_string(c, acct, lx, g["st"] + sw * 0.39, font(sw * 0.036, "regular"), fill("#dbe8ff"))
+    draw_string(c, "Available balance", lx, g["st"] + sw * 0.49, font(sw * 0.034, "regular"), fill("#e6efff"))
     bal = nfc(str(d.get("balance") or "$1,250.00"))
-    c.drawString(bal, lx, g["st"] + sw * 0.6, fit_font(bal, "extrabold", sw * 0.1, sw * 0.84), fill("#ffffff"))
-    c.drawString(holder, lx, g["st"] + sw * 0.68, font(sw * 0.034, "semibold"), fill("#e6efff"))
+    draw_string(c, bal, lx, g["st"] + sw * 0.6, fit_font(bal, "extrabold", sw * 0.1, sw * 0.84), fill("#ffffff"))
+    draw_string(c, holder, lx, g["st"] + sw * 0.68, font(sw * 0.034, "semibold"), fill("#e6efff"))
     # danh sách giao dịch
     y = hy1 + sw * 0.03
     c.drawPath(rrect(g["sl"] + sw * 0.03, y, g["sr"] - sw * 0.03, g["sb"] - sw * 0.04, sw * 0.04), fill("#ffffff"))
     y += sw * 0.085
-    c.drawString("Recent transactions", lx, y, font(sw * 0.042, "bold"), fill("#1d2433"))
+    draw_string(c, "Recent transactions", lx, y, font(sw * 0.042, "bold"), fill("#1d2433"))
     tx_list = d.get("transactions") or [
         {"label": "Transfer out", "amount": "-$50.00", "date": "03/14 02:13"},
         {"label": "Night shift pay", "amount": "+$450.00", "date": "03/10 08:00"},
@@ -1377,9 +1461,9 @@ def phone_bank_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
                       (lx + ic - ic * 0.45, y + rowh * 0.45), (lx + ic + ic * 0.45, y + rowh * 0.45)])
         c.drawPath(arrow, fill("#d0302a" if neg else "#2f9a4a"))
         lab = nfc(str(txn.get("label") or ""))
-        c.drawString(lab, lx + ic * 2.7, y + rowh * 0.42, fit_font(lab, "semibold", sw * 0.038, sw * 0.42), fill("#1d2433"))
+        draw_string(c, lab, lx + ic * 2.7, y + rowh * 0.42, fit_font(lab, "semibold", sw * 0.038, sw * 0.42), fill("#1d2433"))
         if txn.get("date"):
-            c.drawString(nfc(str(txn["date"])), lx + ic * 2.7, y + rowh * 0.72, f_dt, fill("#8a92a3"))
+            draw_string(c, nfc(str(txn["date"])), lx + ic * 2.7, y + rowh * 0.72, f_dt, fill("#8a92a3"))
         text(c, amt, g["sr"] - sw * 0.08, y + rowh * 0.5, f_amt, "#d0302a" if neg else "#2f9a4a", align="r")
         c.drawLine(lx, y + rowh * 0.95, g["sr"] - sw * 0.08, y + rowh * 0.95, stroke("#e6e9ef", max(1.0, sw * 0.003)))
         y += rowh
@@ -1628,7 +1712,7 @@ def map_card_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
     c.drawPath(card, stroke("#b9ad94", max(1.0, H / 800)))
     # tiêu đề
     title = nfc(ov.title or "Incident area")
-    c.drawString(title, cx0 + 0.03 * W, cy0 + 0.075 * H, fit_font(title, "extrabold", 0.045 * H, cw * 0.7), fill("#1f2328"))
+    draw_string(c, title, cx0 + 0.03 * W, cy0 + 0.075 * H, fit_font(title, "extrabold", 0.045 * H, cw * 0.7), fill("#1f2328"))
     if ov.subtitle:
         spaced_text(c, _upper(ov.subtitle), cx0 + 0.03 * W, cy0 + 0.115 * H, font(0.018 * H, "semibold"), "#7a7266",
                     0.003 * H)
@@ -1641,10 +1725,10 @@ def map_card_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
     c.drawLine(mx, my, lx, ly + 0.01 * H, stroke("#d0302a", 0.003 * H,
                                                 PathEffect=skia.DashPathEffect.Make([0.01 * H, 0.008 * H], 0)))
     fl = font(0.026 * H, "extrabold")
-    tw = fl.measureText(mlabel)
+    tw = measure(fl, mlabel)
     tx = lx if lx > mx else lx - tw
     c.drawPath(rrect(tx - 0.01 * H, ly - 0.032 * H, tx + tw + 0.01 * H, ly + 0.012 * H, 0.006 * H), fill("#fff8ec", 0.95))
-    c.drawString(mlabel, tx, ly, fl, fill("#d0302a"))
+    draw_string(c, mlabel, tx, ly, fl, fill("#d0302a"))
     c.drawCircle(mx, my, 0.016 * H, fill("#ffffff"))
     c.drawCircle(mx, my, 0.011 * H, fill("#d0302a"))
     tag = d.get("tag")
@@ -1738,7 +1822,7 @@ def timeline_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
         images[f"f{i}"] = _faceless_figure(fw, fh, "#33363f", "#d9b44a", hl)
         lab = nfc(str(it.get("label") or ""))
         f = fit_font(lab, "extrabold", 0.024 * H, spacing * 0.86)
-        tw = f.measureText(lab) + 0.03 * H
+        tw = measure(f, lab) + 0.03 * H
         ts, tc = _surface(tw, 0.05 * H)
         tc.drawPath(rrect(0, 0, tw, 0.05 * H, 0.008 * H), fill("#c8352e" if hl else "#efe5d0"))
         text(tc, lab, tw / 2, 0.025 * H + f.getSize() * 0.36, f, "#ffffff" if hl else "#1f2328", align="c")
@@ -1800,7 +1884,7 @@ def _knot_pill(total: int, left: int, caption: str, H: int) -> tuple[skia.Image,
     cap = _upper(caption)
     capw = spaced_width(cap, fcap, ph * 0.03)
     dots_w = total * dr * 2 + (total - 1) * gap
-    w = pad + ic * 2 + pad * 0.7 + dots_w + pad * 0.8 + fnum.measureText(num) + pad * 0.5 + capw + pad
+    w = pad + ic * 2 + pad * 0.7 + dots_w + pad * 0.8 + measure(fnum, num) + pad * 0.5 + capw + pad
     sh = 0.02 * H
     s, c = _surface(w + sh * 2, ph + sh * 2)
     c.translate(sh, sh)
@@ -1970,7 +2054,7 @@ def live_replay_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
     fh = font(ph * 0.4, "bold")
     ft = font(ph * 0.26, "extrabold")
     tagw = spaced_width(tag, ft, ph * 0.03) + ph * 0.5
-    w = ph * 0.15 + ph * 0.86 + ph * 0.3 + fh.measureText(handle) + ph * 0.35 + tagw + ph * 0.3
+    w = ph * 0.15 + ph * 0.86 + ph * 0.3 + measure(fh, handle) + ph * 0.35 + tagw + ph * 0.3
     sh = 0.02 * H
     s, c = _surface(w + sh * 2, ph + sh * 2)
     c.translate(sh, sh)
@@ -2011,11 +2095,11 @@ def live_replay_layer(ov: Overlay, W: int, H: int, end: float) -> Layer:
             s_ = f"{(sec // 3600) % 24:02d}:{(sec // 60) % 60:02d}:{sec % 60:02d}"
         else:
             s_ = nfc(ts)
-        tw = fts.measureText(s_)
+        tw = measure(fts, s_)
         tx, ty = W - mx - tw, my + ph / 2 + fts.getSize() * 0.36
         sp = _shadow_paint(0.6 * a, 0.006 * H)
-        cv.drawString(s_, tx + 0.002 * H, ty + 0.003 * H, fts, sp)
-        cv.drawString(s_, tx, ty, fts, fill("#ffffff", a))
+        draw_string(cv, s_, tx + 0.002 * H, ty + 0.003 * H, fts, sp)
+        draw_string(cv, s_, tx, ty, fts, fill("#ffffff", a))
         # thanh tiến độ đỏ dưới đáy
         u = max(0.0, min(1.0, t / max(end, 0.01)))
         pv = max(0.0, min(1.0, p0 + (p1 - p0) * u))
@@ -2130,8 +2214,8 @@ def timer_hud_layer(ov: Overlay, W: int, H: int, end: float, top: float) -> Laye
         tx, ty = x + sx + sh + 0.03 * H, y + sh + ch * 0.74
         gp = fill(col, 0.55 * a)
         gp.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 0.008 * H))
-        cv.drawString(val, tx, ty, ft, gp)
-        cv.drawString(val, tx, ty, ft, fill(col, a))
+        draw_string(cv, val, tx, ty, ft, gp)
+        draw_string(cv, val, tx, ty, ft, fill(col, a))
 
     return Layer(None, 0.1, end - 0.05, 0.3, 0.25, kind="hud_timer", draw_fn=draw, images={"card": img}, data=d)
 
@@ -2158,7 +2242,7 @@ def hex_warning_layer(ov: Overlay, W: int, H: int, end: float, top: float) -> La
     fl = font(0.022 * H, "extrabold")
     ftit = fit_font(title, "extrabold", 0.036 * H, 0.42 * H)
     fsub = font(0.02 * H, "bold")
-    tw = max(spaced_width(label, fl, 0.004 * H), ftit.measureText(title),
+    tw = max(spaced_width(label, fl, 0.004 * H), measure(ftit, title),
              spaced_width(f"{prefix} 000 {unit}", fsub, 0.002 * H))
     cw, ch = pad + hr * 2 + pad + tw + pad * 1.4, hr * 2 + pad * 1.4
     sh = 0.025 * H
@@ -2221,7 +2305,7 @@ def time_place_layer(ov: Overlay, W: int, H: int, end: float, top: float) -> Lay
     fm = font(ph * 0.4, "extrabold")
     fsub = font(0.018 * H, "bold")
     sample = f"{day}  |  {_fmt_hms(base) if base is not None else nfc(ts)}"
-    w = ph * 0.2 + ph * 0.7 + ph * 0.3 + fm.measureText(sample) + ph * 0.5
+    w = ph * 0.2 + ph * 0.7 + ph * 0.3 + measure(fm, sample) + ph * 0.5
     sh = 0.02 * H
     s, c = _surface(w + sh * 2, ph + 0.045 * H + sh * 2)
     c.translate(sh, sh)
@@ -2312,11 +2396,11 @@ def render_info_card(ov: Overlay, W: int, H: int) -> skia.Image:
         fl_ = font(0.026 * H, "bold" if last else "semibold")
         fv = font(0.034 * H if last else 0.028 * H, "extrabold" if last else "bold")
         colv = "#c8352e" if last else "#1f2328"
-        c.drawString(lab_s, pad + 0.004 * H, y, fl_, fill("#8a1d18" if last else "#4a4540"))
+        draw_string(c, lab_s, pad + 0.004 * H, y, fl_, fill("#8a1d18" if last else "#4a4540"))
         text(c, val, w - pad, y, fv, colv, align="r")
         if r.get("note"):
             y += 0.024 * H
-            c.drawString(nfc(str(r["note"])), pad + 0.004 * H, y, hand_font(0.019 * H, "regular"), fill("#8a8478"))
+            draw_string(c, nfc(str(r["note"])), pad + 0.004 * H, y, hand_font(0.019 * H, "regular"), fill("#8a8478"))
         y += row_h * 0.28
         if i < len(rows) - 1:
             c.drawLine(pad, y, w - pad, y, stroke("#cfc6b6", max(1.0, H / 1000),
@@ -2363,7 +2447,7 @@ def render_job_ad(ov: Overlay, W: int, H: int) -> skia.Image:
     _shop_icon(c, 0.04 * w, hh * 0.18, hh * 0.64)
     shop = _upper(d.get("shop") or "CONVENIENCE STORE")
     fs = fit_font(shop, "extrabold", hh * 0.3, w * 0.55)
-    c.drawString(shop, 0.04 * w + hh * 0.8, hh * 0.5 + fs.getSize() * 0.36, fs, fill("#1f2328"))
+    draw_string(c, shop, 0.04 * w + hh * 0.8, hh * 0.5 + fs.getSize() * 0.36, fs, fill("#1f2328"))
     bw24 = hh * 0.95
     bx = w - 0.04 * w - bw24
     c.drawPath(rrect(bx, hh * 0.27, bx + bw24, hh * 0.73, hh * 0.1), fill("#1f2328"))
@@ -2371,15 +2455,15 @@ def render_job_ad(ov: Overlay, W: int, H: int) -> skia.Image:
     title = _upper(ov.title or "NIGHT SHIFT CLERK WANTED")
     ft = font(0.062 * H, "extrabold")
     lines = balanced_wrap(title, ft, w * 0.86)
-    if any(ft.measureText(ln) > w * 0.88 for ln in lines):
-        ft = font(0.062 * H * w * 0.86 / max(ft.measureText(ln) for ln in lines), "extrabold")
+    if any(measure(ft, ln) > w * 0.88 for ln in lines):
+        ft = font(0.062 * H * w * 0.86 / max(measure(ft, ln) for ln in lines), "extrabold")
     y = hh + 0.085 * H
     for ln in lines:
         text(c, ln, w / 2, y, ft, "#1f2328", align="c")
         y += ft.getSize() * 1.15
     hours = nfc(ov.subtitle or "22:00 – 06:00")
     fh = font(0.04 * H, "bold")
-    tw = fh.measureText(hours)
+    tw = measure(fh, hours)
     cr = 0.018 * H
     cx = w / 2 - tw / 2 - cr * 1.4
     cy = y + 0.01 * H - fh.getSize() * 0.36
@@ -2390,7 +2474,7 @@ def render_job_ad(ov: Overlay, W: int, H: int) -> skia.Image:
     y += 0.07 * H
     sal = nfc(d.get("salary") or "$800 / month")
     fsal = fit_font(sal, "extrabold", 0.05 * H, w * 0.72)
-    sw_ = fsal.measureText(sal) + 0.06 * H
+    sw_ = measure(fsal, sal) + 0.06 * H
     sh_ = 0.08 * H
     c.drawPath(rrect(w / 2 - sw_ / 2, y, w / 2 + sw_ / 2, y + sh_, sh_ / 2), fill("#c8352e"))
     text(c, sal, w / 2, y + sh_ / 2 + fsal.getSize() * 0.36, fsal, "#ffffff", align="c")
@@ -2483,9 +2567,9 @@ def rule_list_layer(ov: Overlay, W: int, H: int, end: float, seed: int) -> Layer
 def render_watermark(text_: str, H: int) -> skia.Image:
     f = font(0.024 * H, "bold")
     text_ = nfc(text_)
-    w = f.measureText(text_) + 0.02 * H
+    w = measure(f, text_) + 0.02 * H
     s, c = _surface(w, 0.04 * H)
-    c.drawString(text_, 0.01 * H, 0.03 * H, f, fill("#ffffff", 0.42))
+    draw_string(c, text_, 0.01 * H, 0.03 * H, f, fill("#ffffff", 0.42))
     return s.makeImageSnapshot()
 
 

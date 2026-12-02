@@ -187,6 +187,9 @@ _WIN_FALLBACK = {
 }
 
 
+_TF_WEIGHT: dict[int, str] = {}          # uniqueID typeface -> độ đậm (để chọn đúng độ đậm Sarabun cho chữ Thái)
+
+
 @lru_cache(maxsize=16)
 def typeface(weight: str = "bold") -> skia.Typeface:
     cands = [FONTS / f for f in _FONT_FILES.get(weight, _FONT_FILES["bold"])]
@@ -195,6 +198,7 @@ def typeface(weight: str = "bold") -> skia.Typeface:
         if c.exists():
             tf = skia.Typeface.MakeFromData(skia.Data.MakeWithCopy(c.read_bytes()))
             if tf is not None:
+                _TF_WEIGHT[tf.uniqueID()] = weight
                 return tf
     log.warning("Không tìm thấy font %s — dùng font mặc định", weight)
     return skia.Typeface.MakeDefault()
@@ -211,38 +215,123 @@ def nfc(s: str) -> str:
     return unicodedata.normalize("NFC", s or "")
 
 
+# ---------------------------------------------------------------- chữ Thái (Sarabun + sắp chữ)
+# Be Vietnam Pro không có chữ Thái. Chuỗi có chữ Thái được vẽ bằng Sarabun cùng cỡ / độ đậm / nghiêng, qua
+# TextBlob.MakeFromShapedText (sắp chữ: dấu thanh nâng lên trên nguyên âm trên, dời dấu ở chữ cao…). Chuỗi không có
+# chữ Thái đi đúng đường cũ (drawString / measureText) -> hình phim tiếng Việt không đổi một pixel.
+_THAI_FILES = {"regular": "Sarabun-Regular.ttf", "semibold": "Sarabun-SemiBold.ttf",
+               "bold": "Sarabun-Bold.ttf", "extrabold": "Sarabun-ExtraBold.ttf"}
+_THAI_WIN = {"regular": "LeelawUI.ttf", "semibold": "LeelaUIb.ttf", "bold": "LeelaUIb.ttf", "extrabold": "LeelaUIb.ttf"}
+THAI_FONT_FILES = tuple(FONTS / f for f in _THAI_FILES.values())
+
+
+@lru_cache(maxsize=8)
+def thai_typeface(weight: str = "bold") -> skia.Typeface:
+    for c in (FONTS / _THAI_FILES.get(weight, _THAI_FILES["bold"]),
+              Path("C:/Windows/Fonts") / _THAI_WIN.get(weight, "LeelaUIb.ttf")):
+        if c.exists():
+            tf = skia.Typeface.MakeFromData(skia.Data.MakeWithCopy(c.read_bytes()))
+            if tf is not None:
+                return tf
+    log.warning("Không tìm thấy font tiếng Thái (Sarabun) — chữ Thái có thể hiện ô vuông")
+    return typeface(weight)
+
+
+def _thai_font(f: skia.Font) -> skia.Font:
+    weight = _TF_WEIGHT.get(f.getTypeface().uniqueID(), "bold")
+    g = skia.Font(thai_typeface(weight), f.getSize(), f.getScaleX(), f.getSkewX())
+    g.setEdging(f.getEdging())
+    g.setSubpixel(f.isSubpixel())
+    g.setEmbolden(f.isEmbolden())
+    return g
+
+
+def _has_thai(s: str) -> bool:
+    return bool(s) and any("\u0e00" <= ch <= "\u0e7f" for ch in s)
+
+
+@lru_cache(maxsize=4096)
+def _shaped(s: str, weight: str, size: float, scale_x: float, skew_x: float, embolden: bool):
+    g = skia.Font(thai_typeface(weight), size, scale_x, skew_x)
+    g.setEdging(skia.Font.Edging.kAntiAlias)
+    g.setSubpixel(True)
+    g.setEmbolden(embolden)
+    blob = skia.TextBlob.MakeFromShapedText(s, g)
+    return blob, g.getMetrics().fAscent      # gốc toạ độ blob đã sắp chữ = đỉnh dòng -> cộng ascent (âm)
+
+
+def make_blob(s: str, f: skia.Font) -> tuple[skia.TextBlob | None, float]:
+    """(blob, dy): vẽ bằng drawTextBlob(blob, x, y + dy) với y là baseline."""
+    if not _has_thai(s):
+        return skia.TextBlob.MakeFromString(s, f), 0.0
+    weight = _TF_WEIGHT.get(f.getTypeface().uniqueID(), "bold")
+    return _shaped(s, weight, round(f.getSize(), 3), f.getScaleX(), f.getSkewX(), f.isEmbolden())
+
+
+def measure(f: skia.Font, s: str) -> float:
+    """Bề rộng chuỗi (thay f.measureText). Sắp chữ Thái không đổi bước tiến (dấu có bề rộng 0)."""
+    if not _has_thai(s):
+        return f.measureText(s)
+    return _thai_font(f).measureText(s)
+
+
+def draw_string(c: skia.Canvas, s: str, x: float, y: float, f: skia.Font, paint: skia.Paint) -> None:
+    """Thay c.drawString: chuỗi có chữ Thái được sắp chữ + Sarabun."""
+    if not _has_thai(s):
+        c.drawString(s, x, y, f, paint)
+        return
+    blob, dy = make_blob(s, f)
+    if blob is not None:
+        c.drawTextBlob(blob, x, y + dy, paint)
+
+
+def _wrap_units(text: str) -> tuple[list[str], str]:
+    """(đơn vị ngắt dòng, chuỗi gốc): từ theo dấu cách (Việt) hoặc mảnh ICU (Thái)."""
+    from .. import lang
+    t = nfc(text)
+    return (lang.wrap_units(t) if _has_thai(t) else t.split()), t
+
+
+def _join(units: list[str], text: str) -> str:
+    if not _has_thai(text):
+        return " ".join(units)
+    from .. import lang
+    return lang.join_units(units, text)
+
+
 def wrap_text(text: str, f: skia.Font, max_w: float, max_lines: int | None = None) -> list[str]:
-    words = nfc(text).split()
-    lines: list[str] = []
-    cur = ""
+    words, src = _wrap_units(text)
+    lines: list[list[str]] = []
+    cur: list[str] = []
     for w in words:
-        t = (cur + " " + w).strip()
-        if f.measureText(t) <= max_w or not cur:
+        t = cur + [w]
+        if measure(f, _join(t, src)) <= max_w or not cur:
             cur = t
         else:
             lines.append(cur)
-            cur = w
+            cur = [w]
     if cur:
         lines.append(cur)
     if max_lines and len(lines) > max_lines:
         # gộp phần dư vào dòng cuối (người gọi nên tách đoạn trước)
-        lines = lines[:max_lines - 1] + [" ".join(lines[max_lines - 1:])]
-    return lines
+        lines = lines[:max_lines - 1] + [[u for ln in lines[max_lines - 1:] for u in ln]]
+    return [_join(ln, src) for ln in lines]
 
 
 def balanced_wrap(text: str, f: skia.Font, max_w: float) -> list[str]:
     """Ngắt tối đa 2 dòng, cân độ dài 2 dòng (đẹp hơn cho phụ đề)."""
-    words = nfc(text).split()
+    words, src = _wrap_units(text)
     if not words:
         return []
-    if f.measureText(" ".join(words)) <= max_w:
-        return [" ".join(words)]
+    whole = _join(words, src)
+    if measure(f, whole) <= max_w:
+        return [whole]
     best, best_score = None, 1e18
     for i in range(1, len(words)):
-        a, b = " ".join(words[:i]), " ".join(words[i:])
-        wa, wb = f.measureText(a), f.measureText(b)
+        a, b = _join(words[:i], src), _join(words[i:], src)
+        wa, wb = measure(f, a), measure(f, b)
         over = max(0.0, wa - max_w) + max(0.0, wb - max_w)
         score = over * 1000 + abs(wa - wb)
         if score < best_score:
             best, best_score = [a, b], score
-    return best or [" ".join(words)]
+    return best or [whole]

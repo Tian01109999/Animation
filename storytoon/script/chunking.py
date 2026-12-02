@@ -11,10 +11,30 @@ MAX_CHARS = 4200
 MIN_CHARS_BEFORE_CHAPTER_BREAK = 800
 
 _CHAPTER_RE = re.compile(
-    r"^\s*(#{1,6}\s+\S|(chương|chuong|chapter|phần|phan|hồi|hoi|tập|tap)\s+[\w\dIVXLC]+\b)",
+    r"^\s*(#{1,6}\s+\S|(chương|chuong|chapter|phần|phan|hồi|hoi|tập|tap)\s+[\w\dIVXLC]+\b"
+    r"|(บทที่|ตอนที่|ภาคที่)\s*[\d๐-๙IVXLC]+)",
     re.IGNORECASE,
 )
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?…])\s+")
+# tiếng Thái không dùng dấu chấm cuối câu: câu / cụm ngăn cách bằng khoảng trắng
+_THAI_SPLIT_RE = re.compile(r"\s+")
+
+
+def _is_thai(text: str) -> bool:
+    return any("฀" <= ch <= "๿" for ch in text)
+
+
+def _hard_cut(piece: str, max_chars: int) -> int:
+    """Vị trí cắt cứng <= max_chars: tiếng Thái cắt giữa hai từ (không tách dấu khỏi chữ gốc)."""
+    if not _is_thai(piece):
+        return max_chars
+    from .. import lang
+    pos = 0
+    for seg in lang.segments(piece):
+        if pos and pos + len(seg) > max_chars:
+            return pos
+        pos += len(seg)
+    return max_chars
 
 
 def is_chapter_heading(paragraph: str) -> bool:
@@ -34,7 +54,8 @@ def split_paragraphs(text: str) -> list[str]:
 def _split_long_paragraph(paragraph: str, max_chars: int) -> list[str]:
     out: list[str] = []
     cur = ""
-    for sent in _SENTENCE_SPLIT_RE.split(paragraph):
+    splitter = _THAI_SPLIT_RE if _is_thai(paragraph) else _SENTENCE_SPLIT_RE
+    for sent in splitter.split(paragraph):
         if cur and len(cur) + 1 + len(sent) > max_chars:
             out.append(cur)
             cur = sent
@@ -46,8 +67,9 @@ def _split_long_paragraph(paragraph: str, max_chars: int) -> list[str]:
     final: list[str] = []
     for piece in out:
         while len(piece) > max_chars:
-            final.append(piece[:max_chars])
-            piece = piece[max_chars:]
+            cut = _hard_cut(piece, max_chars)
+            final.append(piece[:cut])
+            piece = piece[cut:]
         if piece:
             final.append(piece)
     return final

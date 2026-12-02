@@ -7,7 +7,13 @@ from ..schema import Shot, Storyboard
 from . import vocab
 
 
+THAI_CHARS_PER_WORD = 4.4   # tiếng Thái viết liền: ~14 ký tự/giây ≈ 3.2 "từ"/giây như ước lượng tiếng Việt
+
+
 def count_words(text: str) -> int:
+    if any("฀" <= ch <= "๿" for ch in text or ""):
+        letters = sum(1 for ch in text if not ch.isspace())
+        return max(1, round(letters / THAI_CHARS_PER_WORD))
     return len(text.split())
 
 

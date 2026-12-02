@@ -37,6 +37,10 @@
   </div>
   <form class="newproject" id="new-project-form">
     <input type="text" id="new-project-name" placeholder="Tên project mới, vd: Bánh bao nửa đêm" maxlength="120">
+    <select id="new-project-lang" title="Ngôn ngữ kịch bản của project (cố định sau khi tạo)">
+      <option value="vi">🇻🇳 Tiếng Việt</option>
+      <option value="th">🇹🇭 Tiếng Thái</option>
+    </select>
     <button type="submit">➕ Tạo project</button>
   </form>
 </section>
@@ -74,11 +78,12 @@
     <h2>Kho hình ảnh và lồng tiếng</h2>
     <p class="muted">Hình ảnh chỉ lấy từ kho. AI chọn nhân vật/bối cảnh có sẵn; không tạo ảnh hoặc phần còn thiếu.</p>
     <div class="grid2">
-      <label>Bộ tạo giọng<select id="engine"></select></label>
       <label>Ngôn ngữ giọng đọc<select id="language"></select></label>
+      <label>Bộ tạo giọng (lọc danh sách)<select id="engine"></select></label>
     </div>
-    <p class="muted small">Ngôn ngữ lọc danh sách giọng đọc; không tự dịch kịch bản. Giọng bên dưới áp dụng theo vai và
-      giới tính nhân vật. Kho CapCut tiếng Thái hiện chỉ có giọng nữ; bạn vẫn có thể chọn giọng phù hợp cho vai nam.</p>
+    <p class="muted small">Mỗi ngôn ngữ có bộ giọng riêng, dùng cho các project của ngôn ngữ đó (ngôn ngữ chọn khi tạo
+      project). Mỗi vai chọn giọng từ CapCut hoặc Edge tuỳ ý — vd tiếng Thái: người kể và nhân vật nữ dùng CapCut,
+      nhân vật nam dùng Edge Niwat (kho CapCut tiếng Thái chỉ có giọng nữ). Ngôn ngữ không tự dịch kịch bản.</p>
     <div class="grid3">
       <label>Giọng người kể<select id="voice-narrator"></select></label>
       <label>Giọng nhân vật nam<select id="voice-male"></select></label>
@@ -111,7 +116,7 @@
 <section class="panel" role="tabpanel" data-panel="script">
   <p class="muted">Bấm Lưu kịch bản để lưu nội dung. Bấm Cập nhật phân cảnh để lưu nội dung hiện tại và tạo lại
     phân cảnh. Chỉ thực hiện khi bạn bấm nút; rời ô nhập không tự lưu hay cập nhật.</p>
-  <label>Kịch bản (tiếng Việt)
+  <label><span id="script-label">Kịch bản (tiếng Việt)</span>
     <textarea id="script-text" rows="18" spellcheck="false"
       placeholder="Dán kịch bản vào đây. Mỗi chương bắt đầu bằng 'Chương N'…"></textarea>
   </label>

@@ -47,10 +47,26 @@
     catch (e) { toast(e.message, true); }
     finally { if (btn) { btn.disabled = false; btn.classList.remove('spin'); } }
   }
+  // options: [{label, value, group?}] — có `group` thì gom thành <optgroup> (vd giọng CapCut / Edge)
+  function optionsHtml(options) {
+    const opt = o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`;
+    if (!options.some(o => o.group)) return options.map(opt).join('');
+    const groups = [];
+    options.forEach(o => {
+      const g = o.group || '';
+      let last = groups[groups.length - 1];
+      if (!last || last.name !== g) { last = { name: g, items: [] }; groups.push(last); }
+      last.items.push(o);
+    });
+    return groups.map(g => g.name ? `<optgroup label="${esc(g.name)}">${g.items.map(opt).join('')}</optgroup>`
+                                   : g.items.map(opt).join('')).join('');
+  }
   function fillSelect(sel, options, value) {
-    sel.innerHTML = options.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('');
+    sel.innerHTML = optionsHtml(options);
     if (value !== undefined && value !== null) sel.value = value;
   }
+  const LANG_BADGE = { th: '🇹🇭 TH', vi: '' };
+  function projectLang(name) { return (S.languages || {})[name] || 'vi'; }
   function setLog(el, lines) { el.textContent = lines.join('\n'); el.scrollTop = el.scrollHeight; }
 
   // ------------------------------------------------------------------ job nền
@@ -108,11 +124,14 @@
 
   // ------------------------------------------------------------------ project
   function renderProjects() {
-    $('#project-name').textContent = S.project || 'Chưa có project — tạo mới bên phải';
+    const badge = n => LANG_BADGE[projectLang(n)] ? `<span class="lang-badge">${LANG_BADGE[projectLang(n)]}</span>` : '';
+    $('#project-name').innerHTML = S.project ? esc(S.project) + badge(S.project)
+                                             : 'Chưa có project — tạo mới bên phải';
+    $('#script-label').textContent = projectLang(S.project) === 'th' ? 'Kịch bản (tiếng Thái)' : 'Kịch bản (tiếng Việt)';
     const menu = $('#project-menu');
     if (!S.projects.length) { menu.innerHTML = '<li class="empty">Chưa có project nào.</li>'; return; }
     menu.innerHTML = S.projects.map(n => `<li role="option" data-name="${esc(n)}" aria-label="${esc(n)}" class="${n === S.project ? 'active' : ''}">
-      <span>${esc(n)}</span>
+      <span>${esc(n)}${badge(n)}</span>
       <button type="button" class="project-trash" title="Xóa project ${esc(n)}" aria-label="Xóa project ${esc(n)}">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg></button></li>`).join('');
   }
@@ -152,6 +171,7 @@
       'Xóa vĩnh viễn project', async () => {
         const r = await api('DELETE', '/api/projects/' + encodeURIComponent(name));
         S.projects = r.projects;
+        if (r.languages) S.languages = r.languages;
         toast(`Đã xóa project “${name}” khỏi máy.`);
         if (name === S.project) selectProject(S.projects[0] || null); else renderProjects();
       });
@@ -179,10 +199,12 @@
     e.preventDefault();
     const input = $('#new-project-name');
     busy($('#new-project-form button'), async () => {
-      const r = await api('POST', '/api/projects', { name: input.value });
+      const language = $('#new-project-lang').value;
+      const r = await api('POST', '/api/projects', { name: input.value, language });
       input.value = '';
       S.projects = r.projects;
-      toast(`Đã tạo project ${r.name}.`);
+      if (r.languages) S.languages = r.languages;
+      toast(`Đã tạo project ${r.name}` + (language === 'th' ? ' (tiếng Thái).' : '.'));
       changeProject(r.name, () => showTab('script'));
     });
   });
@@ -308,8 +330,9 @@
     row.hidden = !c;
     if (!c) return;
     const vc = S.voiceCast;
-    $('#char-voice').innerHTML = `<option value="">Mặc định (AI chọn) — ${esc(c.auto)}</option>` +
-      vc.choices.map(o => `<option value="${esc(o.value)}" ${o.value === c.voice ? 'selected' : ''}>${esc(o.label)}</option>`).join('');
+    // giọng của ngôn ngữ project, gom nhóm CapCut / Edge
+    $('#char-voice').innerHTML = `<option value="">Mặc định (AI chọn) — ${esc(c.auto)}</option>` + optionsHtml(vc.choices);
+    $('#char-voice').value = c.voice || '';
     $('#char-voice').disabled = !!Object.keys(S.jobs).length;
     $('#char-voice-note').textContent = c.stale
       ? '⚠️ Giọng đã chọn không có trong bộ đọc / ngôn ngữ hiện tại — đang dùng mặc định. Hãy chọn lại.'
@@ -668,18 +691,23 @@
     fillSelect($('#voice-female'), v.choices, v.female);
     $('#sample-text').value = v.sample_text;
   }
-  async function loadSettings() {
-    const s = await api('GET', '/api/settings');
+  async function loadSettings(language) {
+    const s = await api('GET', '/api/settings' + (language ? '?language=' + encodeURIComponent(language) : ''));
     fillSelect($('#engine'), s.engines, s.engine);
     fillSelect($('#language'), s.languages, s.language);
     applyVoices(s);
     $('#rate').value = s.rate; $('#watermark').value = s.watermark;
   }
-  ['#engine', '#language'].forEach(id => $(id).addEventListener('change', async () => {
+  // Đổi ngôn ngữ: nạp bộ giọng đã lưu của ngôn ngữ đó (mỗi ngôn ngữ một bộ giọng + tốc độ riêng)
+  $('#language').addEventListener('change', async () => {
+    try { await loadSettings($('#language').value); } catch (e) { toast(e.message, true); }
+  });
+  // Đổi bộ lọc nguồn: chỉ lọc danh sách, giữ giọng đang chọn nếu còn trong danh sách
+  $('#engine').addEventListener('change', async () => {
     const b = voiceBody();
     const q = new URLSearchParams({ engine: b.engine, language: b.language, narrator: b.narrator, male: b.male, female: b.female });
     try { applyVoices(await api('GET', '/api/voices?' + q)); } catch (e) { toast(e.message, true); }
-  }));
+  });
   $('#sample-play').addEventListener('click', e => busy(e.currentTarget, async () => {
     const r = await api('POST', '/api/voice-preview', { ...voiceBody(), role: $('#sample-role').value });
     const a = $('#sample-audio');
@@ -1155,6 +1183,7 @@
     try { st = await api('GET', '/api/state'); }
     catch (e) { toast(e.message, true); return; }
     S.projects = st.projects; S.steps = st.steps; S.setupOk = st.setup_ok; S.todo = [...(st.todo || [])];
+    S.languages = st.languages || {};
     if (!st.setup_ok && st.todo.length) {
       const w = $('#setup-warning');
       w.innerHTML = '<b>Cần cài đặt:</b> ' + esc(st.todo.join(' · '));

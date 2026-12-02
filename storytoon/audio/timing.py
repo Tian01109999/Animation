@@ -76,51 +76,52 @@ def _tts_cfg(cfg: dict[str, Any] | None) -> dict[str, Any]:
     return dict(cfg.get("tts") or {})
 
 
-def build_voice_map(sb: Storyboard, tcfg: dict[str, Any], overrides: dict[str, str] | None = None
-                    ) -> dict[str, VoiceSpec]:
+def build_voice_map(sb: Storyboard, tcfg: dict[str, Any], overrides: dict[str, str] | None = None,
+                    language: str | None = None) -> dict[str, VoiceSpec]:
     """speaker id -> VoiceSpec. Mặc định dùng ĐÚNG giọng + tốc độ trong cài đặt (người kể / nam / nữ), không tự biến
     đổi. Chỉ khi tts.auto_vary = true mới lệch pitch/rate theo tuổi và khi trùng giọng — với CapCut việc lệch pitch
     làm bằng resample nên nghe như giọng khác / méo, vì vậy tắt mặc định.
+    `language`: ngôn ngữ project (None = tts.language). Mỗi vai lấy giọng từ cài đặt của ngôn ngữ đó
+    (voices.role_settings) — giọng có thể thuộc CapCut hoặc Edge.
     `overrides` (giọng chọn riêng trong tab Kho assets, đã lọc hợp lệ): nhân vật đó đọc đúng giọng đã chọn,
     tốc độ chung, không lệch cao độ."""
-    out = _build_voice_map_auto(sb, tcfg)
+    roles = voices.role_settings(tcfg, language)
+    out = _build_voice_map_auto(sb, tcfg, roles)
     if overrides:
-        rate = _fmt(_parse_pct(str(tcfg.get("rate", "+0%"))), "%")
+        rate = _fmt(_parse_pct(roles["rate"]), "%")
         for c in sb.characters:
             if overrides.get(c.id):
                 out[c.id] = VoiceSpec(overrides[c.id], rate, "+0Hz")
     return out
 
 
-def _build_voice_map_auto(sb: Storyboard, tcfg: dict[str, Any]) -> dict[str, VoiceSpec]:
+def _build_voice_map_auto(sb: Storyboard, tcfg: dict[str, Any], roles: dict[str, str]) -> dict[str, VoiceSpec]:
     if not tcfg.get('auto_vary', True):
-        base_rate = _parse_pct(str(tcfg.get("rate", "+0%")))
-        engine, language = tcfg.get('engine', 'edge'), tcfg.get('language', 'vi')
-        narrator = voices.selected(engine, language, tcfg.get('narrator_voice'))
-        defaults = {"male": voices.selected(engine, language, tcfg.get('default_male'), 'nam'),
-                    "female": voices.selected(engine, language, tcfg.get('default_female'), 'nu')}
+        base_rate = _parse_pct(roles["rate"])
+        language = roles["language"]
+        narrator = roles["narrator"]
+        defaults = {"male": roles["male"], "female": roles["female"]}
         rate = _fmt(base_rate, "%")
         out = {"narrator": VoiceSpec(narrator, rate, "+0Hz")}
         for c in sb.characters:
-            explicit = bool(tcfg.get('use_character_voices')) and voices.valid(c.voice, engine, language)
+            explicit = bool(tcfg.get('use_character_voices')) and voices.valid_any(c.voice, language)
             out[c.id] = VoiceSpec(c.voice if explicit else defaults.get(c.gender, narrator), rate, "+0Hz")
         return out
-    return _build_voice_map_varied(sb, tcfg)
+    return _build_voice_map_varied(sb, tcfg, roles)
 
 
-def _build_voice_map_varied(sb: Storyboard, tcfg: dict[str, Any]) -> dict[str, VoiceSpec]:
+def _build_voice_map_varied(sb: Storyboard, tcfg: dict[str, Any], roles: dict[str, str]) -> dict[str, VoiceSpec]:
     """(tts.auto_vary) Nhân vật trùng giọng gốc + cùng tuổi được lệch pitch để dễ phân biệt."""
-    base_rate = _parse_pct(str(tcfg.get("rate", "+0%")))
-    engine, language = tcfg.get('engine', 'edge'), tcfg.get('language', 'vi')
-    narrator = voices.selected(engine, language, tcfg.get('narrator_voice'))
-    defaults = {"male": voices.selected(engine, language, tcfg.get('default_male'), 'nam'),
-                "female": voices.selected(engine, language, tcfg.get('default_female'), 'nu')}
+    base_rate = _parse_pct(roles["rate"])
+    language = roles["language"]
+    narrator = roles["narrator"]
+    defaults = {"male": roles["male"], "female": roles["female"]}
     out = {"narrator": VoiceSpec(narrator, _fmt(base_rate, "%"), "+0Hz")}
     used: dict[tuple[str, int, int], int] = {}
     for c in sb.characters:
         # Generated storyboards may still carry old Edge IDs. Settings are authoritative;
-        # explicit character overrides are opt-in and must match engine AND language.
-        explicit = bool(tcfg.get('use_character_voices')) and voices.valid(c.voice, engine, language)
+        # explicit character overrides are opt-in and must match the language.
+        explicit = bool(tcfg.get('use_character_voices')) and voices.valid_any(c.voice, language)
         voice = c.voice if explicit else defaults.get(c.gender, narrator)
         d_rate, d_pitch = _AGE_TUNING.get(c.age, (0, 0))
         if not explicit:
@@ -158,13 +159,46 @@ SPLIT_SEARCH = 0.35        # tìm điểm cắt trong ±0.35 s quanh vị trí �
 SPLIT_VERSION = 1
 
 
-def continues(prev: Line, line: Line) -> bool:
-    """`line` là phần tiếp theo của cùng một câu với `prev` (cùng người nói, `prev` chưa kết câu)."""
-    return prev.speaker == line.speaker and not _SENTENCE_END.search(tts.normalize_text(prev.text))
+def continues(prev: Line, line: Line, ends: dict[int, bool] | None = None) -> bool:
+    """`line` là phần tiếp theo của cùng một câu với `prev` (cùng người nói, `prev` chưa kết câu).
+
+    `ends` (tiếng Thái — không dùng dấu chấm cuối câu): {id(câu): đã hết câu?} tính từ kịch bản gốc bằng
+    `sentence_ends`; câu không có trong bảng dùng dấu .!?… như tiếng Việt."""
+    if prev.speaker != line.speaker:
+        return False
+    if ends is not None and id(prev) in ends:
+        return not ends[id(prev)]
+    return not _SENTENCE_END.search(tts.normalize_text(prev.text))
+
+
+def sentence_ends(lines: list[Line], script_text: str | None) -> dict[int, bool]:
+    """Tiếng Thái: câu đã hết hay còn tiếp — tra vị trí từng câu (theo thứ tự) trong kịch bản gốc. Ngay sau câu là
+    dấu cách / xuống dòng / hết kịch bản -> hết câu (người Thái ngắt câu bằng khoảng trắng); ngay sau là chữ ->
+    câu bị AI cắt giữa chừng, đọc liền với mảnh sau. Câu không tìm thấy -> coi như hết câu (an toàn: có nghỉ)."""
+    from .. import lang
+    script = tts.normalize_text(script_text or "")
+    out: dict[int, bool] = {}
+    pos = 0
+    for ln in lines:
+        t = tts.normalize_text(ln.text)
+        if not t or not lang.is_thai(t):
+            continue
+        i = script.find(t, pos)
+        if i < 0:
+            i = script.find(t)
+        if i < 0:
+            out[id(ln)] = True
+            continue
+        end = i + len(t)
+        nxt = script[end:end + 1]
+        out[id(ln)] = (not nxt) or nxt.isspace() or bool(_SENTENCE_END.search(t))
+        pos = end
+    return out
 
 
 def _letters(text: str) -> int:
-    return max(1, sum(ch.isalnum() for ch in text))
+    # dấu Thái (nguyên âm trên/dưới, dấu thanh) không phải isalnum -> đếm thêm để chia âm thanh theo độ dài thật
+    return max(1, sum(ch.isalnum() or "ั" <= ch <= "๎" for ch in text))
 
 
 def split_points(x, sr: int, weights: list[int], search: float = SPLIT_SEARCH) -> list[int]:
@@ -218,24 +252,34 @@ def _piece_cached(path: Path, key: str) -> float | None:
     return float(data.get("duration") or 0.0) or None
 
 
-def _group_jobs(jobs: list[tuple[Line, "VoiceSpec", Path]]) -> list[list[int]]:
+def _group_jobs(jobs: list[tuple[Line, "VoiceSpec", Path]], ends: dict[int, bool] | None = None
+                ) -> list[list[int]]:
     groups: list[list[int]] = []
     for k, (ln, spec, _p) in enumerate(jobs):
         if groups:
             g = groups[-1]
             pl, ps, _ = jobs[g[-1]]
             chars = sum(len(jobs[i][0].text) for i in g) + len(ln.text)
-            if ps == spec and continues(pl, ln) and len(g) < GROUP_MAX_LINES and chars <= GROUP_MAX_CHARS:
+            if ps == spec and continues(pl, ln, ends) and len(g) < GROUP_MAX_LINES and chars <= GROUP_MAX_CHARS:
                 g.append(k)
                 continue
         groups.append([k])
     return groups
 
 
+def _join_fragments(lines: list[Line]) -> str:
+    """Ghép các mảnh của một câu: tiếng Việt nối bằng dấu cách; tiếng Thái viết liền (mảnh bị cắt giữa cụm chữ
+    không có dấu cách trong kịch bản gốc)."""
+    parts = [tts.normalize_text(ln.text) for ln in lines]
+    if any("฀" <= ch <= "๿" for p in parts for ch in p):
+        return "".join(parts)
+    return " ".join(parts)
+
+
 async def _synth_group(lines: list[Line], spec: "VoiceSpec", paths: list[Path], audio_dir: Path,
                        engine: tts.TTSEngine) -> list[float]:
     """Đọc cả câu một lần rồi cắt thành các mảnh (có cache theo nội dung cả câu)."""
-    joined = " ".join(tts.normalize_text(ln.text) for ln in lines)
+    joined = _join_fragments(lines)
     gkey = tts.cache_key(joined, spec.voice, spec.rate, spec.pitch, engine.name)
     keys = [f"{gkey}#{i}/{len(lines)}/s{SPLIT_VERSION}" for i in range(len(lines))]
     cached = [_piece_cached(p, k) for p, k in zip(paths, keys)]
@@ -253,22 +297,29 @@ async def _synth_group(lines: list[Line], spec: "VoiceSpec", paths: list[Path], 
 
 # ---------------------------------------------------------------- TTS song song
 async def _synth_all(jobs: list[tuple[Line, VoiceSpec, Path]], progress: Progress | None,
-                     engine: tts.TTSEngine | None = None) -> list[float]:
+                     engine: tts.TTSEngine | None = None, *,
+                     engine_for: Callable[[VoiceSpec], tts.TTSEngine] | None = None,
+                     ends: dict[int, bool] | None = None) -> list[float]:
+    """`engine`: ép một bộ đọc cho mọi câu; `engine_for(spec)`: bộ đọc theo từng giọng (giọng trộn CapCut + Edge)."""
     sem = asyncio.Semaphore(TTS_CONCURRENCY)
-    engine = engine or tts.get_engine()
+    if engine is None and engine_for is None:
+        engine = tts.get_engine()
+
+    def eng(spec: VoiceSpec) -> tts.TTSEngine:
+        return engine if engine is not None else engine_for(spec)
     done = 0
 
     async def one(line: Line, spec: VoiceSpec, path: Path) -> float:
         nonlocal done
         async with sem:
             d = await tts.synth_line_async(line.text, spec.voice, path, rate=spec.rate, pitch=spec.pitch,
-                                           engine=engine)
+                                           engine=eng(spec))
         done += 1
         if progress:
             progress(f"Lồng tiếng {done}/{len(jobs)}", done / max(1, len(jobs)))
         return d
 
-    groups = _group_jobs(jobs)
+    groups = _group_jobs(jobs, ends)
     out: list[float] = [0.0] * len(jobs)
 
     async def run(g: list[int]) -> None:
@@ -278,7 +329,7 @@ async def _synth_all(jobs: list[tuple[Line, VoiceSpec, Path]], progress: Progres
             return
         async with sem:
             ds = await _synth_group([jobs[i][0] for i in g], jobs[g[0]][1], [jobs[i][2] for i in g],
-                                    jobs[g[0]][2].parent, engine)
+                                    jobs[g[0]][2].parent, eng(jobs[g[0]][1]))
         for i, d in zip(g, ds):
             out[i] = d
         done += len(g)
@@ -347,17 +398,20 @@ def _is_scene_break(prev: Shot, shot: Shot, between: list[Shot]) -> bool:
 
 def story_pauses(sb: Storyboard, script_text: str | None) -> tuple[list[float], int]:
     """Khoảng nghỉ trước từng câu (thứ tự phim) và số câu đối chiếu được với kịch bản."""
+    from .. import lang
     from .paragraphs import line_paragraphs
 
     order = [(si, ln) for si, s in enumerate(sb.shots) for ln in s.lines]
     paras = line_paragraphs(script_text or "", [ln.text for _, ln in order])
+    # tiếng Thái không dùng dấu chấm cuối câu: hết câu / còn tiếp tra theo kịch bản gốc
+    ends = sentence_ends([ln for _, ln in order], script_text) if lang.is_thai(script_text) else None
     pauses: list[float] = []
     for k, (si, _ln) in enumerate(order):
         if k == 0:
             pauses.append(FILM_LEAD)
             continue
         pi = order[k - 1][0]
-        if continues(order[k - 1][1], order[k][1]):
+        if continues(order[k - 1][1], order[k][1], ends):
             # mảnh tiếp theo của cùng một câu: đọc liền — kể cả khi hình chuyển bối cảnh giữa câu
             # (vd "Con gái trong làng, trước đêm đi lấy chồng," [làng] → "nhất định phải đến ngôi miếu…" [miếu])
             pauses.append(PAUSE_CONTINUE)
@@ -433,37 +487,69 @@ def write_srt(sb: Storyboard, out: Path, *, width: int = 45) -> Path:
             if ln.start is None or ln.duration is None:
                 continue
             a = off + ln.start
-            text = "\n".join(textwrap.wrap(tts.normalize_text(ln.text), width)) or " "
+            text = "\n".join(_srt_wrap(tts.normalize_text(ln.text), width)) or " "
             blocks.append(f"{len(blocks) + 1}\n{_srt_time(a)} --> {_srt_time(a + ln.duration)}\n{text}\n")
     out.write_text("\n".join(blocks), encoding="utf-8")
     return out
 
 
+def _srt_wrap(text: str, width: int) -> list[str]:
+    """Tiếng Việt: textwrap như cũ. Tiếng Thái (viết liền): ngắt giữa các từ do ICU tách, không cắt giữa cụm chữ."""
+    from .. import lang
+    if not lang.is_thai(text):
+        return textwrap.wrap(text, width)
+    lines: list[list[str]] = []
+    cur: list[str] = []
+    units = lang.wrap_units(text)
+    for u in units:
+        if cur and len(lang.join_units(cur + [u], text)) > width:
+            lines.append(cur)
+            cur = [u]
+        else:
+            cur.append(u)
+    if cur:
+        lines.append(cur)
+    return [lang.join_units(ln, text) for ln in lines]
+
+
 def fill_timing(storyboard: Storyboard, project_dir: Path, cfg: dict[str, Any] | None = None, *,
                 progress: Progress | None = None, lipsync: bool = True,
-                script_text: str | None = None) -> Storyboard:
+                script_text: str | None = None, language: str | None = None) -> Storyboard:
     """Điền thời gian/âm thanh/viseme cho storyboard (sửa tại chỗ và trả về chính nó).
 
     Có `script_text` → khoảng nghỉ theo câu chuyện (câu / đoạn văn / đổi cảnh); không có → bố cục cũ.
+    `language`: ngôn ngữ project (None = tts.language) — chọn bộ giọng của ngôn ngữ đó; mỗi giọng đọc bằng đúng
+    bộ đọc của nó (CapCut hoặc Edge).
     """
+    from .. import lang as _lang
     project_dir = Path(project_dir)
     audio_dir = project_dir / "audio"
     lip_dir = project_dir / "lipsync"
     audio_dir.mkdir(parents=True, exist_ok=True)
     tcfg = _tts_cfg(cfg)
+    language = language or tcfg.get('language', 'vi')
     from .voice_cast import active as cast_voices
-    vmap = build_voice_map(storyboard, tcfg, cast_voices(project_dir, tcfg.get('engine', 'edge'),
-                                                         tcfg.get('language', 'vi')))
-    engine = tts.get_engine(tcfg.get('engine', 'edge'), language=tcfg.get('language', 'vi'))
+    vmap = build_voice_map(storyboard, tcfg, cast_voices(project_dir, tcfg.get('engine', 'edge'), language),
+                           language=language)
+    default_engine = tcfg.get('engine', 'edge')
+    engines: dict[str, tts.TTSEngine] = {}
+
+    def engine_for(spec: VoiceSpec) -> tts.TTSEngine:
+        name = voices.engine_of(spec.voice, language) or default_engine
+        if name not in engines:
+            engines[name] = tts.get_engine(name, language=language)
+        return engines[name]
 
     jobs: list[tuple[Line, VoiceSpec, Path]] = []
     for shot in storyboard.shots:
         shot.lines = [ln for ln in shot.lines if tts.normalize_text(ln.text)]
         for i, ln in enumerate(shot.lines):
             spec = _voice_for(ln.speaker, vmap)
-            jobs.append((ln, spec, audio_dir / _audio_name(shot, i, ln, spec, engine.name)))
+            jobs.append((ln, spec, audio_dir / _audio_name(shot, i, ln, spec, engine_for(spec).name)))
 
-    durations = tts.run_coro(_synth_all(jobs, progress, engine))
+    ends = (sentence_ends([j[0] for j in jobs], script_text)
+            if language == "th" or _lang.is_thai(script_text) else None)
+    durations = tts.run_coro(_synth_all(jobs, progress, engine_for=engine_for, ends=ends))
     for (ln, _spec, path), d in zip(jobs, durations):
         ln.audio = path.relative_to(project_dir).as_posix()
         ln.duration = round(d, 3)

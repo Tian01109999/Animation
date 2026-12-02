@@ -40,9 +40,17 @@ BESIDE_SHIFT = 0.05      # lệch ngang nhẹ về phía đầu để hai đầu
 STACK_LIFT = 0.55        # người trên nâng lên theo độ dày thân người dưới
 
 
+def _name(tok: str) -> str:
+    """Tên trong regex: ranh giới từ cho tên Latin/Việt, không ranh giới cho tên Thái (viết liền)."""
+    from .. import lang
+    return lang.name_pattern(tok)
+
+
 def _name_tokens(sb: Storyboard, cid: str) -> list[str]:
     c = sb.character(cid)
-    words = re.findall(r"\w+", (c.name if c and c.name else cid.replace("_", " ")))
+    from .. import lang
+    name = c.name if c and c.name else cid.replace("_", " ")
+    words = lang.WORD_TH.findall(name) if lang.is_thai(name) else re.findall(r"\w+", name)
     return [w for w in words if len(w) >= 2 and w.lower() not in TITLES]
 
 
@@ -54,7 +62,7 @@ def couple(sb: Storyboard, a: str, b: str) -> bool:
             continue
         own = f"{cx.name or ''} {cx.role or ''}"
         for tok in _name_tokens(sb, y):
-            if re.search(rf"{COUPLE.pattern}\s+(?:\S+\s+){{0,2}}?{re.escape(tok)}(?!\w)", own, re.I):
+            if re.search(rf"{COUPLE.pattern}\s+(?:\S+\s+){{0,2}}?{_name(tok)}", own, re.I):
                 return True
     return False
 
@@ -77,7 +85,7 @@ def _own(shot: Shot, sb: Storyboard, c: CharacterInShot) -> str:
     toks = _name_tokens(sb, c.id)
     for ln in shot.lines:
         for t in toks:
-            for m in re.finditer(rf"(?<!\w){re.escape(t)}(?!\w)", ln.text, re.I):
+            for m in re.finditer(_name(t), ln.text, re.I):
                 parts.append(ln.text[m.end(): m.end() + 50])
     return " ".join(parts)
 

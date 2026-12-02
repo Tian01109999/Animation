@@ -112,6 +112,8 @@ class Storyboard(BaseModel):
     characters: list[CharacterDef] = Field(default_factory=list)
     locations: list[LocationDef] = Field(default_factory=list)
     shots: list[Shot] = Field(default_factory=list)
+    # ngôn ngữ của project (projects/<p>/project.json), gán khi nạp — None = tiếng Việt. Không gửi cho AI.
+    language: str | None = None
 
     def character(self, cid: str) -> CharacterDef | None:
         return next((c for c in self.characters if c.id == cid), None)

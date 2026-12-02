@@ -47,6 +47,9 @@ h3 { font-size: 16px; }
 .project-trash:hover, .project-trash:focus-visible { background: #ef444425; color: #ff9494; outline: 1px solid #ef7070; }
 .newproject { display: flex; gap: 8px; flex: 1; min-width: 320px; max-width: 620px; }
 .newproject input { flex: 1; }
+.newproject select { width: auto; flex: 0 0 auto; }
+.lang-badge { margin-left: 8px; padding: 1px 6px; border-radius: 6px; font-size: 11px; font-weight: 600;
+  background: rgba(187, 238, 141, .15); color: var(--accent); vertical-align: middle; }
 
 /* ---- tab */
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 18px; overflow-x: auto; }

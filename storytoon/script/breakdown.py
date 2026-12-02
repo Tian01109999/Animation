@@ -115,16 +115,25 @@ def breakdown(
     provider_name: str = "ChatGPT",
     done_parts: Sequence[dict] = (),
     on_part: Callable[[int, int, dict], None] | None = None,
+    language: str = "vi",
 ) -> Storyboard:
     """Convert a script through ChatGPT, with an injectable text generator for tests.
 
     `done_parts`: storyboard dumps of chunks already finished in an earlier run (in order);
     those chunks are not sent again. `on_part(i, n, dump)` is called right after chunk i
     (0-based) finishes so the caller can save it and resume later.
+    `language`: ngôn ngữ kịch bản ("vi" | "th"). Tiếng Thái: prompt hệ thống riêng (system_prompt("th")), nhãn
+    chương / luật tiếng Thái.
     """
     if not script_text or not script_text.strip():
         raise BreakdownError("Kịch bản trống.")
     model = model or ""
+    if language == "th":
+        from ..chatgpt import generate as _gpt_generate
+        from .prompts import system_prompt
+        if generate_text is None or generate_text is _gpt_generate:
+            thai_system = system_prompt("th")
+            generate_text = lambda contents: _gpt_generate(contents, system=thai_system)  # noqa: E731
     kw = {"target_chars": chunk_chars, "max_chars": int(chunk_chars * 1.2)} if chunk_chars else {}
     chunks = split_script(script_text, **kw)
     n = len(chunks)
@@ -164,6 +173,7 @@ def breakdown(
             chapters_so_far=chapters,
             rules_so_far=rules,
             title=acc.title or None,
+            language=language,
         )
         part = breakdown_chunk(client, prompt, model=model, sleep=sleep, generate_text=generate_text,
                                provider_name=provider_name)

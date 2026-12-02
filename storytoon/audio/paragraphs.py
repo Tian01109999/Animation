@@ -16,7 +16,12 @@ MIN_SHARE = 0.5           # tỷ lệ từ trùng tối thiểu để coi là kh
 
 
 def _words(text: str) -> list[str]:
-    return _WORD.findall(unicodedata.normalize("NFC", text or "").lower())
+    t = unicodedata.normalize("NFC", text or "").lower()
+    if any("฀" <= ch <= "๿" for ch in t):
+        # tiếng Thái viết liền (và `\w` coi dấu Thái là ranh giới): từ do ICU tách (storytoon.lang)
+        from .. import lang
+        return [u for u in lang.wrap_units(t) if lang.WORD_TH.search(u)]
+    return _WORD.findall(t)
 
 
 def script_words(script_text: str) -> tuple[list[str], list[int]]:

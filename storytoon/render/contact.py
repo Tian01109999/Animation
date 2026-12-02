@@ -61,11 +61,13 @@ def _names(sb: Storyboard, cid: str) -> list[str]:
 
 
 def _name_re(names: list[str]) -> str:
-    return "(?:" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?!\w)"
+    """Mẫu tên có ranh giới từ (tên Thái: không ranh giới — lang.name_pattern)."""
+    from .. import lang
+    return "(?:" + "|".join(lang.name_pattern(n) for n in sorted(names, key=len, reverse=True)) + ")"
 
 
 def _mentions(text: str, names: list[str]) -> bool:
-    return bool(re.search(r"(?<!\w)" + _name_re(names), text, re.I))
+    return bool(re.search(_name_re(names), text, re.I))
 
 
 def _near(text: str, names: list[str], lying: bool) -> bool:
@@ -79,7 +81,7 @@ def _own_text(shot: Shot, cid: str, names: list[str]) -> str:
     c = next(x for x in shot.characters if x.id == cid)
     parts = [c.pose or ""]
     for ln in shot.lines:
-        for m in re.finditer(r"(?<!\w)" + _name_re(names), ln.text, re.I):
+        for m in re.finditer(_name_re(names), ln.text, re.I):
             parts.append(ln.text[m.end(): m.end() + 60])
     return " ".join(p for p in parts if p)
 

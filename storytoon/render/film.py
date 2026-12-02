@@ -14,6 +14,8 @@ from ..config import get
 from ..paths import ACTIONS, CHARACTERS, LOCATIONS
 from ..schema import Shot, Storyboard
 from . import contact, crowd, lie_pair, together
+
+TEXT_VERSION = 1      # cách vẽ chữ tiếng Thái (font, sắp chữ, ngắt dòng) — tăng khi đổi để dựng lại shot tiếng Thái
 from .encode import concat_videos, pick_encoder
 from .timing import shot_duration
 
@@ -128,6 +130,11 @@ def shot_hash(shot: Shot, sb: Storyboard, project_dir: Path, width: int, height:
                               for ln in sb.shots[j].lines]      # lời kể shot trước / sau quyết định giường
     if any(c.action == "sit" for c in shot.characters):
         payload["seat_v"] = 2        # seat="none" ở chỗ không có ghế vẽ sẵn -> vẽ ghế
+    if sb.language and sb.language != "vi":
+        # chữ tiếng Thái: font Sarabun + sắp chữ + ngắt dòng theo từ (chỉ khoá này với project không phải tiếng Việt)
+        from .skutil import THAI_FONT_FILES
+        payload["lang"] = [sb.language, TEXT_VERSION]
+        assets["thai_fonts"] = max([_mtime(p) for p in THAI_FONT_FILES] + [0.0])
     lp = lie_pair.pairs(shot, sb)
     if lp:
         # hai người nằm đè / nằm cạnh nhau: người thứ hai nằm cùng chiều sát người thứ nhất -> dựng lại shot này

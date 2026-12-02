@@ -243,6 +243,56 @@ tương ứng trong characters / locations (hoặc nằm trong danh sách đã b
 """
 
 
+_THAI_RULES = """\
+## 0. NGÔN NGỮ — KỊCH BẢN TIẾNG THÁI (ưu tiên hơn mọi ví dụ tiếng Việt bên dưới)
+The script is THAI. Keep narration / dialogue text verbatim in Thai; all on-screen text in Thai; technical fields \
+(pose, descriptions) in Vietnamese; ids romanized ascii snake_case.
+- lines[].text: GIỮ NGUYÊN VĂN tiếng Thái của kịch bản — không dịch, không phiên âm, không thêm dấu chấm / dấu phẩy, \
+không thêm hay bớt khoảng trắng bên trong mảnh.
+- Tiếng Thái không dùng dấu chấm cuối câu: câu / cụm ngăn cách bằng khoảng trắng. Mỗi shot = một cụm ngắn \
+khoảng 15-45 ký tự Thái. Câu dài: cắt ở khoảng trắng giữa các cụm; chỉ khi một cụm viết liền quá dài mới cắt \
+giữa cụm, và phải cắt giữa hai từ (không bao giờ tách dấu thanh / nguyên âm khỏi chữ gốc). Mảnh sau nối liền mảnh \
+trước như trong kịch bản — app đọc các mảnh liền thành một câu.
+- Chữ hiển thị bằng TIẾNG THÁI: subtitle (<= 40 ký tự Thái), title / subtitle của overlay (nametag, location_card, \
+time_card, chapter_card "บทที่ N", rule_card "กฎข้อที่ N", chữ trong cctv / phone_chat / rule_list / poster…), \
+CharacterDef.name, CharacterDef.role, LocationDef.name, Storyboard.title.
+- Trường kỹ thuật VẪN VIẾT BẰNG TIẾNG VIỆT: characters[].pose ("nằm dưới đất", "quỳ sát bên X, ôm lấy X", \
+"đỡ vai X"…), CharacterDef.description, LocationDef.description — app dùng từ khoá tiếng Việt để xếp người nằm, \
+ôm, đỡ, đi cùng, giường… tags giữ tiếng Anh.
+- id: ascii snake_case phiên âm Latin tên Thái ("สมชาย" → "somchai", "ศาลเจ้า" → "san_chao"); người kể ngôi thứ \
+nhất (ฉัน / ผม) xuất hiện trong khung → id "toi".
+- speaker: lời kể ngôi thứ nhất → "narrator"; thoại trong ngoặc “…” / "…" hoặc sau "พูดว่า / บอกว่า" → id nhân vật, \
+bỏ ngoặc và phần dẫn.
+
+"""
+
+# (đoạn trong SYSTEM_PROMPT tiếng Việt, thay thế cho bản tiếng Thái)
+_THAI_SUBS = (
+    ("chuyển kịch bản tiếng Việt thành", "chuyển kịch bản tiếng Thái thành"),
+    ("Convert the Vietnamese script", "Convert the Thai script"),
+    ("(khoảng 6-16 từ)", "(khoảng 15-45 ký tự Thái)"),
+    ("<= 12 từ, không ngoặc kép, viết hoa đầu câu", "<= 40 ký tự Thái, không ngoặc kép, viết bằng tiếng Thái"),
+    ('title = "Chương N"', 'title = "บทที่ N"'),
+    ('subtitle = "Luật số N"', 'subtitle = "กฎข้อที่ N"'),
+    ("name (tên hiển thị tiếng Việt có dấu)", "name (tên hiển thị bằng tiếng Thái)"),
+    ("LocationDef: name tiếng Việt", "LocationDef: name bằng tiếng Thái"),
+    ("title: tên phim ngắn gọn, hấp dẫn, tiếng Việt.", "title: tên phim ngắn gọn, hấp dẫn, bằng tiếng Thái."),
+)
+
+
+def system_prompt(language: str | None = None) -> str:
+    """Prompt hệ thống theo ngôn ngữ kịch bản. Tiếng Việt: đúng SYSTEM_PROMPT (không đổi một byte)."""
+    if language != "th":
+        return SYSTEM_PROMPT
+    text = SYSTEM_PROMPT
+    for old, new in _THAI_SUBS:
+        if old not in text:
+            raise RuntimeError(f"prompt tiếng Thái: không tìm thấy đoạn cần thay: {old!r}")
+        text = text.replace(old, new)
+    head, sep, rest = text.partition("## 1. ")
+    return head + _THAI_RULES + sep + rest
+
+
 def _known_characters_json(chars: Sequence[CharacterDef]) -> str:
     return json.dumps(
         [c.model_dump(include={"id", "name", "role", "gender", "age"}) for c in chars],
@@ -271,8 +321,10 @@ def build_chunk_prompt(
     chapters_so_far: int = 0,
     rules_so_far: int = 0,
     title: str | None = None,
+    language: str | None = None,
 ) -> str:
     """Prompt người dùng cho 1 đoạn kịch bản (chunk_index tính từ 0)."""
+    chapter_word, rule_word = ("บทที่", "กฎข้อที่") if language == "th" else ("Chương", "Luật số")
     parts: list[str] = []
     if chunk_count > 1:
         parts.append(
@@ -311,7 +363,7 @@ def build_chunk_prompt(
     if chapters_so_far or rules_so_far:
         parts.append(
             f"Đã có {chapters_so_far} chương và {rules_so_far} luật trước đó: chương tiếp theo là "
-            f"'Chương {chapters_so_far + 1}', luật tiếp theo là 'Luật số {rules_so_far + 1}'."
+            f"'{chapter_word} {chapters_so_far + 1}', luật tiếp theo là '{rule_word} {rules_so_far + 1}'."
         )
     parts.append("KỊCH BẢN:\n<<<\n" + chunk_text.strip() + "\n>>>")
     return "\n\n".join(parts)

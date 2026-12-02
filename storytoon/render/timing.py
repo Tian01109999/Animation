@@ -11,7 +11,11 @@ TAIL = 0.4
 
 
 def estimate_line_duration(text: str) -> float:
-    words = max(1, len((text or "").split()))
+    if any("฀" <= ch <= "๿" for ch in text or ""):
+        # tiếng Thái viết liền: ước lượng theo số ký tự (~4.4 ký tự ứng với 1 "từ" tiếng Việt)
+        words = max(1, round(sum(1 for ch in text if not ch.isspace()) / 4.4))
+    else:
+        words = max(1, len((text or "").split()))
     return round(0.32 * words + 0.35, 2)
 
 

@@ -240,7 +240,9 @@ def asset_current(p: str, selected: str) -> dict[str, Any]:
 def voice_cast_state(p: str) -> dict[str, Any]:
     """Giọng đọc của từng nhân vật (tab Kho assets): mặc định do AI + giọng chọn riêng."""
     from .audio import voice_cast
-    return voice_cast.state(_sb_or_none(p), pipeline.project(p).dir, dict(config.get('tts', {}) or {}))
+    pr = pipeline.project(p)
+    return voice_cast.state(_sb_or_none(p), pr.dir, dict(config.get('tts', {}) or {}),
+                            pipeline.project_language(pr))
 
 
 def voice_cast_set(p: str, body: dict[str, Any]) -> dict[str, Any]:
@@ -251,9 +253,9 @@ def voice_cast_set(p: str, body: dict[str, Any]) -> dict[str, Any]:
         raise ApiError('Không có nhân vật này trong storyboard.')
     tcfg = dict(config.get('tts', {}) or {})
     voice = str(body.get('voice') or '')
+    pr = pipeline.project(p)
     try:
-        voice_cast.set_voice(pipeline.project(p).dir, cid, voice or None, tcfg.get('engine', 'edge'),
-                             tcfg.get('language', 'vi'))
+        voice_cast.set_voice(pr.dir, cid, voice or None, tcfg.get('engine', 'edge'), pipeline.project_language(pr))
     except ValueError as exc:
         raise ApiError(str(exc)) from exc
     name = sb.character(cid).name
@@ -492,48 +494,85 @@ def _ckpt_stamp(p: str) -> int:
 
 
 # ======================================================================= cài đặt giọng đọc
+def _project_languages() -> dict[str, str]:
+    """{tên project: "vi" | "th"} — nhãn ngôn ngữ trên bộ chọn project."""
+    from . import lang
+    return {n: lang.project_language(pipeline.project(n).dir) for n in pipeline.list_projects()}
+
+
+VOICE_FILTERS = [('Tất cả nguồn (CapCut + Edge)', 'all'), ('Chỉ CapCut TTS', 'capcut'), ('Chỉ Microsoft Edge TTS', 'edge')]
+
+
 def _voice_state(engine: str, language: str, narrator: str | None, male: str | None, female: str | None
                  ) -> dict[str, Any]:
+    """Danh sách giọng của một ngôn ngữ — gộp CapCut + Edge (có nhóm), `engine` chỉ là bộ lọc nguồn hiển thị.
+    Giọng đang chọn không hợp lệ -> giọng đã lưu cho ngôn ngữ đó (hoặc mặc định)."""
     from .audio import voices
-    if engine not in dict((v, k) for k, v in voices.ENGINES):
-        engine = 'edge'
     if language not in voices.SAMPLES:
         language = 'vi'
-    return {"engine": engine, "language": language,
-            "choices": [{"label": label, "value": value} for label, value in voices.choices(engine, language)],
-            "narrator": voices.selected(engine, language, narrator),
-            "male": voices.selected(engine, language, male, 'nam'),
-            "female": voices.selected(engine, language, female, 'nu'),
-            "sample_text": voices.SAMPLES[language]}
+    flt = engine if engine in ('capcut', 'edge') else None
+    saved = voices.role_settings(dict(config.get('tts', {}) or {}), language)
+    choices = voices.all_choices(language, flt)
+    allowed = {c['value'] for c in choices}
+
+    def pick(voice: str | None, role: str, gender: str) -> str:
+        if voice in allowed:
+            return voice
+        if saved[role] in allowed:
+            return saved[role]
+        e = flt or voices.engine_of(saved[role], language) or 'edge'
+        return voices.default_voice(e, language, gender)
+    return {"engine": engine if engine in ('capcut', 'edge', 'all') else 'all', "language": language,
+            "choices": choices,
+            "narrator": pick(narrator, 'narrator', 'nam'), "male": pick(male, 'male', 'nam'),
+            "female": pick(female, 'female', 'nu'), "sample_text": voices.SAMPLES[language]}
 
 
-def settings_state() -> dict[str, Any]:
+def settings_state(language: str | None = None) -> dict[str, Any]:
     from .audio import voices
-    engine = config.get('tts.engine', 'edge')
-    state = _voice_state(engine if engine in ('edge', 'capcut') else 'edge', config.get('tts.language', 'vi'),
-                         config.get('tts.narrator_voice'), config.get('tts.default_male'),
-                         config.get('tts.default_female'))
-    state.update(engines=[{"label": a, "value": b} for a, b in voices.ENGINES],
+    tcfg = dict(config.get('tts', {}) or {})
+    language = language if language in voices.SAMPLES else tcfg.get('language', 'vi')
+    roles = voices.role_settings(tcfg, language)
+    state = _voice_state('all', language, roles['narrator'], roles['male'], roles['female'])
+    state.update(engines=[{"label": a, "value": b} for a, b in VOICE_FILTERS],
                  languages=[{"label": a, "value": b} for a, b in voices.LANGUAGES],
-                 rate=config.get('tts.rate') or '+0%', watermark=config.get('render.watermark') or 'StoryToon')
+                 rate=roles['rate'], watermark=config.get('render.watermark') or 'StoryToon')
     return state
 
 
 def save_settings(body: dict[str, Any]) -> str:
+    """Lưu giọng người kể / nam / nữ + tốc độ cho MỘT ngôn ngữ (tts.voices.<lang>); mỗi giọng thuộc CapCut hoặc Edge.
+    Ngôn ngữ chính cũ (tts.language, mặc định tiếng Việt) còn ghi khoá cũ narrator_voice / default_* / engine để
+    các project cũ giữ nguyên âm thanh khi giọng không đổi."""
     from .audio import voices
     if activity.busy():
         raise ApiError('Đợi tác vụ đang chạy hoàn tất trước khi đổi cài đặt giọng đọc.', 409)
-    eng, lang = str(body.get('engine', '')), str(body.get('language', ''))
+    lang = str(body.get('language', ''))
     nar, m, f = str(body.get('narrator', '')), str(body.get('male', '')), str(body.get('female', ''))
+    if lang not in voices.SAMPLES:
+        raise ApiError('Hãy chọn lại giọng phù hợp với ngôn ngữ.')
     try:
-        rt = voices.validate_settings(eng, lang, nar, m, f, str(body.get('rate', '+0%')))
+        rt = voices.validate_any(lang, nar, m, f, str(body.get('rate', '+0%')))
     except ValueError as exc:
         raise ApiError(str(exc)) from exc
     wm = str(body.get('watermark') or 'StoryToon')[:80]
-    account.save_settings({'library.style': 'cutout', 'image_provider': 'library', 'tts.narrator_voice': nar,
-                           'tts.engine': eng, 'tts.language': lang, 'tts.use_character_voices': False,
-                           'tts.default_male': m, 'tts.default_female': f, 'tts.rate': rt, 'render.watermark': wm})
-    return 'Đã lưu bộ đọc, ngôn ngữ và giọng. Lần chạy Âm thanh tiếp theo sẽ cập nhật theo lựa chọn mới.'
+    tcfg = dict(config.get('tts', {}) or {})
+    legacy_lang = tcfg.get('language', 'vi')
+    updates: dict[str, Any] = {'library.style': 'cutout', 'image_provider': 'library',
+                               'tts.use_character_voices': False, 'render.watermark': wm}
+    engines = {voices.engine_of(v, lang) for v in (nar, m, f)}
+    per_lang = (tcfg.get('voices') or {}) if isinstance(tcfg.get('voices'), dict) else {}
+    entry = {'narrator': nar, 'male': m, 'female': f, 'rate': rt}
+    if lang == legacy_lang:
+        updates.update({'tts.narrator_voice': nar, 'tts.default_male': m, 'tts.default_female': f, 'tts.rate': rt,
+                        'tts.engine': voices.engine_of(nar, lang), 'tts.language': lang})
+        if len(engines) > 1 or lang in per_lang:      # trộn nguồn (khoá cũ chỉ có một bộ đọc) hoặc đã có mục riêng
+            updates[f'tts.voices.{lang}'] = entry
+    else:
+        updates[f'tts.voices.{lang}'] = entry
+    account.save_settings(updates)
+    label = dict((b, a) for a, b in voices.LANGUAGES).get(lang, lang)
+    return (f'Đã lưu giọng {label}. Project {label.lower()} sẽ dùng giọng mới ở lần chạy Âm thanh tiếp theo.')
 
 
 _PREVIEW_LOCK = threading.Lock()
@@ -546,11 +585,14 @@ def voice_preview(body: dict[str, Any]) -> str:
     if role not in ('narrator', 'male', 'female'):
         raise ApiError('Vai nghe thử không hợp lệ.')
     voice = str(body.get(role, ''))
+    from .audio import voices
+    language = str(body.get('language', ''))
+    # giọng thuộc bộ đọc nào thì nghe thử bằng bộ đọc đó (giọng trộn CapCut + Edge)
+    engine = voices.engine_of(voice, language) or str(body.get('engine', ''))
     with _PREVIEW_LOCK:
         try:
             with activity.work():
-                output = get_preview(str(body.get('engine', '')), str(body.get('language', '')), voice,
-                                     str(body.get('rate', '+0%')))
+                output = get_preview(engine, language, voice, str(body.get('rate', '+0%')))
         except Exception as exc:  # noqa: BLE001
             raise ApiError(str(exc)) from exc
     return file_url(output)
@@ -592,6 +634,7 @@ def attach(app) -> None:
     def state():
         ok, todo = account.setup_status()
         return {"version": _version(), "setup_ok": ok, "todo": list(todo), "projects": pipeline.list_projects(),
+                "languages": _project_languages(),
                 "default_project": config.get('app.default_project', 'demo'), "steps": [
                     {"value": s, "label": pipeline.STEP_LABELS[s]} for s in pipeline.STEPS]}
 
@@ -642,8 +685,8 @@ def attach(app) -> None:
 
     # ---- cài đặt
     @api.get('/settings')
-    def settings():
-        return settings_state()
+    def settings(language: str = ''):
+        return settings_state(language or None)
 
     @api.get('/voices')
     def voices_for(engine: str, language: str, narrator: str = '', male: str = '', female: str = ''):
@@ -660,15 +703,18 @@ def attach(app) -> None:
     # ---- project
     @api.get('/projects')
     def projects():
-        return {"projects": pipeline.list_projects()}
+        return {"projects": pipeline.list_projects(), "languages": _project_languages()}
 
     @api.post('/projects')
     def project_new(body: dict):
         name = str(body.get('name') or '').strip()
         if not name:
             raise ApiError('Nhập tên project trước.')
-        pr = pipeline.new_project(name[:120])
-        return {"name": pr.name, "projects": pipeline.list_projects()}
+        language = str(body.get('language') or 'vi')
+        if language not in ('vi', 'th'):
+            raise ApiError('Ngôn ngữ project không hợp lệ.')
+        pr = pipeline.new_project(name[:120], language=language)
+        return {"name": pr.name, "projects": pipeline.list_projects(), "languages": _project_languages()}
 
     @api.delete('/projects/{name}')
     def project_delete(name: str):
@@ -679,7 +725,7 @@ def attach(app) -> None:
             pipeline.delete_project(name)
         except (OSError, RuntimeError) as exc:
             raise ApiError(str(exc)) from exc
-        return {"projects": pipeline.list_projects()}
+        return {"projects": pipeline.list_projects(), "languages": _project_languages()}
 
     @api.get('/projects/{name}/script')
     def script(name: str):
